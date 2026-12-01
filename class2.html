@@ -1,0 +1,1776 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PfDS ครั้งที่ 2 เงื่อนไข</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<style>
+  :root{
+    --bg:#f1f5f9; --card:#ffffff; --ink:#0f172a; --ink2:#334155; --muted:#64748b;
+    --line:#e2e8f0; --brand:#16a34a; --brand2:#15803d; --brand-soft:#dcfce7; --brand-ink:#166534;
+    --blue:#2563eb; --blue-soft:#dbeafe; --amber:#b45309; --amber-soft:#fef3c7; --red:#dc2626; --red-soft:#fee2e2;
+    --violet:#7c3aed; --violet-soft:#ede9fe;
+    --tile:#fbfdfb; --code-bg:#0f172a; --code-ink:#e2e8f0; --out-bg:#f8fafc;
+    --shadow:0 10px 30px rgba(2,6,23,.08);
+    --fc-term:#dcfce7; --fc-io:#dbeafe; --fc-proc:#fef3c7; --fc-dec:#fce7f3; --fc-stroke:#334155;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#0b1220; --card:#111a2e; --ink:#e5e7eb; --ink2:#cbd5e1; --muted:#94a3b8;
+      --line:#23304a; --brand:#22c55e; --brand2:#4ade80; --brand-soft:#123222; --brand-ink:#86efac;
+      --blue:#60a5fa; --blue-soft:#132a4a; --amber:#fbbf24; --amber-soft:#3a2c0c; --red:#f87171; --red-soft:#3b1414;
+      --violet:#a78bfa; --violet-soft:#261b45;
+      --tile:#0f1a2c; --code-bg:#060b16; --code-ink:#e2e8f0; --out-bg:#0a1324;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+      --fc-term:#123222; --fc-io:#132a4a; --fc-proc:#3a2c0c; --fc-dec:#3a1530; --fc-stroke:#cbd5e1;
+    }
+  }
+  :root[data-theme="dark"]{
+      --bg:#0b1220; --card:#111a2e; --ink:#e5e7eb; --ink2:#cbd5e1; --muted:#94a3b8;
+      --line:#23304a; --brand:#22c55e; --brand2:#4ade80; --brand-soft:#123222; --brand-ink:#86efac;
+      --blue:#60a5fa; --blue-soft:#132a4a; --amber:#fbbf24; --amber-soft:#3a2c0c; --red:#f87171; --red-soft:#3b1414;
+      --violet:#a78bfa; --violet-soft:#261b45;
+      --tile:#0f1a2c; --code-bg:#060b16; --code-ink:#e2e8f0; --out-bg:#0a1324;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+      --fc-term:#123222; --fc-io:#132a4a; --fc-proc:#3a2c0c; --fc-dec:#3a1530; --fc-stroke:#cbd5e1;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0; font-family:"Sarabun","Segoe UI","Noto Sans Thai",Tahoma,sans-serif; color:var(--ink); background:var(--bg); line-height:1.7; font-size:16.5px}
+  a{color:var(--brand2)}
+  code{font-family:ui-monospace,"Cascadia Code",Consolas,"Sarabun",monospace; background:var(--brand-soft); color:var(--brand-ink); padding:1px 6px; border-radius:6px; font-size:.92em}
+  header.top{position:sticky; top:0; z-index:50; backdrop-filter:blur(8px); background:rgba(15,23,42,.94); color:#fff; border-bottom:1px solid rgba(255,255,255,.08)}
+  .top-inner{max-width:1100px; margin:0 auto; padding:9px 16px; display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+  .brand-mini{font-weight:800; letter-spacing:.4px; font-size:15px; white-space:nowrap}
+  .brand-mini span{color:#4ade80}
+  .status{display:flex; gap:8px; align-items:center; margin-left:auto; flex-wrap:wrap}
+  .chip{font-size:12.5px; font-weight:700; padding:4px 10px; border-radius:999px; background:rgba(255,255,255,.1); color:#e2e8f0; white-space:nowrap; border:none; font-family:inherit}
+  .chip.ok{background:#14532d; color:#bbf7d0}
+  .chip.err{background:#7f1d1d; color:#fecaca; cursor:pointer}
+  .chip.btn-ch{cursor:pointer}
+  nav.tabs{max-width:1100px; margin:0 auto; padding:0 16px 8px; display:flex; gap:6px; overflow-x:auto; scrollbar-width:thin}
+  nav.tabs button{flex:0 0 auto; background:transparent; color:#cbd5e1; border:1px solid transparent; padding:6px 11px; border-radius:999px; cursor:pointer; font-size:13.5px; font-weight:600; font-family:inherit}
+  nav.tabs button:hover{color:#fff; background:rgba(255,255,255,.08)}
+  nav.tabs button.active{background:#16a34a; color:#fff}
+  .progressbar{height:4px; background:rgba(255,255,255,.1)}
+  .progressbar > div{height:100%; width:0; background:linear-gradient(90deg,#4ade80,#16a34a); transition:width .4s}
+  main{max-width:1100px; margin:0 auto; padding:24px 16px 80px}
+  section.page{display:none; animation:fade .35s ease}
+  section.page.active{display:block}
+  @keyframes fade{from{opacity:0; transform:translateY(8px)}to{opacity:1; transform:none}}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:24px; box-shadow:var(--shadow); margin-bottom:20px}
+  h1{font-size:30px; margin:.2em 0 .1em; line-height:1.3}
+  h2{font-size:23px; margin:.1em 0 .4em; line-height:1.35; display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+  h3{font-size:18.5px; margin:1.1em 0 .3em}
+  .kicker{color:var(--brand2); font-weight:800; letter-spacing:1px; font-size:12.5px; text-transform:uppercase}
+  .muted{color:var(--muted)}
+  .lead{font-size:17.5px; color:var(--ink2)}
+  .pill{display:inline-block; background:var(--brand-soft); color:var(--brand-ink); font-weight:700; font-size:12.5px; padding:3px 11px; border-radius:999px}
+  .hero{background:linear-gradient(135deg,#0f172a,#14532d); color:#fff; border:none}
+  .hero .pill{background:rgba(255,255,255,.15); color:#bbf7d0}
+  .hero h1{font-size:34px}
+  .hero .lead{color:#e2e8f0}
+  .grid{display:grid; gap:14px}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+  .g4{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+  .tile{border:1px solid var(--line); border-radius:14px; padding:15px; background:var(--tile)}
+  .tile .n{font-size:13px; font-weight:800; color:#fff; background:var(--brand); width:28px; height:28px; border-radius:8px; display:grid; place-items:center; margin-bottom:6px}
+  .tile h4{margin:.1em 0 .2em; font-size:16.5px}
+  .tile p{margin:.2em 0; font-size:15px; color:var(--ink2)}
+  .btn{background:var(--brand); color:#fff; border:none; padding:10px 17px; border-radius:12px; font-weight:700; cursor:pointer; font-family:inherit; font-size:15px; transition:.15s}
+  .btn:hover{filter:brightness(.95)}
+  .btn:disabled{opacity:.55; cursor:not-allowed}
+  .btn.ghost{background:transparent; color:var(--brand2); border:1.5px solid var(--brand)}
+  .btn.sm{padding:6px 12px; font-size:13.5px; border-radius:10px}
+  .formbtn{display:inline-flex; align-items:center; gap:10px; background:linear-gradient(135deg,#7c3aed,#5b21b6); color:#fff !important; text-decoration:none !important; padding:14px 28px; border-radius:14px; font-weight:800; font-size:18px; box-shadow:0 6px 18px rgba(91,33,182,.35); transition:.15s}
+  .formbtn:hover{transform:translateY(-2px); box-shadow:0 10px 24px rgba(91,33,182,.45)}
+  .formbtn small{display:block; font-weight:600; font-size:13px; opacity:.85}
+  .formbtn-wrap{text-align:center; margin:14px 0 4px}
+  .btn.blue{background:var(--blue)} .btn.amber{background:#d97706} .btn.gray{background:#64748b}
+  .nav-next{display:flex; justify-content:space-between; gap:10px; margin-top:4px}
+  .callout{border-radius:12px; padding:12px 15px; margin:12px 0; border-left:5px solid var(--blue); background:var(--blue-soft)}
+  .callout.ok{border-color:var(--brand); background:var(--brand-soft)}
+  .callout.warn{border-color:#d97706; background:var(--amber-soft)}
+  .callout.ml{border-color:var(--violet); background:var(--violet-soft)}
+  table.cmp{border-collapse:collapse; width:100%; font-size:15px; margin-top:10px}
+  table.cmp th, table.cmp td{border:1px solid var(--line); padding:8px 11px; text-align:left; vertical-align:top}
+  table.cmp th{background:#1e293b; color:#fff; font-weight:700}
+  .tablewrap{overflow-x:auto}
+  ol.steps li, ul.tight li{margin:.2em 0}
+  .ex-time{font-size:13px; background:var(--amber-soft); color:var(--amber); padding:2px 10px; border-radius:999px; font-weight:700}
+  .foot{color:var(--muted); font-size:13.5px; text-align:center; margin:30px 0 10px}
+
+  /* ---------- code cells ---------- */
+  .cell{border:1px solid var(--line); border-radius:14px; overflow:hidden; margin:14px 0; background:var(--card)}
+  .cell-bar{display:flex; align-items:center; gap:8px; padding:7px 10px; background:#1e293b; color:#cbd5e1; font-size:13px; flex-wrap:wrap}
+  .cell-bar .lbl{font-weight:700; color:#fff; margin-right:auto}
+  .cell-bar .btn.sm{padding:5px 11px}
+  .run-btn{background:#16a34a}
+  .cell .CodeMirror{height:auto; font-size:14.5px; font-family:ui-monospace,"Cascadia Code",Consolas,"Sarabun",monospace; background:var(--code-bg); color:var(--code-ink)}
+  .cell .CodeMirror-gutters{background:var(--code-bg); border-right:1px solid #1e293b}
+  .cell .CodeMirror-linenumber{color:#64748b}
+  .cell .CodeMirror-cursor{border-left:2px solid #4ade80}
+  .cell .CodeMirror-selected, .cell .CodeMirror-focused .CodeMirror-selected{background:#334155}
+  .cm-s-default .cm-keyword{color:#c084fc} .cm-s-default .cm-string{color:#86efac} .cm-s-default .cm-number{color:#fbbf24}
+  .cm-s-default .cm-comment{color:#94a3b8; font-style:italic} .cm-s-default .cm-builtin{color:#67e8f9} .cm-s-default .cm-variable{color:#e2e8f0}
+  .cm-s-default .cm-def{color:#93c5fd} .cm-s-default .cm-operator{color:#f9a8d4} .cm-s-default .cm-variable-2{color:#e2e8f0} .cm-s-default .cm-property{color:#e2e8f0}
+  .cm-errline{background:rgba(220,38,38,.35) !important}
+  .cell textarea.plain{width:100%; min-height:120px; border:none; padding:12px; font-family:ui-monospace,Consolas,monospace; font-size:14.5px; background:var(--code-bg); color:var(--code-ink); resize:vertical}
+  .stdin{display:flex; gap:10px; align-items:flex-start; padding:8px 12px; background:var(--amber-soft); border-top:1px solid var(--line); font-size:14px}
+  .stdin label{font-weight:700; color:var(--amber); white-space:nowrap; padding-top:4px}
+  .stdin textarea{flex:1; min-height:36px; height:52px; font-family:ui-monospace,Consolas,"Sarabun",monospace; font-size:14px; border:1.5px solid var(--line); border-radius:8px; padding:5px 8px; background:var(--card); color:var(--ink); resize:vertical}
+  .out{margin:0; padding:10px 14px; background:var(--out-bg); border-top:1px solid var(--line); font-family:ui-monospace,Consolas,"Sarabun",monospace; font-size:14px; white-space:pre-wrap; word-break:break-word; min-height:20px; color:var(--ink)}
+  .out:empty{display:none}
+  .out .echo{color:var(--amber); font-weight:700}
+  .errbox{margin:0; padding:10px 14px; background:var(--red-soft); border-top:1px solid var(--line); color:var(--red); font-size:14.5px}
+  .errbox:empty{display:none}
+  .errbox b{font-family:ui-monospace,Consolas,monospace}
+  .errbox .hint{color:var(--ink); margin-top:4px}
+
+  .cell .CodeMirror{min-height:90px}
+  /* ---------- exercises ---------- */
+  .ex{border-left:6px solid var(--brand)}
+  .ex .exhead{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+  .badge{font-size:12.5px; font-weight:800; padding:3px 10px; border-radius:999px; background:var(--line); color:var(--muted)}
+  .badge.pass{background:var(--brand-soft); color:var(--brand-ink)}
+  .expect{background:var(--out-bg); border:1px dashed var(--line); border-radius:10px; padding:8px 12px; font-family:ui-monospace,Consolas,"Sarabun",monospace; font-size:14px; white-space:pre-wrap}
+  .ex-tools{display:flex; gap:8px; flex-wrap:wrap; margin-top:8px}
+  .results{margin-top:10px}
+  .tcase{border:1px solid var(--line); border-radius:12px; padding:10px 13px; margin:8px 0; background:var(--tile)}
+  .tcase .th{font-weight:700}
+  .tcase ul{margin:.3em 0 0; padding-left:1.1em; list-style:none}
+  .tcase li{margin:.15em 0}
+  .tcase .why{color:var(--muted); font-size:14px}
+  .tcase pre{margin:.4em 0 0; background:var(--out-bg); padding:6px 10px; border-radius:8px; font-size:13px; white-space:pre-wrap}
+  .verdict{padding:10px 14px; border-radius:12px; font-weight:800; margin-top:8px}
+  .verdict.ok{background:var(--brand-soft); color:var(--brand-ink)}
+  .verdict.no{background:var(--red-soft); color:var(--red)}
+  .hints{margin-top:8px}
+  .hints div{background:var(--amber-soft); border-radius:10px; padding:7px 12px; margin:6px 0; font-size:15px}
+  .scoreboard{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
+  .scoreboard span{padding:4px 11px; border-radius:999px; font-weight:700; font-size:13.5px; background:var(--line); color:var(--muted); cursor:pointer}
+  .scoreboard span.pass{background:var(--brand-soft); color:var(--brand-ink)}
+
+  /* ---------- mini quizzes ---------- */
+  .qbox{border:1px solid var(--line); border-radius:14px; padding:14px 16px; background:var(--tile); margin:12px 0}
+  .qrow{display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:6px 0; border-bottom:1px dashed var(--line)}
+  .qrow:last-of-type{border-bottom:none}
+  .qrow .q{flex:1; min-width:200px}
+  .qrow code{font-size:14.5px}
+  .qrow.right{background:linear-gradient(90deg,var(--brand-soft),transparent)}
+  .qrow.wrong{background:linear-gradient(90deg,var(--red-soft),transparent)}
+  select, input[type=text]{font-family:inherit; font-size:15px; padding:6px 10px; border:1.5px solid var(--line); border-radius:10px; background:var(--card); color:var(--ink)}
+  input[type=text]{width:120px}
+  .qmsg{font-weight:700; margin-top:8px}
+  .qexplain{font-size:14px; color:var(--muted); width:100%; display:none}
+  .qrow.done .qexplain{display:block}
+
+  /* ---------- data science stepper ---------- */
+  .ds-steps{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px}
+  .ds-steps button{border:1.5px solid var(--line); background:var(--tile); border-radius:14px; padding:10px; text-align:left; cursor:pointer; font-family:inherit; color:var(--ink); font-size:14.5px}
+  .ds-steps button b{display:block; font-size:15.5px}
+  .ds-steps button.on{border-color:var(--brand); background:var(--brand-soft)}
+  .ds-detail{margin-top:12px; border-radius:14px; padding:14px 16px; background:var(--tile); border:1px solid var(--line)}
+
+  /* ---------- flowchart ---------- */
+  .fc-wrap{display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px; align-items:start}
+  svg.fc{width:100%; height:auto; max-width:420px; display:block; margin:0 auto}
+  svg.fc text{font-family:"Sarabun",sans-serif; font-size:14px; fill:var(--ink)}
+  svg.fc .term{fill:var(--fc-term); stroke:var(--fc-stroke); stroke-width:1.6}
+  svg.fc .io{fill:var(--fc-io); stroke:var(--fc-stroke); stroke-width:1.6}
+  svg.fc .proc{fill:var(--fc-proc); stroke:var(--fc-stroke); stroke-width:1.6}
+  svg.fc .dec{fill:var(--fc-dec); stroke:var(--fc-stroke); stroke-width:1.6}
+  svg.fc .ln{stroke:var(--fc-stroke); stroke-width:1.6; fill:none}
+  svg.fc .ah{fill:var(--fc-stroke)}
+  .sym{display:flex; gap:12px; align-items:center}
+  .sym svg{flex:0 0 90px; height:56px}
+
+  @media (max-width:640px){
+    h1{font-size:25px} .hero h1{font-size:27px} h2{font-size:20px}
+    .card{padding:17px}
+    .stdin{flex-direction:column} .stdin textarea{width:100%}
+  }
+
+  /* ---------- session 2 extras ---------- */
+  .expect .echo{color:var(--amber); font-weight:700}
+  pre.syntax{margin:0; background:var(--code-bg); color:var(--code-ink); border-radius:12px; padding:12px 14px; font-family:ui-monospace,Consolas,"Sarabun",monospace; font-size:14.5px; white-space:pre-wrap; line-height:1.6}
+  pre.syntax .kw{color:#c084fc; font-weight:700}
+  pre.syntax .hl{color:#fbbf24; font-weight:800}
+  pre.syntax .ind{color:#475569}
+  pre.qcode{margin:0; background:var(--out-bg); border:1px solid var(--line); border-radius:8px; padding:6px 10px; font-family:ui-monospace,Consolas,"Sarabun",monospace; font-size:14px; white-space:pre}
+  .qrow select{max-width:100%}
+
+  /* ---------- progress backup (export / import) ---------- */
+  .prog-wrap{position:relative}
+  .prog-pop{position:absolute; right:0; top:calc(100% + 8px); width:min(360px, calc(100vw - 32px)); background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:16px; box-shadow:0 18px 40px rgba(2,6,23,.28); padding:16px; z-index:60; font-size:14.5px; line-height:1.6}
+  .prog-pop[hidden]{display:none}
+  .prog-pop h4{margin:0 0 4px; font-size:16px}
+  .prog-pop .muted{color:var(--muted); font-size:13px}
+  .prog-pop label{display:block; font-weight:700; margin:10px 0 4px; font-size:13.5px}
+  .prog-pop input[type=text]{width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:10px; background:var(--out-bg); color:var(--ink); font-family:inherit; font-size:15px}
+  .prog-pop .row{display:flex; gap:8px; margin-top:10px; flex-wrap:wrap}
+  .prog-pop .row .btn{flex:1 1 140px}
+  .prog-msg{margin-top:10px; border-radius:10px; padding:8px 11px; font-size:13.5px}
+  .prog-msg:empty{display:none}
+  .prog-msg.ok{background:var(--brand-soft); color:var(--brand-ink)}
+  .prog-msg.warn{background:var(--amber-soft); color:var(--amber)}
+  .prog-msg.no{background:var(--red-soft); color:var(--red)}
+  .prog-msg .row .btn{flex:1 1 120px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div class="brand-mini">PROGRAMMING FOR <span>DATA SCIENCE</span> · ครั้งที่ 2</div>
+    <div class="status">
+      <span class="chip" id="pyStatus" title="สถานะตัวรัน Python ในเบราว์เซอร์">⏳ กำลังเตรียม Python…</span>
+      <span class="chip" id="exScore" title="แบบฝึกหัดที่ผ่านแล้ว">✍️ 0/7</span>
+      <div class="prog-wrap">
+        <button class="chip btn-ch" id="progBtn" title="บันทึก/โหลดความคืบหน้าเป็นไฟล์" aria-expanded="false" aria-controls="progPop">💾 ความคืบหน้า</button>
+        <div class="prog-pop" id="progPop" hidden>
+          <h4>💾 ความคืบหน้าของฉัน</h4>
+          <div class="muted">โค้ดที่พิมพ์และข้อที่ผ่านแล้วถูกเก็บไว้ในเบราว์เซอร์เครื่องนี้เท่านั้น ถ้าใช้เครื่องแล็บ โหมดไม่ระบุตัวตน หรือเปลี่ยนเครื่อง ให้<b>บันทึกเป็นไฟล์ก่อนปิดหน้า</b> แล้วโหลดไฟล์กลับเมื่อเปิดใหม่</div>
+          <div class="prog-msg warn" id="progStoreWarn" hidden>⚠️ เบราว์เซอร์นี้ไม่ได้เก็บข้อมูลอัตโนมัติ ข้อมูลจะหายเมื่อปิดหน้า อย่าลืมกดบันทึกเป็นไฟล์</div>
+          <label for="progSid">รหัสนักศึกษา (ใช้ตั้งชื่อไฟล์)</label>
+          <input type="text" id="progSid" inputmode="numeric" autocomplete="off" placeholder="เช่น 67xxxxxx">
+          <div class="row">
+            <button class="btn sm" id="progExport">⬇️ บันทึกเป็นไฟล์</button>
+            <button class="btn sm blue" id="progImport">⬆️ โหลดจากไฟล์</button>
+          </div>
+          <input type="file" id="progFile" accept=".json,application/json" hidden>
+          <div class="prog-msg" id="progMsg"></div>
+        </div>
+      </div>
+      <button class="chip btn-ch" id="themeBtn" title="สลับโหมดสว่าง/มืด">🌓</button>
+    </div>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button data-p="0" class="active">ภาพรวม</button>
+    <button data-p="1">ทบทวนครั้งที่ 1</button>
+    <button data-p="2">เปรียบเทียบ · ตรรกะ</button>
+    <button data-p="3">if · else</button>
+    <button data-p="4">elif · ขั้นบันได</button>
+    <button data-p="5">เงื่อนไขซ้อน</button>
+    <button data-p="6">เมธอดข้อความ</button>
+    <button data-p="7">🐞 จับผิดโค้ด</button>
+    <button data-p="8">✍️ แบบฝึกหัด</button>
+    <button data-p="9">🛠️ Workshop</button>
+  </nav>
+  <div class="progressbar"><div id="pbar"></div></div>
+</header>
+
+<main>
+<!-- =================== PAGE 0 ภาพรวม =================== -->
+<section class="page active" id="p0">
+  <div class="card hero">
+    <span class="pill">เปรียบเทียบ · and / or / not · if · elif · else · เมธอดข้อความ</span>
+    <h1>ครั้งที่ 2 — สอนให้โปรแกรมรู้จัก “ตัดสินใจ”</h1>
+    <p class="lead">ครั้งที่แล้วโปรแกรมของเราทำงานเรียงทีละบรรทัดจากบนลงล่างเสมอ วันนี้เราจะให้โปรแกรม<b style="color:#bbf7d0">เลือกทางเดิน</b>ได้เอง เช่น ออเดอร์ของ <b style="color:#bbf7d0">คลังสินค้าแห่งหนึ่ง</b> ส่งทันหรือล่าช้า ควรใช้รถคันไหน ค่าส่งเท่าไร และได้ส่งฟรีหรือไม่ ซึ่งก็คือรูปข้าวหลามตัด (Decision) ใน Flowchart ที่เราวาดกันเมื่อครั้งที่ 1 นั่นเอง</p>
+    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px">
+      <button class="btn" onclick="go(1)">เริ่มบทเรียน →</button>
+      <button class="btn ghost" style="color:#fff;border-color:rgba(255,255,255,.45)" onclick="go(8)">ไปที่แบบฝึกหัด ✍️</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="kicker">เมื่อจบคาบนี้</span>
+    <h2>🎯 วัตถุประสงค์การเรียนรู้</h2>
+    <div class="grid g2">
+      <div class="tile"><div class="n">1</div><h4>เปรียบเทียบและตรรกะ</h4><p>ใช้ตัวดำเนินการเปรียบเทียบ (<code>&gt; &lt; &gt;= &lt;= == !=</code>) และตรรกะ (<code>and</code>, <code>or</code>, <code>not</code>) ได้</p></div>
+      <div class="tile"><div class="n">2</div><h4>if · elif · else</h4><p>เขียน <code>if</code>, <code>if-else</code>, <code>if-elif-else</code> และเงื่อนไขซ้อนได้ พร้อมย่อหน้า (indentation) ถูกต้อง</p></div>
+      <div class="tile"><div class="n">3</div><h4>เมธอดข้อความ</h4><p>ใช้ <code>.strip()</code>, <code>.split()</code>, <code>.lower()</code> / <code>.upper()</code>, <code>.replace()</code> ทำความสะอาดข้อความได้</p></div>
+      <div class="tile"><div class="n">4</div><h4>Flowchart → โค้ด</h4><p>แปลง Flowchart ที่มีจุดตัดสินใจเป็นโค้ด Python ได้</p></div>
+    </div>
+  </div>
+
+  <div class="nav-next"><span></span><button class="btn" onclick="go(1)">ถัดไป: ทบทวนครั้งที่ 1 →</button></div>
+</section>
+
+<!-- =================== PAGE 1 ทบทวน =================== -->
+<section class="page" id="p1">
+  <div class="card">
+    <span class="kicker">อุ่นเครื่อง · 10 นาที</span>
+    <h2>🔁 ทบทวนครั้งที่ 1 ด้วยโจทย์สั้น 2 ข้อ</h2>
+    <p>ใช้เรื่องที่เรียนไปแล้ว: <code>input()</code>, <code>float()</code> / <code>int()</code>, ตัวดำเนินการ <code>* + // %</code> และ f-string</p>
+    <h3>ข้อ ก. ค่าขนส่งพื้นฐาน</h3>
+    <p>คลังสินค้าคิดค่าขนส่ง <b>150 บาท</b> ต่อเที่ยว บวก <b>2.5 บาทต่อกิโลกรัม</b> ให้รับน้ำหนัก (กก.) แล้วแสดงค่าขนส่งเป็นทศนิยม 2 ตำแหน่ง</p>
+    <div class="expect">น้ำหนัก (กก.): <span class="echo">120</span>
+ค่าขนส่ง 450.00 บาท</div>
+    <div class="cell" data-label="ทบทวน ก. ค่าขนส่งพื้นฐาน" data-stdin="120">
+<textarea>weight = float(input("น้ำหนัก (กก.): "))
+cost = 150 + weight * 2.5
+print(f"ค่าขนส่ง {cost:,.2f} บาท")</textarea>
+    </div>
+    <h3>ข้อ ข. แปลงชั่วโมงเป็นวัน</h3>
+    <p>ลูกค้าแจ้งล่วงหน้าเป็นชั่วโมง ให้แปลงเป็น <b>วัน</b> และ <b>ชั่วโมงที่เหลือ</b> (1 วัน = 24 ชั่วโมง)</p>
+    <div class="expect">แจ้งล่วงหน้า (ชั่วโมง): <span class="echo">50</span>
+= 2 วัน 2 ชั่วโมง</div>
+    <div class="cell" data-label="ทบทวน ข. ชั่วโมง → วัน" data-stdin="50">
+<textarea>lead_hours = int(input("แจ้งล่วงหน้า (ชั่วโมง): "))
+days = lead_hours // 24
+remain = lead_hours % 24
+print(f"= {days} วัน {remain} ชั่วโมง")</textarea>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="kicker">คำถามชวนคิด</span>
+    <h2>🤔 แล้วถ้าค่าขนส่งไม่ได้คิดแบบเดียว?</h2>
+    <p class="lead">ในความจริง คลังสินค้าคิดค่าส่ง<b>ต่างกันตามช่วงน้ำหนัก</b> สินค้าแช่เย็นต้องใช้รถห้องเย็นซึ่งแพงกว่ารถธรรมดา และลูกค้าสมาชิกได้ส่วนลด สูตรเดียวแบบข้อ ก. จึงไม่พอ โปรแกรมต้อง <b>“ถามคำถาม”</b> ก่อนคำนวณ เช่น <i>“หนักเกิน 50 กก. หรือไม่”</i> แล้วเลือกสูตรให้ถูก นี่คือเรื่องของวันนี้</p>
+    <div class="callout">🧭 Flowchart <b>การเข้าสู่ระบบ</b> และ <b>การรับออเดอร์</b> ที่วาดเมื่อครั้งที่ 1 มีรูปข้าวหลามตัด (Decision) วันนี้เราจะเปลี่ยนรูปนั้นเป็นคำสั่ง <code>if</code></div>
+  </div>
+  <div class="nav-next"><button class="btn ghost" onclick="go(0)">← ภาพรวม</button><button class="btn" onclick="go(2)">ถัดไป: เปรียบเทียบ · ตรรกะ →</button></div>
+</section>
+
+<!-- =================== PAGE 2 เปรียบเทียบ · ตรรกะ =================== -->
+<section class="page" id="p2">
+  <div class="card">
+    <span class="kicker">ส่วนที่ 1</span>
+    <h2>⚖️ ตัวดำเนินการเปรียบเทียบ</h2>
+    <p>การเปรียบเทียบคือการ <b>ถามคำถามที่ตอบได้แค่ ใช่ หรือ ไม่ใช่</b> ผลลัพธ์จึงเป็นชนิด <code>bool</code> เสมอ คือ <code>True</code> หรือ <code>False</code> (ชนิดข้อมูลที่ 4 จากครั้งที่ 1)</p>
+    <div class="tablewrap"><table class="cmp">
+      <thead><tr><th>เครื่องหมาย</th><th>ความหมาย</th><th>ตัวอย่าง (hours = 40)</th><th>ผลลัพธ์</th></tr></thead>
+      <tbody>
+        <tr><td><code>&gt;</code></td><td>มากกว่า</td><td><code>hours &gt; 36</code></td><td>True</td></tr>
+        <tr><td><code>&lt;</code></td><td>น้อยกว่า</td><td><code>hours &lt; 24</code></td><td>False</td></tr>
+        <tr><td><code>&gt;=</code></td><td>มากกว่าหรือเท่ากับ</td><td><code>hours &gt;= 40</code></td><td>True</td></tr>
+        <tr><td><code>&lt;=</code></td><td>น้อยกว่าหรือเท่ากับ</td><td><code>hours &lt;= 36</code></td><td>False</td></tr>
+        <tr><td><code>==</code></td><td>เท่ากับ</td><td><code>hours == 40</code></td><td>True</td></tr>
+        <tr><td><code>!=</code></td><td>ไม่เท่ากับ</td><td><code>hours != 40</code></td><td>False</td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout warn">⚠️ <b><code>=</code> กับ <code>==</code> ไม่เหมือนกัน</b> <code>=</code> (เท่ากับตัวเดียว) คือ<b>กำหนดค่า</b> ให้ตัวแปร ส่วน <code>==</code> (สองตัว) คือ<b>ถาม</b>ว่าเท่ากันหรือไม่ เขียน <code>if hours = 36:</code> จะเกิด SyntaxError</div>
+    <div class="cell" data-label="ตัวอย่าง 2.1 เปรียบเทียบตัวเลข">
+<textarea>hours = 40          # ชั่วโมงที่ใช้ส่งออเดอร์นี้
+weight_kg = 120.5
+
+print(hours > 36)           # ส่งเกินมาตรฐาน 36 ชั่วโมงไหม
+print(weight_kg <= 50)
+print(hours == 40, hours != 40)
+
+is_delayed = hours > 36     # เก็บผลการเปรียบเทียบไว้ในตัวแปรได้
+print(is_delayed, type(is_delayed))</textarea>
+    </div>
+    <p>ข้อความก็เปรียบเทียบได้ แต่ต้อง<b>ตรงกันทุกตัวอักษร</b> รวมถึงตัวพิมพ์เล็ก-ใหญ่และช่องว่าง</p>
+    <div class="cell" data-label="ตัวอย่าง 2.2 เปรียบเทียบข้อความ">
+<textarea>channel = "Online"
+print(channel == "Online")
+print(channel == "online")     # ตัวพิมพ์เล็ก-ใหญ่ต่างกัน = คนละคำ
+print(channel == "Online ")    # มีช่องว่างท้าย ก็ไม่เท่ากัน
+print(channel != "ซูเปอร์มาร์เก็ต")</textarea>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="kicker">ส่วนที่ 2</span>
+    <h2>🔗 ตัวดำเนินการตรรกะ and · or · not</h2>
+    <p>ใช้เชื่อมคำถามหลายข้อเข้าด้วยกัน เช่น นโยบายส่งฟรีของคลังสินค้า <i>“เป็นสมาชิก <b>และ</b> สั่งตั้งแต่ 1,500 บาท”</i></p>
+    <div class="grid g3">
+      <div class="tile"><h4><code>and</code> — และ</h4><p>เป็น True เมื่อ<b>ทุกข้อ</b>เป็น True ถ้ามีข้อใดข้อหนึ่งเป็น False ผลคือ False</p></div>
+      <div class="tile"><h4><code>or</code> — หรือ</h4><p>เป็น True เมื่อ<b>มีอย่างน้อย 1 ข้อ</b>เป็น True เป็น False เมื่อทุกข้อเป็น False</p></div>
+      <div class="tile"><h4><code>not</code> — ไม่</h4><p>กลับค่า <code>not True</code> → False · <code>not False</code> → True</p></div>
+    </div>
+    <div class="tablewrap"><table class="cmp" style="max-width:560px">
+      <thead><tr><th>A</th><th>B</th><th>A and B</th><th>A or B</th></tr></thead>
+      <tbody>
+        <tr><td>True</td><td>True</td><td><b>True</b></td><td><b>True</b></td></tr>
+        <tr><td>True</td><td>False</td><td>False</td><td><b>True</b></td></tr>
+        <tr><td>False</td><td>True</td><td>False</td><td><b>True</b></td></tr>
+        <tr><td>False</td><td>False</td><td>False</td><td>False</td></tr>
+      </tbody>
+    </table></div>
+    <div class="cell" data-label="ตัวอย่าง 2.3 and · or · not">
+<textarea>is_member = True
+order_value = 1800
+distance_km = 95
+
+print(is_member and order_value >= 1500)    # สมาชิก และ สั่งถึง 1,500
+print(order_value >= 3000 or distance_km < 10)
+print(not is_member)
+
+# ห้องเย็นในคลังต้องอยู่ระหว่าง 0 ถึง 4 องศา
+temp = 3.5
+print(temp >= 0 and temp <= 4)
+print(0 <= temp <= 4)          # Python เขียนแบบย่อได้ ความหมายเดียวกัน</textarea>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="kicker">ลำดับการประเมินค่า</span>
+    <h2>🧮 อะไรทำก่อน: คำนวณ → เปรียบเทียบ → not → and → or</h2>
+    <p>Python ทำ<b>เลขคณิต</b> (<code>+ - * /</code>) ก่อน แล้วจึง<b>เปรียบเทียบ</b> จากนั้น <code>not</code> → <code>and</code> → <code>or</code> ตามลำดับ เมื่อเงื่อนไขซับซ้อนให้<b>ใส่วงเล็บ</b>เพื่อให้อ่านง่ายและไม่พลาด</p>
+    <div class="callout">ตัวอย่าง: ส่งฟรีเมื่อ <i>“สั่งตั้งแต่ 3,000 บาท <b>หรือ</b> (เป็นสมาชิก <b>และ</b> สั่งตั้งแต่ 1,500 บาท)”</i> เขียนเป็น <code>order_value &gt;= 3000 or (is_member and order_value &gt;= 1500)</code></div>
+    <div class="cell" data-label="ตัวอย่าง 2.4 วงเล็บเปลี่ยนความหมาย">
+<textarea>is_member = False
+order_value = 3500
+
+print(order_value >= 3000 or (is_member and order_value >= 1500))
+print((order_value >= 3000 or is_member) and order_value >= 1500)
+
+order_value = 1000
+print(order_value >= 3000 or (is_member and order_value >= 1500))
+print(150 + 20 * 3 > 200)      # คำนวณ 150 + 60 = 210 ก่อน แล้วจึงเปรียบเทียบ</textarea>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="kicker">ทายก่อนรัน</span>
+    <h2>🤔 True หรือ False</h2>
+    <p>กำหนด <code>hours = 30</code>, <code>weight = 80</code>, <code>channel = "ออนไลน์"</code></p>
+    <div class="qbox quiz">
+      <div class="qrow"><div class="q"><code>hours &gt;= 30</code></div><select data-ans="True"><option value="">—</option><option>True</option><option>False</option></select><div class="qexplain">30 เท่ากับ 30 จึงเข้าเงื่อนไข “มากกว่าหรือเท่ากับ”</div></div>
+      <div class="qrow"><div class="q"><code>hours &gt; 36 or weight &gt; 50</code></div><select data-ans="True"><option value="">—</option><option>True</option><option>False</option></select><div class="qexplain">ข้อแรก False แต่ข้อหลัง True และ or ต้องการแค่ 1 ข้อ</div></div>
+      <div class="qrow"><div class="q"><code>hours &gt; 36 and weight &gt; 50</code></div><select data-ans="False"><option value="">—</option><option>True</option><option>False</option></select><div class="qexplain">and ต้องจริงทุกข้อ แต่ hours &gt; 36 เป็น False</div></div>
+      <div class="qrow"><div class="q"><code>not channel == "ออนไลน์"</code></div><select data-ans="False"><option value="">—</option><option>True</option><option>False</option></select><div class="qexplain">เปรียบเทียบก่อนได้ True แล้ว not กลับเป็น False</div></div>
+      <div class="qrow"><div class="q"><code>50 &lt; weight &lt;= 100</code></div><select data-ans="True"><option value="">—</option><option>True</option><option>False</option></select><div class="qexplain">80 มากกว่า 50 และไม่เกิน 100</div></div>
+      <div class="qrow"><div class="q"><code>channel == "Online"</code></div><select data-ans="False"><option value="">—</option><option>True</option><option>False</option></select><div class="qexplain">คนละคำกัน ถึงความหมายเดียวกันแต่ Python เทียบทีละตัวอักษร</div></div>
+      <button class="btn sm qcheck">ตรวจคำตอบ</button> <button class="btn sm ghost qreset">ล้าง</button>
+      <div class="qmsg"></div>
+    </div>
+    <div class="cell" data-label="พิมพ์โค้ดเพื่อตรวจคำตอบ">
+<textarea>hours = 30
+weight = 80
+channel = "ออนไลน์"
+print(hours >= 30)
+print(hours > 36 or weight > 50)
+print(hours > 36 and weight > 50)
+print(not channel == "ออนไลน์")
+print(50 < weight <= 100)
+print(channel == "Online")</textarea>
+    </div>
+  </div>
+  <div class="nav-next"><button class="btn ghost" onclick="go(1)">← ทบทวน</button><button class="btn" onclick="go(3)">ถัดไป: if · else →</button></div>
+</section>
+
+<!-- =================== PAGE 3 if · else =================== -->
+<section class="page" id="p3">
+  <div class="card">
+    <span class="kicker">ส่วนที่ 3</span>
+    <h2>🚦 คำสั่ง if</h2>
+    <p class="lead"><code>if</code> แปลว่า “ถ้า” ถ้าเงื่อนไขเป็น <code>True</code> Python จะทำคำสั่งที่<b>ย่อหน้า</b>อยู่ข้างใต้ ถ้าเป็น <code>False</code> จะข้ามไปทั้งบล็อก</p>
+    <div class="grid g2">
+      <pre class="syntax"><span class="kw">if</span> เงื่อนไข<span class="hl">:</span>
+<span class="ind">····</span>คำสั่งเมื่อเงื่อนไขเป็นจริง
+<span class="ind">····</span>คำสั่งเมื่อเงื่อนไขเป็นจริง
+คำสั่งถัดไป (ทำเสมอ)</pre>
+      <ul class="tight">
+        <li>ท้ายบรรทัด <code>if</code> ต้องมี <b>เครื่องหมาย <code>:</code></b></li>
+        <li>บรรทัดในบล็อกต้อง<b>ย่อหน้าเท่ากัน</b> นิยมใช้ 4 ช่อง (กด Tab)</li>
+        <li>บรรทัดที่กลับมาชิดซ้าย คือ<b>ออกจากบล็อกแล้ว</b> ทำเสมอไม่ว่าเงื่อนไขเป็นอะไร</li>
+      </ul>
+    </div>
+    <p>ตัวอย่าง: ถ้า<b>งานค้างแพ็ก</b> (backlog) เกิน 40 ออเดอร์ ให้แสดงคำเตือน</p>
+    <div class="cell" data-label="ตัวอย่าง 3.1 if อย่างเดียว">
+<textarea>backlog = 45
+
+if backlog > 40:
+    print("⚠️ งานค้างแพ็กเยอะ ควรเรียกพนักงานเพิ่ม")
+    print("ออเดอร์ใหม่อาจส่งช้ากว่าปกติ")
+
+print("ตรวจงานค้างเสร็จแล้ว")   # ชิดซ้าย = อยู่นอก if ทำเสมอ</textarea>
+    </div>
+    <div class="callout">🔁 ลองเปลี่ยน <code>backlog = 45</code> เป็น <code>30</code> แล้วรันใหม่ บรรทัดไหนหายไป บรรทัดไหนยังอยู่</div>
+  </div>
+
+  <div class="card">
+    <span class="kicker">Flowchart → โค้ด</span>
+    <h2>🔀 if · else — มีทางให้เลือก 2 ทาง</h2>
+    <p>รถกระบะของคลังสินค้าบรรทุกได้ไม่เกิน <b>1,500 กก.</b> ถ้าออเดอร์หนักกว่านั้นต้องใช้<b>รถ 6 ล้อ</b> <code>else</code> แปลว่า “มิฉะนั้น” ทำงานเมื่อเงื่อนไขของ <code>if</code> เป็น False</p>
+    <div class="fc-wrap">
+      <svg class="fc" viewBox="0 0 400 470" aria-label="Flowchart เลือกรถตามน้ำหนัก">
+        <defs><marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+        <rect class="term" x="130" y="10" width="140" height="40" rx="20"/><text x="200" y="35" text-anchor="middle">เริ่มต้น</text>
+        <line class="ln" x1="200" y1="50" x2="200" y2="78" marker-end="url(#arrA)"/>
+        <polygon class="io" points="106,80 330,80 294,124 70,124"/><text x="200" y="107" text-anchor="middle">รับน้ำหนักรวม total_kg</text>
+        <line class="ln" x1="200" y1="124" x2="200" y2="152" marker-end="url(#arrA)"/>
+        <polygon class="dec" points="200,154 300,204 200,254 100,204"/><text x="200" y="209" text-anchor="middle">total_kg &lt;= 1500 ?</text>
+        <polyline class="ln" points="100,204 70,204 70,300" marker-end="url(#arrA)"/><text x="62" y="196" text-anchor="end">ใช่</text>
+        <polyline class="ln" points="300,204 330,204 330,300" marker-end="url(#arrA)"/><text x="338" y="196">ไม่ใช่</text>
+        <polygon class="io" points="24,302 136,302 116,346 4,346"/><text x="70" y="329" text-anchor="middle">ใช้รถกระบะ</text>
+        <polygon class="io" points="284,302 396,302 376,346 264,346"/><text x="330" y="329" text-anchor="middle">ใช้รถ 6 ล้อ</text>
+        <polyline class="ln" points="70,346 70,390 200,390"/>
+        <polyline class="ln" points="330,346 330,390 200,390"/>
+        <line class="ln" x1="200" y1="390" x2="200" y2="418" marker-end="url(#arrA)"/>
+        <rect class="term" x="130" y="420" width="140" height="40" rx="20"/><text x="200" y="445" text-anchor="middle">สิ้นสุด</text>
+      </svg>
+      <div>
+        <div class="tablewrap"><table class="cmp">
+          <thead><tr><th>ใน Flowchart</th><th>ใน Python</th></tr></thead>
+          <tbody>
+            <tr><td>สี่เหลี่ยมด้านขนาน “รับ”</td><td><code>float(input(...))</code></td></tr>
+            <tr><td>ข้าวหลามตัด (Decision)</td><td><code>if เงื่อนไข:</code></td></tr>
+            <tr><td>ลูกศร “ใช่”</td><td>บล็อกใต้ <code>if</code></td></tr>
+            <tr><td>ลูกศร “ไม่ใช่”</td><td>บล็อกใต้ <code>else:</code></td></tr>
+            <tr><td>เส้นที่มารวมกัน</td><td>บรรทัดที่ชิดซ้ายหลังบล็อก</td></tr>
+          </tbody>
+        </table></div>
+        <div class="callout warn">⚠️ <code>else</code> ไม่มีเงื่อนไข และต้องมี <code>:</code> ท้ายคำ</div>
+      </div>
+    </div>
+    <div class="cell" data-label="ตัวอย่าง 3.2 เลือกรถ if · else" data-stdin="1800">
+<textarea>total_kg = float(input("น้ำหนักรวม (กก.): "))
+
+if total_kg <= 1500:
+    truck = "รถกระบะ"
+else:
+    truck = "รถ 6 ล้อ"
+
+print(f"ออเดอร์ {total_kg:,.0f} กก. ใช้{truck}")</textarea>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="kicker">ทายก่อนรัน</span>
+    <h2>🤔 โค้ดนี้แสดงอะไร</h2>
+    <p>ดูการย่อหน้าให้ดี แล้วเลือกผลลัพธ์ (ถ้าแสดง 2 บรรทัด ให้เลือกแบบที่มี “·” คั่น)</p>
+    <div class="qbox quiz">
+      <div class="qrow"><div class="q"><pre class="qcode">hours = 30
+if hours > 36:
+    print("ล่าช้า")
+print("ส่งแล้ว")</pre></div><select data-ans="b"><option value="">—</option><option value="a">ล่าช้า · ส่งแล้ว</option><option value="b">ส่งแล้ว</option><option value="c">ไม่แสดงอะไร</option></select><div class="qexplain">30 &gt; 36 เป็น False จึงข้าม print("ล่าช้า") แต่ print("ส่งแล้ว") ชิดซ้ายอยู่นอก if จึงทำเสมอ</div></div>
+      <div class="qrow"><div class="q"><pre class="qcode">hours = 30
+if hours > 36:
+    print("ล่าช้า")
+    print("ส่งแล้ว")</pre></div><select data-ans="c"><option value="">—</option><option value="a">ล่าช้า · ส่งแล้ว</option><option value="b">ส่งแล้ว</option><option value="c">ไม่แสดงอะไร</option></select><div class="qexplain">ทั้ง 2 บรรทัดย่อหน้าอยู่ในบล็อก if เมื่อเงื่อนไขเป็น False จึงข้ามทั้งคู่</div></div>
+      <div class="qrow"><div class="q"><pre class="qcode">hours = 40
+if hours > 36:
+    print("ล่าช้า")
+else:
+    print("ทันเวลา")
+print("ส่งแล้ว")</pre></div><select data-ans="a"><option value="">—</option><option value="a">ล่าช้า · ส่งแล้ว</option><option value="d">ทันเวลา · ส่งแล้ว</option><option value="e">ล่าช้า · ทันเวลา · ส่งแล้ว</option></select><div class="qexplain">if กับ else เลือกทำได้ทางเดียวเท่านั้น แล้วจึงทำบรรทัดนอกบล็อก</div></div>
+      <button class="btn sm qcheck">ตรวจคำตอบ</button> <button class="btn sm ghost qreset">ล้าง</button>
+      <div class="qmsg"></div>
+    </div>
+    <div class="cell" data-label="พิมพ์โค้ดเพื่อตรวจคำตอบ">
+<textarea>hours = 30
+if hours > 36:
+    print("ล่าช้า")
+print("ส่งแล้ว")</textarea>
+    </div>
+  </div>
+  <div class="card ex-sec-h"><span class="kicker">ฝึกท้ายหัวข้อ</span><h2>✍️ แบบฝึกหัดท้ายหัวข้อ</h2><p>เขียนโค้ด กด <b>▶ รัน</b> ลองผล แล้วกด <b>✅ ตรวจคำตอบ</b> ตั้งชื่อตัวแปรและข้อความผลลัพธ์ให้ตรงกับโจทย์ ติดตรงไหนกด <b>💡 คำใบ้</b></p></div>
+  <div data-ex-host="ex1"></div>
+  <div data-ex-host="ex5"></div>
+  <div class="nav-next"><button class="btn ghost" onclick="go(2)">← เปรียบเทียบ · ตรรกะ</button><button class="btn" onclick="go(4)">ถัดไป: elif →</button></div>
+</section>
+
+<!-- =================== PAGE 4 elif =================== -->
+<section class="page" id="p4">
+  <div class="card">
+    <span class="kicker">ส่วนที่ 4</span>
+    <h2>🪜 if · elif · else — มีทางมากกว่า 2 ทาง</h2>
+    <p><code>elif</code> ย่อมาจาก <b>else if</b> (“มิฉะนั้น ถ้า…”) ใช้เมื่อมีหลายช่วง Python ตรวจ<b>จากบนลงล่าง</b> เจอเงื่อนไขแรกที่เป็น True ก็ทำบล็อกนั้น<b>แล้วข้ามที่เหลือทั้งหมด</b> ถ้าไม่มีข้อใดจริงเลยจึงทำ <code>else</code></p>
+    <div class="tablewrap"><table class="cmp" style="max-width:520px">
+      <thead><tr><th>น้ำหนักออเดอร์</th><th>ค่าส่งพื้นฐาน</th></tr></thead>
+      <tbody>
+        <tr><td>ไม่เกิน 50 กก.</td><td>150 บาท</td></tr>
+        <tr><td>เกิน 50 แต่ไม่เกิน 200 กก.</td><td>300 บาท</td></tr>
+        <tr><td>เกิน 200 แต่ไม่เกิน 500 กก.</td><td>600 บาท</td></tr>
+        <tr><td>เกิน 500 กก.</td><td>1,000 บาท</td></tr>
+      </tbody>
+    </table></div>
+    <div class="fc-wrap" style="margin-top:12px">
+      <svg class="fc" viewBox="0 0 420 664" aria-label="Flowchart ค่าส่งตามช่วงน้ำหนัก">
+        <defs><marker id="arrB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+        <rect class="term" x="80" y="10" width="140" height="40" rx="20"/><text x="150" y="35" text-anchor="middle">เริ่มต้น</text>
+        <line class="ln" x1="150" y1="50" x2="150" y2="78" marker-end="url(#arrB)"/>
+        <polygon class="io" points="76,80 240,80 224,124 60,124"/><text x="150" y="107" text-anchor="middle">รับ weight</text>
+        <line class="ln" x1="150" y1="124" x2="150" y2="148" marker-end="url(#arrB)"/>
+        <polygon class="dec" points="150,150 236,190 150,230 64,190"/><text x="150" y="195" text-anchor="middle">weight &lt;= 50 ?</text>
+        <line class="ln" x1="236" y1="190" x2="268" y2="190" marker-end="url(#arrB)"/><text x="240" y="182">ใช่</text>
+        <rect class="proc" x="270" y="170" width="110" height="40"/><text x="325" y="195" text-anchor="middle">fee = 150</text>
+        <line class="ln" x1="150" y1="230" x2="150" y2="258" marker-end="url(#arrB)"/><text x="156" y="250">ไม่ใช่</text>
+        <polygon class="dec" points="150,260 236,300 150,340 64,300"/><text x="150" y="305" text-anchor="middle">weight &lt;= 200 ?</text>
+        <line class="ln" x1="236" y1="300" x2="268" y2="300" marker-end="url(#arrB)"/><text x="240" y="292">ใช่</text>
+        <rect class="proc" x="270" y="280" width="110" height="40"/><text x="325" y="305" text-anchor="middle">fee = 300</text>
+        <line class="ln" x1="150" y1="340" x2="150" y2="368" marker-end="url(#arrB)"/><text x="156" y="360">ไม่ใช่</text>
+        <polygon class="dec" points="150,370 236,410 150,450 64,410"/><text x="150" y="415" text-anchor="middle">weight &lt;= 500 ?</text>
+        <line class="ln" x1="236" y1="410" x2="268" y2="410" marker-end="url(#arrB)"/><text x="240" y="402">ใช่</text>
+        <rect class="proc" x="270" y="390" width="110" height="40"/><text x="325" y="415" text-anchor="middle">fee = 600</text>
+        <line class="ln" x1="150" y1="450" x2="150" y2="478" marker-end="url(#arrB)"/><text x="156" y="470">ไม่ใช่</text>
+        <rect class="proc" x="95" y="480" width="110" height="40"/><text x="150" y="505" text-anchor="middle">fee = 1000</text>
+        <polyline class="ln" points="380,190 404,190 404,562 246,562" marker-end="url(#arrB)"/>
+        <line class="ln" x1="380" y1="300" x2="404" y2="300"/>
+        <line class="ln" x1="380" y1="410" x2="404" y2="410"/>
+        <line class="ln" x1="150" y1="520" x2="150" y2="538" marker-end="url(#arrB)"/>
+        <polygon class="io" points="66,540 250,540 234,584 50,584"/><text x="150" y="567" text-anchor="middle">แสดง fee</text>
+        <line class="ln" x1="150" y1="584" x2="150" y2="612" marker-end="url(#arrB)"/>
+        <rect class="term" x="80" y="614" width="140" height="40" rx="20"/><text x="150" y="639" text-anchor="middle">สิ้นสุด</text>
+      </svg>
+      <div>
+        <pre class="syntax"><span class="kw">if</span> เงื่อนไข 1<span class="hl">:</span>
+<span class="ind">····</span>ทำเมื่อข้อ 1 จริง
+<span class="kw">elif</span> เงื่อนไข 2<span class="hl">:</span>
+<span class="ind">····</span>ทำเมื่อข้อ 1 ไม่จริง แต่ข้อ 2 จริง
+<span class="kw">elif</span> เงื่อนไข 3<span class="hl">:</span>
+<span class="ind">····</span>...
+<span class="kw">else</span><span class="hl">:</span>
+<span class="ind">····</span>ทำเมื่อไม่มีข้อใดจริงเลย</pre>
+        <div class="callout ok">✅ สังเกตว่า <code>elif weight &lt;= 200</code> <b>ไม่ต้อง</b>เขียน <code>weight &gt; 50 and</code> นำหน้า เพราะถ้ามาถึงบรรทัดนี้ได้ แปลว่าเงื่อนไขข้อแรกเป็น False แล้ว (หนักเกิน 50 แน่นอน)</div>
+        <p class="muted" style="font-size:14.5px">มี <code>elif</code> กี่ตัวก็ได้ ส่วน <code>else</code> จะมีหรือไม่มีก็ได้ แต่ถ้ามีต้องอยู่ท้ายสุดเสมอ</p>
+      </div>
+    </div>
+    <div class="cell" data-label="ตัวอย่าง 4.1 ค่าส่งตามช่วงน้ำหนัก" data-stdin="120">
+<textarea>weight = float(input("น้ำหนัก (กก.): "))
+
+if weight <= 50:
+    fee = 150
+elif weight <= 200:
+    fee = 300
+elif weight <= 500:
+    fee = 600
+else:
+    fee = 1000
+
+print(f"ค่าส่ง {fee:,} บาท")</textarea>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="kicker">ลำดับสำคัญมาก</span>
+    <h2>⚠️ เรียงเงื่อนไขผิด ผลลัพธ์ก็ผิด</h2>
+    <p>ถ้าสลับให้ <code>weight &lt;= 500</code> อยู่บรรทัดแรก ออเดอร์ 30 กก. ก็เข้าเงื่อนไขนี้ทันที (30 ≤ 500 จริง) แล้วข้ามที่เหลือ จึงโดนค่าส่ง 600 บาท โค้ดแบบนี้<b>ไม่มี Error</b> แต่<b>คำตอบผิด</b> (logic error) ซึ่งหายากกว่า Error</p>
+    <div class="grid g2">
+      <div class="tile"><h4>หลักจำ</h4><p>ใช้ <code>&lt;=</code> หรือ <code>&lt;</code> → เรียงจาก<b>น้อยไปมาก</b><br>ใช้ <code>&gt;=</code> หรือ <code>&gt;</code> → เรียงจาก<b>มากไปน้อย</b> (เช่น ตัดเกรด เริ่มจาก A ≥ 85)</p></div>
+      <div class="tile"><h4>วิธีทดสอบ</h4><p>ลองค่าที่<b>ขอบ</b>ของทุกช่วง เช่น 50, 50.1, 200, 200.1, 500, 500.1 ถ้าได้ผลตามตารางทุกค่า แปลว่าโค้ดถูก</p></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="kicker">เงื่อนไขแบบขั้นบันได 2 แบบ</span>
+    <h2>📶 เลือกช่วงเดียว กับ สะสมทีละขั้น</h2>
+    <div class="grid g2">
+      <div class="tile"><h4>แบบที่ 1 · เลือกช่วงเดียว</h4><p>ค่าอยู่ช่วงไหนก็ได้ผลของช่วงนั้นช่วงเดียว เช่น ค่าส่งตามน้ำหนัก ตัดเกรด ระดับอุณหภูมิ → ใช้ <code>if-elif-else</code> ตรง ๆ</p></div>
+      <div class="tile"><h4>แบบที่ 2 · สะสมทีละขั้น</h4><p>แต่ละ<b>ส่วน</b>ของค่าคิดอัตราไม่เท่ากัน แล้วนำมารวมกัน เช่น <b>ภาษีเงินได้บุคคลธรรมดา</b> หรือค่าไฟฟ้า ต้องคำนวณส่วนของขั้นก่อนหน้าให้ครบด้วย</p></div>
+    </div>
+    <p style="margin-top:12px">ตัวอย่างแบบที่ 2: เงินได้สุทธิ <b>450,000 บาท</b> เสียภาษีเท่าไร (ใช้ตารางอัตราภาษีในแบบฝึกหัดข้อ 7)</p>
+    <div class="tablewrap"><table class="cmp">
+      <thead><tr><th>ส่วนของเงินได้</th><th>จำนวนเงินในขั้นนี้</th><th>อัตรา</th><th>ภาษีของขั้นนี้</th></tr></thead>
+      <tbody>
+        <tr><td>0 – 150,000</td><td>150,000</td><td>ยกเว้น</td><td>0</td></tr>
+        <tr><td>150,001 – 300,000</td><td>150,000</td><td>5%</td><td>7,500</td></tr>
+        <tr><td>300,001 – 500,000</td><td>150,000 <span class="muted">(450,000 − 300,000)</span></td><td>10%</td><td>15,000</td></tr>
+        <tr><td colspan="3"><b>รวม</b></td><td><b>22,500 บาท</b></td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout">💡 ไม่ใช่ 450,000 × 10% = 45,000 เพราะอัตรา 10% ใช้กับ<b>ส่วนที่เกิน 300,000</b> เท่านั้น</div>
+  </div>
+  <div class="card ex-sec-h"><span class="kicker">ฝึกท้ายหัวข้อ</span><h2>✍️ แบบฝึกหัดท้ายหัวข้อ</h2><p>เขียนโค้ด กด <b>▶ รัน</b> ลองผล แล้วกด <b>✅ ตรวจคำตอบ</b> ตั้งชื่อตัวแปรและข้อความผลลัพธ์ให้ตรงกับโจทย์ ติดตรงไหนกด <b>💡 คำใบ้</b></p></div>
+  <div data-ex-host="ex2"></div>
+  <div data-ex-host="ex3"></div>
+  <div class="nav-next"><button class="btn ghost" onclick="go(3)">← if · else</button><button class="btn" onclick="go(5)">ถัดไป: เงื่อนไขซ้อน →</button></div>
+</section>
+
+<!-- =================== PAGE 5 nested =================== -->
+<section class="page" id="p5">
+  <div class="card">
+    <span class="kicker">ส่วนที่ 5</span>
+    <h2>🪆 เงื่อนไขซ้อน (Nested if)</h2>
+    <p>วาง <code>if</code> ไว้<b>ข้างใน</b>บล็อกของ <code>if</code> อีกตัวได้ ใช้เมื่อคำถามข้อที่ 2 จะถามก็ต่อเมื่อคำตอบข้อแรกเป็นแบบหนึ่ง บล็อกข้างในต้อง<b>ย่อหน้าเพิ่มอีกชั้น</b> (8 ช่อง)</p>
+    <p>ค่าส่งเต็มรูปแบบของคลังสินค้า:</p>
+    <ol class="tight">
+      <li>ค่าส่งพื้นฐานตาม<b>ช่วงน้ำหนัก</b> (ตารางในหน้า elif)</li>
+      <li>ถ้าใช้<b>รถห้องเย็น</b> (พิมพ์ <code>y</code>) บวกเพิ่ม <b>200 บาท</b> และถ้าระยะทาง<b>เกิน 100 กม.</b> บวกเพิ่มอีก <b>300 บาท</b> (ค่าน้ำแข็งแห้งและน้ำมันเครื่องทำความเย็น)</li>
+      <li>ถ้าเป็น<b>สมาชิก</b> (พิมพ์ <code>y</code>) ลด <b>10%</b> จากยอดรวม</li>
+    </ol>
+    <div class="cell" data-label="ตัวอย่าง 5.1 ค่าส่งเต็มรูปแบบ" data-stdin="120&#10;y&#10;140&#10;n">
+<textarea>weight = float(input("น้ำหนัก (กก.): "))
+cold = input("รถห้องเย็น (y/n): ")
+distance_km = float(input("ระยะทาง (กม.): "))
+member = input("สมาชิก (y/n): ")
+
+# 1) ค่าส่งพื้นฐานตามช่วงน้ำหนัก
+if weight <= 50:
+    fee = 150
+elif weight <= 200:
+    fee = 300
+elif weight <= 500:
+    fee = 600
+else:
+    fee = 1000
+
+# 2) รถห้องเย็น — ถามเรื่องระยะทางเฉพาะกรณีใช้รถห้องเย็น
+if cold == "y":
+    fee = fee + 200
+    if distance_km > 100:
+        fee = fee + 300
+
+# 3) ส่วนลดสมาชิก
+if member == "y":
+    fee = fee * 0.9
+
+print(f"ค่าส่งทั้งหมด {fee:,.2f} บาท")</textarea>
+    </div>
+    <div class="callout">🔁 ลองหลายแบบ: <code>120 / y / 140 / n</code> ควรได้ 800.00 · <code>120 / n / 140 / y</code> ควรได้ 270.00 · <code>30 / y / 60 / y</code> ควรได้ 315.00</div>
+    <div class="callout warn">⚠️ ถ้าผู้ใช้พิมพ์ <code>Y</code> หรือ <code>&nbsp;y</code> (มีเว้นวรรค) เงื่อนไข <code>cold == "y"</code> จะเป็น False ทันที แก้ได้ด้วยเมธอดข้อความในหน้าถัดไป</div>
+  </div>
+
+  <div class="card">
+    <span class="kicker">กิจกรรม · วาดก่อน เขียนทีหลัง</span>
+    <h2>🤝 Flowchart ค่าจอดรถรอโหลดสินค้า <span class="ex-time">⏱ 15 นาที</span></h2>
+    <p style="margin:.2em 0">รถบรรทุกของลูกค้าที่มารับสินค้าต้องจอดรอเข้าท่าโหลดในลานจอดของคลังสินค้า คลังคิดค่าจอดตาม<b>จำนวนชั่วโมง</b> (จำนวนเต็ม) ดังนี้</p>
+    <div class="tablewrap"><table class="cmp" style="max-width:640px">
+      <thead><tr><th>จอด</th><th>ค่าจอด</th><th>ตัวอย่าง</th></tr></thead>
+      <tbody>
+        <tr><td>ไม่เกิน 3 ชม.</td><td>40 บาท</td><td>2 ชม. → 40</td></tr>
+        <tr><td>เกิน 3 ชม. แต่ไม่เกิน 10 ชม.</td><td>40 บาท + ชั่วโมงที่เกิน 3 ชม. ละ 20 บาท</td><td>6 ชม. → 40 + 3 × 20 = 100</td></tr>
+        <tr><td>เกิน 10 ชม. แต่ไม่เกิน 24 ชม.</td><td>เหมาวันละ 180 บาท</td><td>15 ชม. → 180</td></tr>
+        <tr><td>เกิน 24 ชม.</td><td>วันละ 180 บาท เศษของวันคิดเป็น 1 วันเต็ม</td><td>25 ชม. → 2 วัน = 360</td></tr>
+      </tbody>
+    </table></div>
+    <ol class="steps">
+      <li>จับคู่กับเพื่อน วาด Flowchart ของการคิดค่าจอด (เริ่ม → รับจำนวนชั่วโมง → จุดตัดสินใจ → แสดงค่าจอด → สิ้นสุด)</li>
+      <li><b>จุดที่ต้องคิด</b>: กรณีเกิน 24 ชม. จะหา “จำนวนวัน” อย่างไร ใช้ <code>//</code> และ <code>%</code> จากครั้งที่ 1 แล้วถามต่อว่ามีเศษหรือไม่ (เงื่อนไขซ้อน)</li>
+      <li>แลก Flowchart กับคู่ข้าง ๆ ลองไล่ด้วยค่า 3, 4, 10, 11, 24, 25 และ 48 ชั่วโมง ว่าได้ค่าตามตาราง</li>
+      <li>แปลง Flowchart เป็นโค้ดใน <b>แบบฝึกหัดข้อ 6</b> แล้วกดตรวจคำตอบ</li>
+      <li id="formStep" hidden>บันทึก Flowchart เป็นไฟล์รูปหรือ PDF แล้ว<b>ส่งผ่าน Google Form</b> ด้านล่าง</li>
+    </ol>
+    <a class="btn" id="formBtn" hidden href="#" target="_blank" rel="noopener" style="text-decoration:none;margin-top:4px">📤 ส่ง Flowchart ผ่าน Google Form</a>
+  </div>
+
+  <div class="nav-next"><button class="btn ghost" onclick="go(4)">← elif</button><button class="btn" onclick="go(6)">ถัดไป: เมธอดข้อความ →</button></div>
+</section>
+
+<!-- =================== PAGE 6 string methods =================== -->
+<section class="page" id="p6">
+  <div class="card">
+    <span class="kicker">ส่วนที่ 6 · ทำความสะอาดข้อมูล</span>
+    <h2>🧽 เมธอดของข้อความ (String methods)</h2>
+    <p>ข้อมูลที่คนพิมพ์เข้ามามักไม่เรียบร้อย ในไฟล์ออเดอร์ของคลังสินค้า ช่องทางเดียวกันถูกพิมพ์ไว้หลายแบบ เช่น <code>"Online"</code>, <code>"&nbsp;online&nbsp;"</code>, <code>"ONLINE"</code> ถ้าเปรียบเทียบด้วย <code>==</code> ตรง ๆ จะนับเป็นคนละช่องทาง <b>เมธอด</b>คือคำสั่งที่ติดมากับข้อมูล เรียกใช้ด้วยจุด <code>ข้อความ.เมธอด()</code></p>
+    <div class="tablewrap"><table class="cmp">
+      <thead><tr><th>เมธอด</th><th>ทำอะไร</th><th>ตัวอย่าง</th><th>ผลลัพธ์</th></tr></thead>
+      <tbody>
+        <tr><td><code>.strip()</code></td><td>ตัดช่องว่างหัว-ท้าย</td><td><code>"&nbsp;&nbsp;Online&nbsp;".strip()</code></td><td><code>"Online"</code></td></tr>
+        <tr><td><code>.lower()</code></td><td>เปลี่ยนเป็นตัวพิมพ์เล็ก</td><td><code>"ONLINE".lower()</code></td><td><code>"online"</code></td></tr>
+        <tr><td><code>.upper()</code></td><td>เปลี่ยนเป็นตัวพิมพ์ใหญ่</td><td><code>"wh-0012".upper()</code></td><td><code>"WH-0012"</code></td></tr>
+        <tr><td><code>.replace(a, b)</code></td><td>แทนที่ a ด้วย b ทุกตำแหน่ง</td><td><code>"Super Market".replace(" ", "")</code></td><td><code>"SuperMarket"</code></td></tr>
+        <tr><td><code>.split(ตัวคั่น)</code></td><td>แยกข้อความเป็นหลายส่วน (ได้เป็น list)</td><td><code>"WH-0012,120.5".split(",")</code></td><td><code>['WH-0012', '120.5']</code></td></tr>
+        <tr><td><code>len()</code></td><td>นับจำนวนตัวอักษร (เป็นฟังก์ชัน ไม่ใช่เมธอด)</td><td><code>len("WH-0012")</code></td><td><code>7</code></td></tr>
+        <tr><td><code>in</code></td><td>ถามว่ามีข้อความนี้อยู่ข้างในไหม</td><td><code>"กล่อง" in "กล่องกระดาษ"</code></td><td><code>True</code></td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout">🔗 เมธอด<b>ไม่ได้เปลี่ยน</b>ตัวแปรเดิม แต่<b>สร้างข้อความใหม่</b> ถ้าต้องการเก็บผลต้องกำหนดค่ากลับ เช่น <code>channel = channel.strip()</code> และต่อหลายเมธอดได้ เช่น <code>raw.strip().lower()</code> (ทำจากซ้ายไปขวา)</div>
+    <div class="cell" data-label="ตัวอย่าง 6.1 strip · lower · upper · replace">
+<textarea>raw = "   ONLINE  "
+print("[" + raw + "]")                 # ใส่ [ ] ให้เห็นช่องว่าง
+print("[" + raw.strip() + "]")
+print(raw.strip().lower())
+print(raw == "online", raw.strip().lower() == "online")
+
+order_id = " wh-0012 "
+order_id = order_id.strip().upper()    # เก็บผลกลับเข้าตัวแปร
+print(order_id, len(order_id))
+
+product = "กล่อง กระดาษ"
+print(product.replace(" ", ""))
+print("กล่อง" in product)</textarea>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="kicker">แยกข้อมูลที่ติดกัน</span>
+    <h2>✂️ .split() แยกข้อความเป็นชิ้น</h2>
+    <p>ระบบรับออเดอร์ทาง LINE ส่งข้อมูลมาเป็นบรรทัดเดียว คั่นด้วยจุลภาค <code>"WH-0012,120.5,ออนไลน์"</code> ใช้ <code>.split(",")</code> แยกเป็นชิ้น แล้วหยิบชิ้นที่ต้องการด้วย <code>[ตำแหน่ง]</code> ซึ่ง<b>เริ่มนับจาก 0</b> (รายละเอียดของ list จะเรียนเต็ม ๆ ในครั้งที่ 3)</p>
+    <div class="cell" data-label="ตัวอย่าง 6.2 split">
+<textarea>line = "WH-0012,120.5,ออนไลน์"
+parts = line.split(",")
+print(parts)
+
+order_id = parts[0]
+weight = float(parts[1])     # ชิ้นที่แยกได้เป็นข้อความ ต้องแปลงก่อนคำนวณ
+channel = parts[2]
+print(order_id, weight * 2, channel)
+
+if weight > 100:
+    print("ออเดอร์ใหญ่ จัดรถแยก")</textarea>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="kicker">ใช้คู่กับ if</span>
+    <h2>🧹 ทำความสะอาดก่อน แล้วค่อยเปรียบเทียบ</h2>
+    <p>รูปแบบที่ใช้บ่อยมากในงานข้อมูล: <b>1) ทำความสะอาด</b> ด้วย <code>.strip().lower()</code> <b>2) เปรียบเทียบ</b> ด้วย <code>if</code> ทำให้ผู้ใช้พิมพ์ <code>Y</code>, <code>y</code> หรือ <code>&nbsp;y&nbsp;</code> ก็ได้ผลเหมือนกัน</p>
+    <div class="cell" data-label="ตัวอย่าง 6.3 รับ y/n แบบทนทาน" data-stdin=" Y ">
+<textarea>answer = input("เป็นสมาชิกหรือไม่ (y/n): ")
+answer = answer.strip().lower()
+
+if answer == "y" or answer == "yes":
+    print("ได้ส่วนลด 10%")
+elif answer == "n" or answer == "no":
+    print("ไม่ได้ส่วนลด")
+else:
+    print("กรุณาตอบ y หรือ n")</textarea>
+    </div>
+    <div class="qbox quiz">
+      <p style="margin:0 0 4px"><b>ทายผลลัพธ์ (พิมพ์ข้อความที่ได้ ไม่ต้องใส่เครื่องหมายคำพูด)</b></p>
+      <div class="qrow"><div class="q"><code>"  Hotel ".strip().upper()</code></div><input type="text" data-ans="HOTEL"><div class="qexplain">ตัดช่องว่างแล้วเปลี่ยนเป็นตัวพิมพ์ใหญ่</div></div>
+      <div class="qrow"><div class="q"><code>"10-12-2569".replace("-", "/")</code></div><input type="text" data-ans="10/12/2569"><div class="qexplain">แทนที่ทุกขีดด้วยทับ</div></div>
+      <div class="qrow"><div class="q"><code>"A,B,C".split(",")[1]</code></div><input type="text" data-ans="B"><div class="qexplain">ได้ ['A', 'B', 'C'] ตำแหน่ง 1 คือชิ้นที่ 2 (นับจาก 0)</div></div>
+      <div class="qrow"><div class="q"><code>len(" ab ".strip())</code></div><input type="text" data-ans="2"><div class="qexplain">เหลือ "ab" 2 ตัวอักษร</div></div>
+      <button class="btn sm qcheck">ตรวจคำตอบ</button> <button class="btn sm ghost qreset">ล้าง</button>
+      <div class="qmsg"></div>
+    </div>
+  </div>
+  <div class="card ex-sec-h"><span class="kicker">ฝึกท้ายหัวข้อ</span><h2>✍️ แบบฝึกหัดท้ายหัวข้อ</h2><p>เขียนโค้ด กด <b>▶ รัน</b> ลองผล แล้วกด <b>✅ ตรวจคำตอบ</b> ตั้งชื่อตัวแปรและข้อความผลลัพธ์ให้ตรงกับโจทย์ ติดตรงไหนกด <b>💡 คำใบ้</b></p></div>
+  <div data-ex-host="ex4"></div>
+  <div class="nav-next"><button class="btn ghost" onclick="go(5)">← เงื่อนไขซ้อน</button><button class="btn" onclick="go(7)">ถัดไป: 🐞 จับผิดโค้ด →</button></div>
+</section>
+
+<!-- =================== PAGE 7 debug =================== -->
+<section class="page" id="p7">
+  <div class="card">
+    <span class="kicker">ส่วนที่ 7 · โจทย์จับผิด 3 ข้อ</span>
+    <h2>🕵️ โค้ดรันได้ แต่คำตอบผิด</h2>
+    <p>โค้ด 3 กล่องนี้<b>ไม่มี Error</b> แต่ให้ผลลัพธ์ผิดจากที่ตั้งใจ (logic error) ให้รันดูก่อน หาว่าผิดตรงไหน แล้วแก้ให้ถูก คอมเมนต์ท้ายโค้ดบอกผลที่ควรได้</p>
+    <div class="grid g2">
+      <div class="cell" data-prefill data-label="🕵️ 1 เรียงเงื่อนไขผิด">
+<textarea>weight = 30
+
+if weight <= 500:
+    fee = 600
+elif weight <= 200:
+    fee = 300
+elif weight <= 50:
+    fee = 150
+else:
+    fee = 1000
+
+print("ค่าส่ง", fee)   # ควรได้ 150</textarea>
+      </div>
+      <div class="cell" data-prefill data-label="🕵️ 2 ย่อหน้าผิด">
+<textarea>hours = 30
+
+if hours > 36:
+    print("ออเดอร์นี้ล่าช้า")
+print("ส่ง SMS ขอโทษลูกค้า")
+
+# ควรส่ง SMS เฉพาะออเดอร์ที่ล่าช้าเท่านั้น
+# hours = 30 จึงไม่ควรแสดงอะไรเลย</textarea>
+      </div>
+      <div class="cell" data-prefill data-label="🕵️ 3 and กับ or">
+<textarea>temp = 7     # อุณหภูมิห้องเย็นในคลัง ต้องอยู่ระหว่าง 0 ถึง 4 องศา
+
+if temp >= 0 or temp <= 4:
+    print("อุณหภูมิปกติ")
+else:
+    print("⚠️ อุณหภูมิผิดปกติ")
+
+# 7 องศาควรได้ ⚠️ อุณหภูมิผิดปกติ</textarea>
+      </div>
+      <div class="cell" data-prefill data-label="🕵️ โบนัส ตัวพิมพ์เล็ก-ใหญ่" data-stdin="Online">
+<textarea>channel = input("ช่องทาง: ")
+
+if channel == "online":
+    print("ส่งผ่านบริษัทขนส่งพัสดุ")
+else:
+    print("ส่งด้วยรถของคลังสินค้า")
+
+# ผู้ใช้พิมพ์ Online หรือ " online " ก็ควรได้ "ส่งผ่านบริษัทขนส่งพัสดุ"</textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="kicker">อ่าน Error ให้เป็น</span>
+    <h2>🐞 Error ที่พบบ่อยเมื่อเขียน if</h2>
+    <p>ลองรันแต่ละกล่อง อ่านคำอธิบายภาษาไทยและดูบรรทัดที่ถูกไฮไลต์สีแดง แล้วแก้ให้รันผ่าน</p>
+    <div class="grid g2">
+      <div class="cell" data-prefill data-label="🐞 1 ใช้ = แทน ==">
+<textarea>hours = 36
+if hours = 36:
+    print("ส่งพอดี 36 ชั่วโมง")</textarea>
+      </div>
+      <div class="cell" data-prefill data-label="🐞 2 ลืม :">
+<textarea>hours = 40
+if hours > 36
+    print("ล่าช้า")</textarea>
+      </div>
+      <div class="cell" data-prefill data-label="🐞 3 IndentationError">
+<textarea>hours = 40
+if hours > 36:
+print("ล่าช้า")</textarea>
+      </div>
+      <div class="cell" data-prefill data-label="🐞 4 TypeError เทียบข้อความกับตัวเลข" data-stdin="120">
+<textarea>weight = input("น้ำหนัก (กก.): ")
+if weight > 50:
+    print("เกิน 50 กก.")</textarea>
+      </div>
+    </div>
+  </div>
+  <div class="nav-next"><button class="btn ghost" onclick="go(6)">← เมธอดข้อความ</button><button class="btn" onclick="go(8)">ถัดไป: ✍️ แบบฝึกหัด →</button></div>
+</section>
+
+<!-- =================== PAGE 8 exercises =================== -->
+<section class="page" id="p8">
+  <div class="card">
+    <span class="kicker">ฝึกปฏิบัติ</span>
+    <h2>✍️ แบบฝึกหัด 7 ข้อ พร้อมตรวจคำตอบอัตโนมัติ</h2>
+    <p>เขียนโค้ดในกล่อง กด <b>▶ รัน</b> เพื่อลองดูผล แล้วกด <b>✅ ตรวจคำตอบ</b> ระบบจะรันโค้ดของคุณกับข้อมูลทดสอบหลายชุด (รวมถึง<b>ค่าที่ขอบช่วง</b>) และบอกว่าชุดไหนผ่านหรือไม่ผ่าน ติดตรงไหนกด <b>💡 คำใบ้</b> ได้ทีละข้อ</p>
+    <div class="callout warn">⚠️ <b>ตั้งชื่อตัวแปรตามที่โจทย์กำหนด</b> และพิมพ์ข้อความผลลัพธ์ (เช่น “ล่าช้า”, “ปกติ”) ให้ตรงกับโจทย์ ระบบตรวจทั้งค่าในตัวแปรและข้อความที่แสดงผล</div>
+    <div class="callout">📌 <b>ข้อ 1–5 อยู่ท้ายแต่ละหัวข้อ</b> (ข้อ 1–2 หน้า if · else, ข้อ 3–4 หน้า elif, ข้อ 5 หน้าเมธอดข้อความ) หน้านี้มี<b>ข้อ 6–7</b> กดที่ช่องสถานะด้านล่างเพื่อไปยังข้อนั้นได้เลย</div>
+    <div class="scoreboard" id="scoreboard"></div>
+  </div>
+  <div id="exList"></div>
+  <div class="foot">Programming for Data Science · ครั้งที่ 2 · ผู้สอน Namchai Sokai (P'Jack) · คณะโลจิสติกส์ มหาวิทยาลัยบูรพา · ภาคเรียนที่ 2/2569</div>
+  <div class="nav-next"><button class="btn ghost" onclick="go(7)">← จับผิดโค้ด</button><button class="btn" onclick="go(9)">ถัดไป: 🛠️ Workshop →</button></div>
+</section>
+
+
+<!-- =================== PAGE 9 workshop (ชั่วโมงที่ 4) =================== -->
+<section class="page" id="p9">
+  <div class="card">
+    <span class="kicker">ชั่วโมงที่ 4 · Workshop</span>
+    <h2>🛠️ ระบบคิดค่าขนส่งของคลังสินค้า</h2>
+    <p>คลังสินค้าแห่งหนึ่งให้พนักงานคิดค่าส่งด้วยเครื่องคิดเลข ผิดบ่อยและช้า เราจะเขียนโปรแกรมคิดค่าส่งให้ โดยสร้าง<b>ทีละขั้น 4 ขั้น</b> แต่ละขั้นต่อยอดจากขั้นก่อน</p>
+    <div class="callout ok">💻 <b>Workshop นี้ทำใน Google Colab</b><ol class="tight"><li>เปิด <a href="https://colab.research.google.com/" target="_blank" rel="noopener"><b>colab.research.google.com</b></a> แล้วกด <b>New notebook</b> (สมุดบันทึกใหม่)</li><li>ตั้งชื่อไฟล์ <code>PfDS_S2_Workshop_รหัสนักศึกษา</code></li><li>เขียน<b>ขั้นละ 1 เซลล์</b> โดยคัดลอกโค้ดจากเซลล์ขั้นก่อนมาเขียนต่อ แล้วใส่หัวข้อ <code># ขั้นที่ 1</code>, <code># ขั้นที่ 2</code> … ไว้บนสุดของเซลล์</li><li>รันแต่ละเซลล์ ป้อนค่าให้ <code>input()</code> แล้วเทียบผลกับ<b>ตัวอย่างผลลัพธ์</b> ของแต่ละขั้น ลองป้อนกรณีอื่นด้วย เช่น รหัสที่ไม่มีบริการ น้ำหนักเกิน 100 กก.</li><li>เมื่อเสร็จแล้ว กด <b>Share</b> (แชร์) มุมขวาบนของ Colab ตั้งค่าเป็น <b>Anyone with the link</b> (ทุกคนที่มีลิงก์) แล้วคัดลอกลิงก์ไปส่งที่ Google Form โดย<b>กดปุ่มสีม่วงด้านล่าง</b></li></ol><div class="formbtn-wrap"><a class="formbtn" href="https://docs.google.com/forms/d/e/1FAIpQLSdMnQVxP3h8DWZ5LnnGCJYauYpyiksqJGtXlvyVDwe0ljPoQA/viewform" target="_blank" rel="noopener"><span style="font-size:26px">📝</span><span>ส่ง Workshop ที่ Google Form<small>วางลิงก์ Colab ของตัวเอง</small></span></a></div></div>
+    <div class="tablewrap"><table class="cmp" style="max-width:560px"><thead><tr><th>รหัส</th><th>ภูมิภาค</th><th>ค่าส่ง (บาท/กก.)</th></tr></thead><tbody><tr><td><b>C</b></td><td>ภาคกลาง</td><td>3</td></tr><tr><td><b>E</b></td><td>ภาคตะวันออก</td><td>2.5</td></tr><tr><td><b>N</b></td><td>ภาคเหนือ</td><td>5</td></tr><tr><td><b>NE</b></td><td>ภาคตะวันออกเฉียงเหนือ</td><td>4.5</td></tr><tr><td><b>S</b></td><td>ภาคใต้</td><td>6</td></tr></tbody></table></div>
+    <div class="callout">📌 <b>ลำดับการรับค่า</b> ต้องเป็น รหัสภูมิภาค → น้ำหนัก → ส่งด่วน (ขั้นที่ 3) → สมาชิก (ขั้นที่ 4) ให้เหมือนตัวอย่างผลลัพธ์ และตั้งชื่อตัวแปรตามที่โจทย์กำหนด</div>
+    <div class="callout warn">⚠️ ก่อนเขียนโค้ด ลองวาด Flowchart ของขั้นที่ 2–3 ลงกระดาษก่อน จะเห็นว่าเงื่อนไขไหนเป็นอิสระต่อกัน (if ต่อกัน) และเงื่อนไขไหนต้องซ้อนกัน</div>
+  </div>
+  <div id="wsList"></div>
+  <div class="card" style="text-align:center"><h2 style="margin-top:0; justify-content:center; text-align:center">🎉 ทำครบ 4 ขั้นแล้ว?</h2><p>ตั้ง Share ใน Colab เป็น <b>Anyone with the link</b> แล้วส่งลิงก์ได้เลย</p><div class="formbtn-wrap"><a class="formbtn" href="https://docs.google.com/forms/d/e/1FAIpQLSdMnQVxP3h8DWZ5LnnGCJYauYpyiksqJGtXlvyVDwe0ljPoQA/viewform" target="_blank" rel="noopener"><span style="font-size:26px">📝</span><span>ส่ง Workshop ที่ Google Form<small>วางลิงก์ Colab ของตัวเอง</small></span></a></div></div>
+  <div class="foot">Programming for Data Science · ครั้งที่ 2 · ผู้สอน Namchai Sokai (P'Jack) · คณะโลจิสติกส์ มหาวิทยาลัยบูรพา · ภาคเรียนที่ 2/2569</div>
+  <div class="nav-next"><button class="btn ghost" onclick="go(8)">← แบบฝึกหัด</button><button class="btn" onclick="go(0)">กลับหน้าแรก ↑</button></div>
+</section>
+
+</main>
+
+
+<!-- ======================================================
+     Python core (runs inside Pyodide)
+     ====================================================== -->
+<script type="text/x-python" id="py-core">
+import sys, io, builtins, traceback, re, json
+import js
+
+_HINTS = {
+    "NameError": "เรียกใช้ชื่อที่ยังไม่ได้สร้าง หรือพิมพ์ชื่อผิด (ตัวพิมพ์เล็ก-ใหญ่ถือเป็นคนละชื่อ) ถ้าตั้งใจให้เป็นข้อความต้องใส่เครื่องหมายคำพูด \" \" และถ้าตัวแปรถูกสร้างเฉพาะในบล็อก if บางทาง ทางอื่นอาจไม่มีตัวแปรนั้น",
+    "SyntaxError": "เขียนผิดรูปแบบภาษา เช่น ลืม : ท้าย if / elif / else ใช้ = (กำหนดค่า) แทน == (เปรียบเทียบ) ลืมปิดวงเล็บหรือเครื่องหมายคำพูด หรือเขียน elif / else โดยไม่มี if นำหน้า",
+    "IndentationError": "ย่อหน้าไม่ถูกต้อง บรรทัดใต้ if / elif / else ต้องย่อหน้าเข้าไป 4 ช่อง (กด Tab) ทุกบรรทัดในบล็อกเดียวกันต้องย่อหน้าเท่ากัน ส่วนบรรทัดที่ไม่ได้อยู่ในเงื่อนไขให้ชิดซ้าย",
+    "TabError": "ใช้ Tab กับเว้นวรรคปนกันในการย่อหน้า ให้ลบช่องหน้าบรรทัดแล้วกด Tab ใหม่",
+    "TypeError": "ใช้ข้อมูลผิดชนิด เช่น นำข้อความ (str) จาก input() ไปคำนวณหรือเปรียบเทียบ > < กับตัวเลข ให้แปลงด้วย int() หรือ float() ก่อน หรือถ้าจะต่อข้อความด้วย + ให้แปลงตัวเลขด้วย str()",
+    "ValueError": "แปลงค่าไม่ได้ เช่น int(\"12.5\") หรือ int(\"abc\") ถ้าค่ามีทศนิยมให้ใช้ float() และตรวจว่าพิมพ์ค่าในช่อง input ถูกต้อง",
+    "AttributeError": "เรียกเมธอดที่ไม่มีในข้อมูลชนิดนั้น เช่น ใช้ .strip() หรือ .lower() กับตัวเลข (ใช้ได้กับข้อความเท่านั้น) หรือพิมพ์ชื่อเมธอดผิด เช่น .Lower() ต้องเป็น .lower()",
+    "IndexError": "หยิบตำแหน่งที่ไม่มีอยู่ เช่น split แล้วได้ 3 ชิ้น (ตำแหน่ง 0, 1, 2) แต่เรียก [3] ตรวจตัวคั่นที่ใช้ใน split()",
+    "ZeroDivisionError": "หารด้วยศูนย์ไม่ได้ ตรวจค่าตัวหาร",
+    "EOFError": "โค้ดเรียก input() มากกว่าจำนวนค่าที่ป้อนไว้ ให้เพิ่มค่าในช่องสีเหลืองให้ครบ บรรทัดละ 1 ค่า",
+    "KeyboardInterrupt": "ยกเลิกการป้อนค่า",
+}
+
+class _Tee(io.TextIOBase):
+    def __init__(self, *bufs):
+        self.bufs = bufs
+    def write(self, s):
+        for b in self.bufs:
+            b.write(s)
+        return len(s)
+
+def _fmt_err(e):
+    name = type(e).__name__
+    line = None
+    if isinstance(e, SyntaxError) and e.filename == "<cell>":
+        line = e.lineno
+        msg = e.msg or ""
+    else:
+        for fr in traceback.extract_tb(e.__traceback__):
+            if fr.filename == "<cell>":
+                line = fr.lineno
+        msg = str(e)
+    hint = _HINTS.get(name) or (_HINTS["SyntaxError"] if isinstance(e, SyntaxError) else "")
+    return {"type": name, "msg": msg, "line": line, "hint": hint}
+
+def _run(code, stdin_list, allow_prompt):
+    disp = io.StringIO()     # what the student sees (includes prompts and typed values)
+    plain = io.StringIO()    # only what print() wrote, for checking
+    lines = list(stdin_list)
+    echoes = []
+    def _input(prompt=""):
+        p = str(prompt)
+        disp.write(p)
+        if lines:
+            v = lines.pop(0)
+        elif allow_prompt:
+            v = js.window.prompt(p if p else "input()")
+            if v is None:
+                raise KeyboardInterrupt("ยกเลิกการป้อนค่า")
+        else:
+            raise EOFError("input() ถูกเรียกมากกว่าจำนวนค่าที่ป้อนไว้")
+        v = str(v)
+        echoes.append(v)
+        disp.write("\x00" + v + "\x01\n")
+        return v
+    ns = {"__name__": "__main__", "__builtins__": builtins, "input": _input}
+    old_out, old_err = sys.stdout, sys.stderr
+    sys.stdout = _Tee(disp, plain)
+    sys.stderr = _Tee(disp, plain)
+    err = None
+    try:
+        exec(compile(code, "<cell>", "exec"), ns)
+    except BaseException as e:
+        err = _fmt_err(e)
+    finally:
+        sys.stdout, sys.stderr = old_out, old_err
+    return ns, disp.getvalue()[:20000], plain.getvalue()[:20000], err
+
+def run_cell(code, stdin_json):
+    ns, disp, plain, err = _run(code, json.loads(stdin_json), True)
+    return json.dumps({"out": disp, "err": err}, ensure_ascii=False)
+
+# ---------- helpers available to checkers ----------
+_NUM = re.compile(r"-?\d{1,3}(?:,\d{3})+(?:\.\d+)?|-?\d+(?:\.\d+)?")
+def nums(out):
+    res = []
+    for m in _NUM.findall(out):
+        try:
+            res.append(float(m.replace(",", "")))
+        except Exception:
+            pass
+    return res
+def has_num(out, x, tol=0.006):
+    return any(abs(n - x) <= tol for n in nums(out))
+def close(a, b, tol=0.006):
+    try:
+        if isinstance(a, bool):
+            return False
+        return abs(float(a) - float(b)) <= tol
+    except Exception:
+        return False
+def is_type(ns, name, t):
+    return name in ns and type(ns[name]) is t
+def fmt2(x):
+    return format(x, ",.2f")
+
+def check_ex(code, tests_json, check_src):
+    tests = json.loads(tests_json)
+    g = dict(globals())
+    exec(check_src, g)
+    check = g["check"]
+    results = []
+    for t in tests:
+        ns, disp, plain, err = _run(code, t.get("inputs", []), False)
+        item = {"name": t.get("name", ""), "inputs": t.get("inputs", []), "out": disp, "err": err, "items": []}
+        if err is None:
+            try:
+                for lab, ok, why in check(ns, plain, t.get("inputs", []), code):
+                    item["items"].append({"label": lab, "ok": bool(ok), "why": why})
+            except Exception as e:
+                item["items"].append({"label": "ตรวจไม่สำเร็จ: " + type(e).__name__ + " " + str(e), "ok": False, "why": "ตรวจชื่อตัวแปรและชนิดข้อมูลให้ตรงตามโจทย์"})
+        results.append(item)
+    return json.dumps(results, ensure_ascii=False)
+</script>
+
+<script>
+/* ======================================================
+   Config
+   ====================================================== */
+const PYODIDE_INDEX = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/";
+const STORE = "pfds69_s2v1_";
+function sget(k){ try{ return localStorage.getItem(STORE+k); }catch(e){ return null; } }
+function sset(k,v){ try{ localStorage.setItem(STORE+k,v); }catch(e){} }
+
+/* ---------- progress registry: every saved value has a getter and a setter ---------- */
+const PROG = {
+  items: {},
+  reg(k, get, set){ this.items[k] = {get, set}; },
+  dump(){ const d = {}; for (const k in this.items){ const v = this.items[k].get(); if (v !== null && v !== undefined) d[k] = v; } return d; },
+  load(d){ let n = 0; for (const k in d){ const it = this.items[k]; if (it && typeof d[k] === 'string'){ it.set(d[k]); sset(k, d[k]); n++; } } return n; }
+};
+
+/* ======================================================
+   Exercises: starter, tests, Python checker
+   check(ns, out, inp, code) -> list of (label, ok, why)
+   out = only what print() wrote (prompts and typed inputs removed)
+   ====================================================== */
+const EXERCISES = [
+{
+  id:"ex1", title:"ส่งทันหรือล่าช้า", time:"7 นาที", topic:"เปรียบเทียบ · if-else",
+  desc:`คลังสินค้าตั้งมาตรฐานว่าต้องส่งออเดอร์ให้ถึงลูกค้า<b>ภายใน 36 ชั่วโมง</b> ให้รับ<b>ชั่วโมงที่ใช้ส่งจริง</b> (อาจมีทศนิยม) เก็บใน <code>hours</code> แล้ว
+  <ul class="tight"><li>สร้างตัวแปร <code>is_delayed</code> เก็บผลการเปรียบเทียบว่าล่าช้าหรือไม่ (ชนิด <code>bool</code>) · ส่งพอดี 36 ชั่วโมงถือว่า<b>ทันเวลา</b></li><li>ใช้ <code>if-else</code> แสดงคำว่า <b>ล่าช้า</b> หรือ <b>ทันเวลา</b></li></ul>`,
+  expect:`ชั่วโมงที่ใช้ส่ง: 40
+ออเดอร์นี้ล่าช้า`,
+  starter:``,
+  hints:["รับค่าด้วย hours = float(input(\"...\"))",
+         "is_delayed = hours > 36 จะได้ True หรือ False ทันที ไม่ต้องใช้ if",
+         "if is_delayed: แล้วย่อหน้า print(\"ออเดอร์นี้ล่าช้า\") ต่อด้วย else: และ print(\"ออเดอร์นี้ทันเวลา\")"],
+  tests:[{name:"40 ชั่วโมง", inputs:["40"]},{name:"30 ชั่วโมง", inputs:["30"]},{name:"36 ชั่วโมงพอดี (ขอบ)", inputs:["36"]},{name:"36.5 ชั่วโมง", inputs:["36.5"]}],
+  check:`
+def check(ns, out, inp, code):
+    h = float(inp[0]); late = h > 36
+    word = "ล่าช้า" if late else "ทันเวลา"
+    other = "ทันเวลา" if late else "ล่าช้า"
+    return [
+        ("hours เป็นตัวเลข " + inp[0], close(ns.get("hours"), h), "แปลงค่าที่รับมาด้วย float()"),
+        ("is_delayed เป็น bool และเท่ากับ " + str(late), is_type(ns, "is_delayed", bool) and ns["is_delayed"] == late, "is_delayed = hours > 36"),
+        ("แสดงคำว่า " + word, word in out, "พิมพ์คำว่า ล่าช้า หรือ ทันเวลา ให้ตรง"),
+        ("ไม่แสดงคำว่า " + other, other not in out, "ใช้ if-else ให้แสดงได้ทางเดียว"),
+    ]
+`},
+{
+  id:"ex5", title:"ได้ส่งฟรีหรือไม่", time:"10 นาที", topic:"if-else · and · or · วงเล็บ",
+  desc:`รับ<b>มูลค่าออเดอร์</b> (บาท) เก็บใน <code>order_value</code> และ<b>เป็นสมาชิกหรือไม่</b> (พิมพ์ y หรือ n) เก็บใน <code>member</code>
+  <ul class="tight"><li>สร้าง <code>is_member</code> (bool) เป็น True เมื่อ member เท่ากับ <code>"y"</code></li>
+  <li><b>ส่งฟรี</b> (<code>fee</code> = 0) เมื่อ สั่งตั้งแต่ 3,000 บาท <b>หรือ</b> (เป็นสมาชิก <b>และ</b> สั่งตั้งแต่ 1,500 บาท) นอกนั้น <code>fee</code> = 150</li>
+  <li>แสดง <code>ค่าส่ง ... บาท</code></li></ul>`,
+  expect:`มูลค่าออเดอร์ (บาท): 1800
+เป็นสมาชิก (y/n): y
+ค่าส่ง 0 บาท`,
+  starter:``,
+  hints:["is_member = member == \"y\"",
+         "if order_value >= 3000 or (is_member and order_value >= 1500):",
+         "fee = 0 ในบล็อก if และ fee = 150 ในบล็อก else แล้ว print(f\"ค่าส่ง {fee} บาท\")"],
+  tests:[{name:"3,200 บาท ไม่เป็นสมาชิก", inputs:["3200","n"]},{name:"1,800 บาท สมาชิก", inputs:["1800","y"]},{name:"1,800 บาท ไม่เป็นสมาชิก", inputs:["1800","n"]},{name:"1,200 บาท สมาชิก", inputs:["1200","y"]},{name:"1,500 บาท สมาชิก (ขอบ)", inputs:["1500","y"]}],
+  check:`
+def check(ns, out, inp, code):
+    v = float(inp[0]); mem = inp[1] == "y"
+    fee = 0 if (v >= 3000 or (mem and v >= 1500)) else 150
+    return [
+        ("is_member = " + str(mem), is_type(ns, "is_member", bool) and ns["is_member"] == mem, "is_member = member == \\"y\\""),
+        ("fee = " + str(fee), close(ns.get("fee"), fee), "ตรวจ and / or และวงเล็บ"),
+        ("แสดงค่าส่ง " + str(fee) + " บาท", has_num(out, fee), "print(f\\"ค่าส่ง {fee} บาท\\")"),
+    ]
+`},
+{
+  id:"ex2", title:"ตัดเกรด A–F", time:"10 นาที", topic:"if-elif-else",
+  desc:`รับ<b>คะแนนรวม</b> (จำนวนเต็ม 0–100) เก็บใน <code>score</code> แล้วตัดเกรดตามเกณฑ์ของรายวิชานี้ เก็บผลในตัวแปร <code>grade</code> (ข้อความ) และแสดงผล
+  <div class="tablewrap"><table class="cmp" style="max-width:420px"><thead><tr><th>คะแนน</th><th>เกรด</th></tr></thead><tbody>
+  <tr><td>85 ขึ้นไป</td><td>A</td></tr><tr><td>80–84</td><td>B+</td></tr><tr><td>70–79</td><td>B</td></tr><tr><td>65–69</td><td>C+</td></tr><tr><td>60–64</td><td>C</td></tr><tr><td>55–59</td><td>D+</td></tr><tr><td>50–54</td><td>D</td></tr><tr><td>ต่ำกว่า 50</td><td>F</td></tr></tbody></table></div>`,
+  expect:`คะแนน: 82
+เกรด B+`,
+  starter:``,
+  hints:["ใช้ >= จึงต้องเรียงจากเกรดสูงไปต่ำ เริ่มที่ if score >= 85:",
+         "elif score >= 80: ไม่ต้องเขียน score < 85 เพราะถ้ามาถึงตรงนี้ได้แปลว่าไม่ถึง 85 แล้ว",
+         "เกรดเป็นข้อความ ต้องมีเครื่องหมายคำพูด เช่น grade = \"B+\" และ F ใช้ else:"],
+  tests:[{name:"85 (ขอบ A)", inputs:["85"]},{name:"84", inputs:["84"]},{name:"70 (ขอบ B)", inputs:["70"]},{name:"69", inputs:["69"]},{name:"60", inputs:["60"]},{name:"55", inputs:["55"]},{name:"50 (ขอบ D)", inputs:["50"]},{name:"49", inputs:["49"]}],
+  check:`
+def check(ns, out, inp, code):
+    s = int(inp[0])
+    if s >= 85: g = "A"
+    elif s >= 80: g = "B+"
+    elif s >= 70: g = "B"
+    elif s >= 65: g = "C+"
+    elif s >= 60: g = "C"
+    elif s >= 55: g = "D+"
+    elif s >= 50: g = "D"
+    else: g = "F"
+    shown = re.search(r"(?<![A-Za-z+])" + re.escape(g) + r"(?![A-Za-z+])", out) is not None
+    return [
+        ("score เป็นจำนวนเต็ม " + str(s), is_type(ns, "score", int) and ns["score"] == s, "score = int(input(\\"...\\"))"),
+        ("grade = \\"" + g + "\\"", isinstance(ns.get("grade"), str) and ns["grade"].strip() == g, "ตรวจลำดับเงื่อนไขและเครื่องหมาย >="),
+        ("แสดงเกรด " + g, shown, "print เกรดออกมาด้วย"),
+    ]
+`},
+{
+  id:"ex3", title:"ตรวจอุณหภูมิห้องเย็นในคลัง", time:"8 นาที", topic:"elif · and",
+  desc:`ห้องเย็นในคลังสินค้าเก็บสินค้าแช่เย็น (เช่น นมและผลไม้) ต้องคุมอุณหภูมิที่ <b>0 ถึง 4 °C</b> ให้รับอุณหภูมิ (อาจมีทศนิยม) เก็บใน <code>temp</code> แล้วจัดระดับเก็บในตัวแปร <code>level</code> และแสดงผล
+  <ul class="tight"><li>ต่ำกว่า 0 → <b>เย็นเกินไป</b> (สินค้าแข็งตัวเสียหาย)</li><li>ตั้งแต่ 0 ถึง 4 (รวม 0 และ 4) → <b>ปกติ</b></li><li>มากกว่า 4 → <b>ร้อนเกินไป</b></li></ul>`,
+  expect:`อุณหภูมิ (°C): 5.5
+ร้อนเกินไป`,
+  starter:``,
+  hints:["มี 3 ทาง ใช้ if · elif · else",
+         "ช่วงกลางเขียนได้ทั้ง temp >= 0 and temp <= 4 หรือ 0 <= temp <= 4",
+         "level = \"ปกติ\" แล้ว print(level) หลังจบ if ทั้งหมด"],
+  tests:[{name:"-2 °C", inputs:["-2"]},{name:"0 °C (ขอบ)", inputs:["0"]},{name:"3.5 °C", inputs:["3.5"]},{name:"4 °C (ขอบ)", inputs:["4"]},{name:"4.1 °C", inputs:["4.1"]}],
+  check:`
+def check(ns, out, inp, code):
+    t = float(inp[0])
+    lv = "เย็นเกินไป" if t < 0 else ("ปกติ" if t <= 4 else "ร้อนเกินไป")
+    others = [x for x in ["เย็นเกินไป", "ปกติ", "ร้อนเกินไป"] if x != lv]
+    return [
+        ("temp เป็นตัวเลข " + inp[0], close(ns.get("temp"), t), "temp = float(input(\\"...\\"))"),
+        ("level = \\"" + lv + "\\"", isinstance(ns.get("level"), str) and ns["level"].strip() == lv, "ตรวจช่วง 0 ถึง 4 ว่ารวมค่าขอบด้วย (>= และ <=)"),
+        ("แสดง " + lv + " อย่างเดียว", lv in out and not any(o in out for o in others), "แสดงผลแค่ระดับเดียว"),
+    ]
+`},
+{
+  id:"ex4", title:"ทำความสะอาดชื่อช่องทาง", time:"10 นาที", topic:"เมธอดข้อความ · or",
+  desc:`ช่องทางการขายถูกพิมพ์มาไม่เรียบร้อย ให้รับข้อความเก็บใน <code>raw</code> แล้ว
+  <ol class="tight"><li>สร้าง <code>clean</code> = raw ที่<b>ตัดช่องว่างหัวท้าย</b> เปลี่ยนเป็น<b>ตัวพิมพ์เล็ก</b> และ<b>ลบช่องว่างทั้งหมด</b>ที่เหลือ</li>
+  <li>แปลงเป็นชื่อช่องทางภาษาไทยเก็บใน <code>channel</code> แล้วแสดงผล</li></ol>
+  <div class="tablewrap"><table class="cmp" style="max-width:520px"><thead><tr><th>clean</th><th>channel</th></tr></thead><tbody>
+  <tr><td>online</td><td>ออนไลน์</td></tr><tr><td>supermarket</td><td>ซูเปอร์มาร์เก็ต</td></tr><tr><td>hotel หรือ restaurant</td><td>ร้านอาหาร-โรงแรม</td></tr><tr><td>wholesale</td><td>ร้านค้าส่ง</td></tr><tr><td>อื่น ๆ</td><td>ไม่ทราบช่องทาง</td></tr></tbody></table></div>`,
+  expect:`ช่องทาง:   Super Market
+ซูเปอร์มาร์เก็ต`,
+  starter:``,
+  hints:["ต่อเมธอดได้: raw.strip().lower().replace(\" \", \"\")",
+         "เปรียบเทียบ clean (ไม่ใช่ raw) เช่น if clean == \"online\":",
+         "กรณีร้านอาหาร-โรงแรม: elif clean == \"hotel\" or clean == \"restaurant\":"],
+  tests:[{name:"\"  Online \"", inputs:["  Online "]},{name:"\"SUPER MARKET\"", inputs:["SUPER MARKET"]},{name:"\"Hotel\"", inputs:["Hotel"]},{name:"\"restaurant  \"", inputs:["restaurant  "]},{name:"\"WholeSale\"", inputs:["WholeSale"]},{name:"\"line\" (ไม่รู้จัก)", inputs:["line"]}],
+  check:`
+def check(ns, out, inp, code):
+    c = inp[0].strip().lower().replace(" ", "")
+    m = {"online": "ออนไลน์", "supermarket": "ซูเปอร์มาร์เก็ต", "hotel": "ร้านอาหาร-โรงแรม", "restaurant": "ร้านอาหาร-โรงแรม", "wholesale": "ร้านค้าส่ง"}
+    ch = m.get(c, "ไม่ทราบช่องทาง")
+    return [
+        ("clean = \\"" + c + "\\"", ns.get("clean") == c, "clean = raw.strip().lower().replace(\\" \\", \\"\\")"),
+        ("channel = \\"" + ch + "\\"", ns.get("channel") == ch, "ตรวจว่าเปรียบเทียบกับ clean และสะกดชื่อภาษาไทยตรงตาราง"),
+        ("แสดง " + ch, ch in out, "print(channel)"),
+    ]
+`},
+{
+  id:"ex6", title:"ค่าจอดรถรอโหลดสินค้า", time:"15 นาที", topic:"elif · เงื่อนไขซ้อน · // %",
+  desc:`แปลง Flowchart จากกิจกรรมจับคู่ในหน้า <b>เงื่อนไขซ้อน</b> เป็นโค้ด รับจำนวนชั่วโมงที่จอด (จำนวนเต็ม) เก็บใน <code>hours</code> คำนวณค่าจอดเก็บใน <code>price</code> แล้วแสดงผล
+  <ul class="tight"><li>ไม่เกิน 3 ชม. → 40 บาท</li><li>เกิน 3 แต่ไม่เกิน 10 ชม. → 40 + (ชั่วโมงที่เกิน 3) × 20</li><li>เกิน 10 แต่ไม่เกิน 24 ชม. → 180 บาท</li><li>เกิน 24 ชม. → วันละ 180 บาท เศษของวันคิดเป็น 1 วันเต็ม</li></ul>`,
+  expect:`จำนวนชั่วโมงที่จอด: 25
+ค่าจอด 360 บาท`,
+  starter:``,
+  hints:["กรณีที่ 2: price = 40 + (hours - 3) * 20",
+         "กรณีเกิน 24 ชม.: days = hours // 24 แล้วถามต่อว่า if hours % 24 > 0: ให้ days = days + 1",
+         "price = days * 180 แล้ว print(f\"ค่าจอด {price} บาท\") หลังจบ if ทั้งหมด"],
+  tests:[{name:"3 ชม. (ขอบ)", inputs:["3"]},{name:"4 ชม.", inputs:["4"]},{name:"10 ชม. (ขอบ)", inputs:["10"]},{name:"11 ชม.", inputs:["11"]},{name:"24 ชม. (ขอบ)", inputs:["24"]},{name:"25 ชม.", inputs:["25"]},{name:"48 ชม. (2 วันพอดี)", inputs:["48"]},{name:"49 ชม.", inputs:["49"]}],
+  check:`
+def check(ns, out, inp, code):
+    h = int(inp[0])
+    if h <= 3: p = 40
+    elif h <= 10: p = 40 + (h - 3) * 20
+    elif h <= 24: p = 180
+    else:
+        d = h // 24
+        if h % 24 > 0: d += 1
+        p = d * 180
+    return [
+        ("hours เป็นจำนวนเต็ม " + str(h), is_type(ns, "hours", int) and ns["hours"] == h, "hours = int(input(\\"...\\"))"),
+        ("price = " + str(p), close(ns.get("price"), p), "ไล่ค่าที่ขอบช่วงตามตารางอีกครั้ง"),
+        ("แสดงค่าจอด " + str(p) + " บาท", has_num(out, p), "print(f\\"ค่าจอด {price} บาท\\")"),
+    ]
+`},
+{
+  id:"ex7", title:"โจทย์ท้าทาย: ภาษีเงินได้ขั้นบันได", time:"20 นาที", topic:"ขั้นบันไดแบบสะสม",
+  desc:`พนักงานของคลังสินค้าอยากรู้ว่าต้องเสียภาษีเท่าไร ให้รับ<b>เงินได้สุทธิต่อปี</b> (บาท) เก็บใน <code>income</code> แล้วคำนวณภาษีแบบ<b>ขั้นบันไดสะสม</b> เก็บใน <code>tax</code> แสดงผลเป็นทศนิยม 2 ตำแหน่ง มีจุลภาค (ดูวิธีคิดในหน้า elif)
+  <div class="tablewrap"><table class="cmp" style="max-width:520px"><thead><tr><th>เงินได้สุทธิ (ส่วนที่)</th><th>อัตรา</th></tr></thead><tbody>
+  <tr><td>0 – 150,000</td><td>ยกเว้น</td></tr><tr><td>150,001 – 300,000</td><td>5%</td></tr><tr><td>300,001 – 500,000</td><td>10%</td></tr><tr><td>500,001 – 750,000</td><td>15%</td></tr><tr><td>750,001 – 1,000,000</td><td>20%</td></tr><tr><td>1,000,001 – 2,000,000</td><td>25%</td></tr><tr><td>2,000,001 – 5,000,000</td><td>30%</td></tr><tr><td>เกิน 5,000,000</td><td>35%</td></tr></tbody></table></div>`,
+  expect:`เงินได้สุทธิ (บาท): 450000
+ภาษีที่ต้องจ่าย 22,500.00 บาท`,
+  starter:``,
+  hints:["ภาษีเต็มขั้นที่ต้องรู้: ขั้น 5% เต็ม = 7,500 · ขั้น 10% เต็ม = 20,000 · ขั้น 15% เต็ม = 37,500 · ขั้น 20% เต็ม = 50,000 · ขั้น 25% เต็ม = 250,000 · ขั้น 30% เต็ม = 900,000",
+         "วิธีที่ 1 (if-elif): เช่น elif income <= 500000: tax = 7500 + (income - 300000) * 0.10",
+         "วิธีที่ 2 (if เรียงจากบนลงล่าง): เริ่ม tax = 0 แล้ว if income > 5000000: tax = tax + (income - 5000000) * 0.35 จากนั้น income = 5000000 ทำแบบนี้ไล่ลงทีละขั้น"],
+  tests:[{name:"120,000 บาท", inputs:["120000"]},{name:"250,000 บาท", inputs:["250000"]},{name:"450,000 บาท", inputs:["450000"]},{name:"600,000 บาท", inputs:["600000"]},{name:"1,500,000 บาท", inputs:["1500000"]},{name:"6,000,000 บาท", inputs:["6000000"]}],
+  check:`
+def check(ns, out, inp, code):
+    x = float(inp[0]); t = 0.0
+    for lo, rate in [(5000000, .35), (2000000, .30), (1000000, .25), (750000, .20), (500000, .15), (300000, .10), (150000, .05)]:
+        if x > lo:
+            t += (x - lo) * rate
+            x = lo
+    return [
+        ("tax = " + fmt2(t), close(ns.get("tax"), t, 0.01), "ภาษีแต่ละขั้นคิดเฉพาะส่วนที่เกินขั้นก่อนหน้า"),
+        ("แสดง " + fmt2(t) + " บาท", fmt2(t) in out, "แสดงด้วย f\\"{tax:,.2f}\\""),
+    ]
+`},
+{
+  id:"ws1",
+  title:"ค่าส่งพื้นฐานตามภูมิภาค",
+  time:"10 นาที",
+  topic:"input · elif",
+  desc:"รับ<b>รหัสภูมิภาค</b> (ตัวพิมพ์ใหญ่ เช่น C, NE) เก็บใน <code>region</code> และ<b>น้ำหนัก</b> (กก.) เก็บใน <code>weight</code><ol class=\"tight\"><li><code>rate</code> = อัตราค่าส่งต่อ กก. ตามตารางด้านบน ถ้าไม่รู้จักรหัส ให้ rate = 0</li><li><code>base</code> = weight × rate</li><li>แสดง <code>ค่าส่งพื้นฐาน ... บาท</code> (ทศนิยม 2 ตำแหน่ง) หรือถ้าไม่รู้จักรหัส แสดง <code>ไม่มีบริการส่งภูมิภาคนี้</code></li></ol>",
+  expect:"รหัสภูมิภาค: NE\nน้ำหนัก (กก.): 40\nค่าส่งพื้นฐาน 180.00 บาท",
+  starter:"",
+  hints:["region = input(\"รหัสภูมิภาค: \") และ weight = float(input(\"น้ำหนัก (กก.): \"))", "if region == \"C\": rate = 3 แล้วต่อด้วย elif ให้ครบ 5 ภูมิภาค และ else: rate = 0", "ตอนแสดงผลใช้ if rate > 0: ... else: print(\"ไม่มีบริการส่งภูมิภาคนี้\")"],
+  tests:[{"name": "'  ne ' · 40", "inputs": ["  ne ", "40"]}, {"name": "c · 10", "inputs": ["c", "10"]}, {"name": "'  s' · 120", "inputs": ["  s", "120"]}, {"name": "e · 8", "inputs": ["e", "8"]}, {"name": "x · 5", "inputs": ["x", "5"]}],
+  check:"\nRATES = {\"C\": 3, \"E\": 2.5, \"N\": 5, \"NE\": 4.5, \"S\": 6}\ndef ref(inp, step):\n    region = inp[0].strip().upper(); w = float(inp[1])\n    known = region in RATES\n    rate = RATES.get(region, 0); base = w * rate\n    d = {\"region\": region, \"rate\": rate, \"base\": base, \"known\": known}\n    fee = base\n    if known:\n        if fee < 50: fee = 50\n        if w > 100: fee = fee + 200\n    else:\n        fee = 0\n    d[\"fee1\"] = fee\n    if step >= 3:\n        ex = inp[2].strip().lower() == \"y\"\n        d[\"express\"] = ex\n        if known and ex and region in (\"C\", \"E\"):\n            fee = fee * 1.5\n        d[\"fee\"] = fee\n    if step >= 4:\n        mem = inp[3].strip().lower() == \"y\"\n        d[\"is_member\"] = mem\n        disc = fee * 0.10 if (mem and fee >= 300) else 0\n        d[\"discount\"] = disc; d[\"total\"] = fee - disc\n    return d\n\ndef check(ns, out, inp, code):\n    d = ref(inp, 1)\n    r = [(\"region = \\\"\" + d[\"region\"] + \"\\\"\", ns.get(\"region\") == d[\"region\"], \"region = region_raw.strip().upper()\"),\n         (\"rate = \" + str(d[\"rate\"]), close(ns.get(\"rate\"), d[\"rate\"]), \"ตรวจตารางอัตราค่าส่ง และ else: rate = 0\"),\n         (\"base = \" + fmt2(d[\"base\"]), close(ns.get(\"base\"), d[\"base\"]), \"base = weight * rate\")]\n    if d[\"known\"]:\n        r.append((\"แสดง ค่าส่งพื้นฐาน \" + fmt2(d[\"base\"]), fmt2(d[\"base\"]) in out or format(d[\"base\"], \".2f\") in out, \"f\\\"{base:,.2f}\\\"\"))\n    else:\n        r.append((\"แสดง ไม่มีบริการส่งภูมิภาคนี้\", \"ไม่มีบริการส่งภูมิภาคนี้\" in out, \"ใช้ else\"))\n    return r\n",
+  ws:true
+},
+{
+  id:"ws2",
+  title:"ค่าส่งขั้นต่ำและสินค้าหนัก",
+  time:"8 นาที",
+  topic:"if หลายตัวต่อกัน",
+  desc:"ต่อจากขั้นที่ 1 สร้าง <code>fee</code> เริ่มจาก base แล้วปรับตามกฎ (เฉพาะภูมิภาคที่มีบริการ ถ้าไม่มีบริการ fee = 0)<ul class=\"tight\"><li>ถ้า fee <b>น้อยกว่า 50</b> บาท ให้คิดขั้นต่ำ 50 บาท</li><li>ถ้าน้ำหนัก<b>มากกว่า 100</b> กก. บวกค่าขนย้ายอีก 200 บาท</li></ul>แสดง <code>ค่าส่ง ... บาท</code>",
+  expect:"รหัสภูมิภาค: C\nน้ำหนัก (กก.): 10\nค่าส่งพื้นฐาน 30.00 บาท\nค่าส่ง 50.00 บาท",
+  starter:"",
+  hints:["กด 📋 ใช้โค้ดจากขั้นก่อน แล้วเขียนต่อด้านล่าง", "กฎ 2 ข้อนี้เป็นอิสระต่อกัน ใช้ if 2 ตัว ไม่ใช่ elif", "fee = base แล้ว if fee < 50: fee = 50 และ if weight > 100: fee = fee + 200 ทั้งหมดอยู่ใน if rate > 0: (else: fee = 0)"],
+  tests:[{"name": "'  ne ' · 40", "inputs": ["  ne ", "40"]}, {"name": "c · 10", "inputs": ["c", "10"]}, {"name": "'  s' · 120", "inputs": ["  s", "120"]}, {"name": "e · 8", "inputs": ["e", "8"]}, {"name": "x · 5", "inputs": ["x", "5"]}],
+  check:"\nRATES = {\"C\": 3, \"E\": 2.5, \"N\": 5, \"NE\": 4.5, \"S\": 6}\ndef ref(inp, step):\n    region = inp[0].strip().upper(); w = float(inp[1])\n    known = region in RATES\n    rate = RATES.get(region, 0); base = w * rate\n    d = {\"region\": region, \"rate\": rate, \"base\": base, \"known\": known}\n    fee = base\n    if known:\n        if fee < 50: fee = 50\n        if w > 100: fee = fee + 200\n    else:\n        fee = 0\n    d[\"fee1\"] = fee\n    if step >= 3:\n        ex = inp[2].strip().lower() == \"y\"\n        d[\"express\"] = ex\n        if known and ex and region in (\"C\", \"E\"):\n            fee = fee * 1.5\n        d[\"fee\"] = fee\n    if step >= 4:\n        mem = inp[3].strip().lower() == \"y\"\n        d[\"is_member\"] = mem\n        disc = fee * 0.10 if (mem and fee >= 300) else 0\n        d[\"discount\"] = disc; d[\"total\"] = fee - disc\n    return d\n\ndef check(ns, out, inp, code):\n    d = ref(inp, 2)\n    return [(\"fee = \" + fmt2(d[\"fee1\"]), close(ns.get(\"fee\"), d[\"fee1\"]), \"ขั้นต่ำ 50 บาท และ +200 เมื่อหนักเกิน 100 กก. (ไม่มีบริการ fee = 0)\"),\n            (\"แสดง ค่าส่ง \" + fmt2(d[\"fee1\"]), (not d[\"known\"]) or has_num(out, d[\"fee1\"]), \"print(f\\\"ค่าส่ง {fee:,.2f} บาท\\\")\")]\n",
+  ws:true,
+  prev:"ws1"
+},
+{
+  id:"ws3",
+  title:"บริการส่งด่วน",
+  time:"8 นาที",
+  topic:"เงื่อนไขซ้อน · in",
+  desc:"ต่อจากขั้นที่ 2 รับคำตอบว่า<b>ต้องการส่งด่วนหรือไม่</b> (y/n) เก็บใน <code>express_ans</code><ul class=\"tight\"><li><code>express</code> (bool) = True เมื่อคำตอบเท่ากับ \"y\"</li><li>ถ้าส่งด่วน และภูมิภาคเป็น C หรือ E ให้ fee เพิ่มเป็น <b>1.5 เท่า</b></li><li>ถ้าส่งด่วนแต่เป็นภูมิภาคอื่นที่มีบริการ แสดง <code>ส่งด่วนได้เฉพาะภาค C และ E</code> และไม่เปลี่ยน fee</li></ul>",
+  expect:"รหัสภูมิภาค: S\nน้ำหนัก (กก.): 120\nส่งด่วน (y/n): y\nค่าส่งพื้นฐาน 720.00 บาท\nค่าส่ง 920.00 บาท\nส่งด่วนได้เฉพาะภาค C และ E",
+  starter:"",
+  hints:["รับ express_ans ต่อจาก weight (ลำดับการ input สำคัญ)", "express = express_ans == \"y\"", "if express and rate > 0: แล้วซ้อน if region == \"C\" or region == \"E\": fee = fee * 1.5 else: print(...)"],
+  tests:[{"name": "'  ne ' · 40 · n", "inputs": ["  ne ", "40", "n"]}, {"name": "c · 10 · Y", "inputs": ["c", "10", "Y"]}, {"name": "'  s' · 120 · ' y'", "inputs": ["  s", "120", " y"]}, {"name": "e · 130 · y", "inputs": ["e", "130", "y"]}, {"name": "x · 5 · n", "inputs": ["x", "5", "n"]}],
+  check:"\nRATES = {\"C\": 3, \"E\": 2.5, \"N\": 5, \"NE\": 4.5, \"S\": 6}\ndef ref(inp, step):\n    region = inp[0].strip().upper(); w = float(inp[1])\n    known = region in RATES\n    rate = RATES.get(region, 0); base = w * rate\n    d = {\"region\": region, \"rate\": rate, \"base\": base, \"known\": known}\n    fee = base\n    if known:\n        if fee < 50: fee = 50\n        if w > 100: fee = fee + 200\n    else:\n        fee = 0\n    d[\"fee1\"] = fee\n    if step >= 3:\n        ex = inp[2].strip().lower() == \"y\"\n        d[\"express\"] = ex\n        if known and ex and region in (\"C\", \"E\"):\n            fee = fee * 1.5\n        d[\"fee\"] = fee\n    if step >= 4:\n        mem = inp[3].strip().lower() == \"y\"\n        d[\"is_member\"] = mem\n        disc = fee * 0.10 if (mem and fee >= 300) else 0\n        d[\"discount\"] = disc; d[\"total\"] = fee - disc\n    return d\n\ndef check(ns, out, inp, code):\n    d = ref(inp, 3)\n    warn = d[\"known\"] and d[\"express\"] and d[\"region\"] not in (\"C\", \"E\")\n    return [(\"express = \" + str(d[\"express\"]), is_type(ns, \"express\", bool) and ns[\"express\"] == d[\"express\"], \"express = express_raw.strip().lower() == \\\"y\\\"\"),\n            (\"fee = \" + fmt2(d[\"fee\"]), close(ns.get(\"fee\"), d[\"fee\"]), \"คูณ 1.5 เฉพาะภาค C และ E ที่ขอส่งด่วน\"),\n            (\"ข้อความแจ้งส่งด่วน \" + (\"ต้องแสดง\" if warn else \"ต้องไม่แสดง\"), (\"ส่งด่วนได้เฉพาะ\" in out) == warn, \"แสดงเฉพาะเมื่อขอส่งด่วนแต่ไม่ใช่ภาค C หรือ E\")]\n",
+  ws:true,
+  prev:"ws2"
+},
+{
+  id:"ws4",
+  title:"ส่วนลดสมาชิกและใบแจ้งค่าส่ง",
+  time:"10 นาที",
+  topic:"and · f-string",
+  desc:"ต่อจากขั้นที่ 3 รับคำตอบว่า<b>เป็นสมาชิกหรือไม่</b> (y/n) เก็บใน <code>member_ans</code><ul class=\"tight\"><li><code>is_member</code> (bool) = True เมื่อคำตอบเท่ากับ \"y\"</li><li><code>discount</code> = 10% ของ fee เมื่อเป็นสมาชิก<b>และ</b> fee ตั้งแต่ 300 บาท นอกนั้น 0</li><li><code>total</code> = fee − discount</li><li>แสดงบรรทัดสุดท้าย <code>ค่าส่งสุทธิ ... บาท</code> (ทศนิยม 2 ตำแหน่ง มีจุลภาค)</li></ul><div class=\"callout ok\">🎉 เมื่อผ่านขั้นนี้ คุณได้โปรแกรมคิดค่าส่งที่ใช้ทุกเรื่องของวันนี้ ลองป้อนค่าของตัวเองดูหลาย ๆ แบบ</div>",
+  expect:"รหัสภูมิภาค: E\nน้ำหนัก (กก.): 130\nส่งด่วน (y/n): y\nสมาชิก (y/n): y\nค่าส่งพื้นฐาน 325.00 บาท\nค่าส่ง 525.00 บาท\nค่าส่งสุทธิ 708.75 บาท",
+  starter:"",
+  hints:["is_member = member_ans == \"y\"", "if is_member and fee >= 300: discount = fee * 0.10 else: discount = 0", "print(f\"ค่าส่งสุทธิ {total:,.2f} บาท\")"],
+  tests:[{"name": "'  ne ' · 40 · n · y", "inputs": ["  ne ", "40", "n", "y"]}, {"name": "c · 10 · Y · n", "inputs": ["c", "10", "Y", "n"]}, {"name": "'  s' · 120 · ' y' · Y", "inputs": ["  s", "120", " y", "Y"]}, {"name": "e · 130 · y · y", "inputs": ["e", "130", "y", "y"]}, {"name": "x · 5 · n · y", "inputs": ["x", "5", "n", "y"]}],
+  check:"\nRATES = {\"C\": 3, \"E\": 2.5, \"N\": 5, \"NE\": 4.5, \"S\": 6}\ndef ref(inp, step):\n    region = inp[0].strip().upper(); w = float(inp[1])\n    known = region in RATES\n    rate = RATES.get(region, 0); base = w * rate\n    d = {\"region\": region, \"rate\": rate, \"base\": base, \"known\": known}\n    fee = base\n    if known:\n        if fee < 50: fee = 50\n        if w > 100: fee = fee + 200\n    else:\n        fee = 0\n    d[\"fee1\"] = fee\n    if step >= 3:\n        ex = inp[2].strip().lower() == \"y\"\n        d[\"express\"] = ex\n        if known and ex and region in (\"C\", \"E\"):\n            fee = fee * 1.5\n        d[\"fee\"] = fee\n    if step >= 4:\n        mem = inp[3].strip().lower() == \"y\"\n        d[\"is_member\"] = mem\n        disc = fee * 0.10 if (mem and fee >= 300) else 0\n        d[\"discount\"] = disc; d[\"total\"] = fee - disc\n    return d\n\ndef check(ns, out, inp, code):\n    d = ref(inp, 4)\n    return [(\"is_member = \" + str(d[\"is_member\"]), is_type(ns, \"is_member\", bool) and ns[\"is_member\"] == d[\"is_member\"], \"is_member = member_raw.strip().lower() == \\\"y\\\"\"),\n            (\"discount = \" + fmt2(d[\"discount\"]), close(ns.get(\"discount\"), d[\"discount\"]), \"ลด 10% เมื่อเป็นสมาชิก และ fee >= 300\"),\n            (\"total = \" + fmt2(d[\"total\"]), close(ns.get(\"total\"), d[\"total\"]), \"total = fee - discount\"),\n            (\"แสดง ค่าส่งสุทธิ \" + fmt2(d[\"total\"]), (\"ค่าส่งสุทธิ \" + fmt2(d[\"total\"])) in out, \"print(f\\\"ค่าส่งสุทธิ {total:,.2f} บาท\\\")\")]\n",
+  ws:true,
+  prev:"ws3"
+}
+];
+const WS_STEPS = EXERCISES.filter(e=>e.ws);
+for (let k=EXERCISES.length-1; k>=0; k--) if (EXERCISES[k].ws) EXERCISES.splice(k,1);
+
+
+
+
+/* ======================================================
+   Pyodide loading
+   ====================================================== */
+let py = null, pyPromise = null;
+const statusEl = document.getElementById('pyStatus');
+function setStatus(kind, text){
+  statusEl.className = 'chip' + (kind==='ok' ? ' ok' : kind==='err' ? ' err' : '');
+  statusEl.textContent = text;
+}
+function loadScript(src){
+  return new Promise((res, rej)=>{ const s=document.createElement('script'); s.src=src; s.onload=res; s.onerror=rej; document.head.appendChild(s); });
+}
+function loadPy(){
+  if (pyPromise) return pyPromise;
+  pyPromise = (async ()=>{
+    setStatus('', '⏳ กำลังโหลด Python…');
+    if (typeof loadPyodide === 'undefined') await loadScript(PYODIDE_INDEX + 'pyodide.js');
+    const p = await loadPyodide({ indexURL: PYODIDE_INDEX });
+    p.runPython(document.getElementById('py-core').textContent);
+    py = p;
+    setStatus('ok', '🟢 Python พร้อมใช้งาน');
+    return p;
+  })().catch(e=>{
+    console.error(e);
+    pyPromise = null;
+    setStatus('err', '⚠️ โหลด Python ไม่สำเร็จ · กดเพื่อลองใหม่');
+    throw e;
+  });
+  return pyPromise;
+}
+statusEl.addEventListener('click', ()=>{ if (!py) loadPy().catch(()=>{}); });
+
+/* ======================================================
+   Editors
+   ====================================================== */
+function makeEditor(textarea, onRun){
+  if (window.CodeMirror){
+    const cm = CodeMirror.fromTextArea(textarea, {
+      mode:'python', lineNumbers:true, indentUnit:4, tabSize:4, viewportMargin:Infinity, lineWrapping:true,
+      extraKeys:{
+        'Ctrl-Enter':()=>onRun(), 'Cmd-Enter':()=>onRun(), 'Shift-Enter':()=>onRun(),
+        'Tab':(c)=>{ if (c.somethingSelected()) c.indentSelection('add'); else c.replaceSelection('    ','end'); }
+      }
+    });
+    return {
+      get:()=>cm.getValue(), set:(v)=>cm.setValue(v), refresh:()=>cm.refresh(),
+      mark:(n)=>{ cm.addLineClass(n-1,'background','cm-errline'); },
+      clearMarks:()=>{ for(let i=0;i<cm.lineCount();i++) cm.removeLineClass(i,'background','cm-errline'); }
+    };
+  }
+  textarea.classList.add('plain');
+  textarea.spellcheck = false;
+  textarea.addEventListener('keydown', e=>{
+    if ((e.ctrlKey||e.metaKey||e.shiftKey) && e.key==='Enter'){ e.preventDefault(); onRun(); }
+    else if (e.key==='Tab'){ e.preventDefault(); const s=textarea.selectionStart; textarea.setRangeText('    ', s, textarea.selectionEnd, 'end'); }
+  });
+  return { get:()=>textarea.value, set:(v)=>{textarea.value=v;}, refresh:()=>{}, mark:()=>{}, clearMarks:()=>{} };
+}
+const editorsByPage = {};
+function registerEditor(el, ed){
+  const page = el.closest('section.page');
+  if (!page) return;
+  (editorsByPage[page.id] = editorsByPage[page.id] || []).push(ed);
+}
+
+function esc(s){ return String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function renderOut(pre, text){
+  // \x00 value \x01 marks text that came from input()
+  pre.innerHTML = esc(text).replace(/\x00([\s\S]*?)\x01/g, '<span class="echo">$1</span>');
+}
+function renderErr(box, err, ed){
+  if (!err){ box.innerHTML=''; return; }
+  const where = err.line ? ` (บรรทัดที่ ${err.line})` : '';
+  box.innerHTML = `❌ <b>${esc(err.type)}</b>${where}: ${esc(err.msg)}` + (err.hint ? `<div class="hint">💡 ${esc(err.hint)}</div>` : '');
+  if (err.line && ed) ed.mark(err.line);
+}
+function stdinLines(ta){
+  if (!ta) return [];
+  const v = ta.value.replace(/\r/g,'');
+  if (v.trim()==='') return [];
+  return v.split('\n');
+}
+async function runCode(ed, stdinTa, outPre, errBox, btn){
+  ed.clearMarks();
+  outPre.textContent = ''; errBox.innerHTML = '';
+  if (ed.get().trim() === ''){ outPre.textContent = '✏️ ยังไม่มีโค้ด พิมพ์โค้ดในกล่องก่อน แล้วกด ▶ รัน'; return; }
+  if (!py){
+    outPre.textContent = '⏳ กำลังโหลด Python ครั้งแรก รอสักครู่…';
+    try{ await loadPy(); }catch(e){ outPre.textContent=''; errBox.innerHTML='⚠️ โหลด Python ไม่สำเร็จ ตรวจการเชื่อมต่ออินเทอร์เน็ต แล้วกดปุ่มสถานะมุมขวาบนเพื่อลองใหม่'; return; }
+  }
+  if (btn){ btn.disabled = true; btn.textContent = '⏳ กำลังรัน'; }
+  outPre.textContent = '';
+  await new Promise(r=>setTimeout(r, 15));
+  try{
+    const fn = py.globals.get('run_cell');
+    const res = JSON.parse(fn(ed.get(), JSON.stringify(stdinLines(stdinTa))));
+    fn.destroy();
+    renderOut(outPre, res.out || (res.err ? '' : '(รันสำเร็จ ไม่มีผลลัพธ์ให้แสดง ลองใช้ print())'));
+    renderErr(errBox, res.err, ed);
+  }catch(e){
+    errBox.textContent = '⚠️ ' + e;
+  }finally{
+    if (btn){ btn.disabled = false; btn.textContent = '▶ รัน'; }
+  }
+}
+function usesInput(code){ return /\binput\s*\(/.test(code); }
+
+/* ---------- plain demo cells ---------- */
+document.querySelectorAll('div.cell[data-label]').forEach((cell, i)=>{
+  const ta = cell.querySelector('textarea');
+  const original = ta.value;
+  const label = cell.dataset.label;
+  const stdin = cell.dataset.stdin;
+  const bar = document.createElement('div');
+  bar.className = 'cell-bar';
+  bar.innerHTML = `<span class="lbl">${esc(label)}</span><button class="btn sm gray rst" title="เริ่มใหม่">↺ เริ่มใหม่</button><button class="btn sm run-btn run">▶ รัน</button>`;
+  cell.insertBefore(bar, ta);
+  // Only the "common errors" boxes (data-prefill) show code; every other box starts empty
+  // so students type along with the instructor's live coding.
+  const prefill = cell.hasAttribute('data-prefill');
+  const start = prefill ? original : '';
+  // Everything typed is kept in this browser (localStorage) and restored on reload.
+  const key = 'cell_' + (i + 1); // +1 keeps saved keys stable after removing the first intro cell
+  const savedCode = sget(key + '_code');
+  ta.value = savedCode !== null ? savedCode : start;
+  let stdinTa = null;
+  const out = document.createElement('pre'); out.className='out';
+  const err = document.createElement('div'); err.className='errbox';
+  let ed;
+  const run = ()=>runCode(ed, stdinTa, out, err, bar.querySelector('.run'));
+  ed = makeEditor(ta, run);
+  if (stdin !== undefined || usesInput(original)){
+    const box = document.createElement('div'); box.className='stdin';
+    box.innerHTML = `<label>ค่าที่ป้อนให้ input()</label><textarea spellcheck="false" placeholder="บรรทัดละ 1 ค่า ตามลำดับที่โค้ดถาม"></textarea>`;
+    stdinTa = box.querySelector('textarea');
+    const savedIn = sget(key + '_stdin');
+    stdinTa.value = savedIn !== null ? savedIn : (stdin || '');
+    stdinTa.addEventListener('input', ()=>sset(key + '_stdin', stdinTa.value));
+    cell.appendChild(box);
+  }
+  let saveT = null;
+  const persist = ()=>{ clearTimeout(saveT); saveT = setTimeout(()=>sset(key + '_code', ed.get()), 300); };
+  if (window.CodeMirror){ cell.querySelector('.CodeMirror').CodeMirror.on('change', persist); } else { ta.addEventListener('input', persist); }
+  cell.appendChild(out); cell.appendChild(err);
+  bar.querySelector('.run').onclick = run;
+  bar.querySelector('.rst').onclick = ()=>{ ed.set(start); ed.clearMarks(); out.textContent=''; err.innerHTML=''; if (stdinTa){ stdinTa.value = stdin || ''; sset(key + '_stdin', stdinTa.value); } sset(key + '_code', start); };
+  registerEditor(cell, ed);
+  PROG.reg(key + '_code', ()=>ed.get(), v=>{ ed.set(v); ed.clearMarks(); out.textContent=''; err.innerHTML=''; });
+  if (stdinTa) PROG.reg(key + '_stdin', ()=>stdinTa.value, v=>{ stdinTa.value = v; });
+});
+
+/* ======================================================
+   Exercise widgets
+   ====================================================== */
+const passed = {};
+const EDS = {};
+function gotoCard(id){
+  const c = document.getElementById('card_' + id); if (!c) return;
+  const pg = c.closest('section.page'); if (pg && !pg.classList.contains('active')) go(+pg.id.slice(1));
+  setTimeout(()=>c.scrollIntoView({behavior:'smooth', block:'start'}), 350);
+}
+function updateScore(){
+  const n = EXERCISES.filter(e=>passed[e.id]).length;
+  document.getElementById('exScore').textContent = `✍️ ${n}/${EXERCISES.length}`;
+  document.getElementById('exScore').className = 'chip' + (n===EXERCISES.length ? ' ok' : '');
+  document.getElementById('scoreboard').innerHTML = EXERCISES.map((e,i)=>
+    `<span class="${passed[e.id]?'pass':''}" onclick="gotoCard('${e.id}')">${passed[e.id]?'✅':'⬜'} ${e.ws ? '🛠️ ขั้น ' + (i - EXERCISES.filter(x=>!x.ws).length + 1) : 'ข้อ ' + (i+1)}</span>`).join('');
+}
+function buildExercise(ex, idx, host){
+  const card = document.createElement('div');
+  card.className = 'card ex'; card.id = 'card_' + ex.id;
+  if (ex.assignment){ card.className = ''; }
+  const needsInput = ex.tests.some(t=>t.inputs && t.inputs.length);
+  card.innerHTML = (ex.assignment ? '' : `
+    <div class="exhead"><span class="kicker">${ex.ws ? 'ขั้นที่' : 'ข้อ'} ${idx+1} · ${esc(ex.topic)}</span><span class="ex-time">⏱ ${esc(ex.time)}</span><span class="badge" data-badge>ยังไม่ผ่าน</span></div>
+    <h2>${esc(ex.title)}</h2>
+    <div>${ex.desc}</div>
+    <p style="margin:.6em 0 .2em"><b>ตัวอย่างผลลัพธ์</b> ${needsInput ? '<span class="muted">(ตัวสีส้มคือค่าที่ผู้ใช้พิมพ์)</span>' : ''}</p>
+    <div class="expect">${esc(ex.expect)}</div>`) + `
+    <div class="cell">
+      <div class="cell-bar"><span class="lbl">${ex.assignment ? esc(ex.title) : 'โค้ดของคุณ'}</span>${ex.prev ? '<button class="btn sm gray cpy">📋 ใช้โค้ดจากขั้นก่อน</button>' : ''}<button class="btn sm gray rst">↺ เริ่มใหม่</button><button class="btn sm run-btn run">▶ รัน</button></div>
+      <textarea></textarea>
+      ${needsInput ? `<div class="stdin"><label>ค่าที่ป้อนให้ input()</label><textarea spellcheck="false" placeholder="บรรทัดละ 1 ค่า"></textarea></div>` : ''}
+      <pre class="out"></pre><div class="errbox"></div>
+    </div>
+    <div class="ex-tools">
+      <button class="btn blue chk">✅ ตรวจคำตอบ</button>
+      ${ex.assignment ? '' : '<button class="btn amber sm hint">💡 คำใบ้</button>'}
+    </div>
+    <div class="hints"></div>
+    <div class="results"></div>
+`;
+  host.appendChild(card);
+  const ta = card.querySelector('.cell > textarea');
+  const saved = sget('code_' + ex.id);
+  ta.value = saved !== null ? saved : ex.starter;
+  const stdinTa = card.querySelector('.stdin textarea');
+  if (stdinTa){
+    const savedIn = sget('stdin_' + ex.id);
+    stdinTa.value = savedIn !== null ? savedIn : (ex.tests[0].inputs || []).join('\n');
+    stdinTa.addEventListener('input', ()=>sset('stdin_' + ex.id, stdinTa.value));
+  }
+  const out = card.querySelector('pre.out'), err = card.querySelector('.errbox');
+  const runBtn = card.querySelector('.run');
+  let ed;
+  const run = ()=>runCode(ed, stdinTa, out, err, runBtn);
+  ed = makeEditor(ta, run);
+  registerEditor(card, ed);
+  let saveT = null;
+  const persist = ()=>{ clearTimeout(saveT); saveT = setTimeout(()=>sset('code_'+ex.id, ed.get()), 400); };
+  if (window.CodeMirror){ card.querySelector('.CodeMirror').CodeMirror.on('change', persist); } else { ta.addEventListener('input', persist); }
+  runBtn.onclick = run;
+  EDS[ex.id] = ed;
+  if (ex.prev){ card.querySelector('.cpy').onclick = ()=>{ const src = EDS[ex.prev]; if (!src) return; const v = src.get(); if (ed.get().trim() && !confirm('แทนที่โค้ดในกล่องนี้ด้วยโค้ดจากขั้นก่อน?')) return; ed.set(v); sset('code_'+ex.id, v); }; }
+  card.querySelector('.rst').onclick = ()=>{ ed.set(ex.starter); ed.clearMarks(); out.textContent=''; err.innerHTML=''; card.querySelector('.results').innerHTML=''; sset('code_'+ex.id, ex.starter); };
+  const badge = card.querySelector('[data-badge]');
+  const setPassed = (ok)=>{
+    if (ex.assignment) return;
+    if (ok){ passed[ex.id] = true; sset('pass_'+ex.id,'1'); }
+    if (badge && passed[ex.id]){ badge.className='badge pass'; badge.textContent='✅ ผ่านแล้ว'; }
+    updateScore();
+  };
+  if (sget('pass_'+ex.id)==='1') setPassed(true);
+  PROG.reg('code_'+ex.id, ()=>ed.get(), v=>{ ed.set(v); ed.clearMarks(); out.textContent=''; err.innerHTML=''; card.querySelector('.results').innerHTML=''; });
+  if (stdinTa) PROG.reg('stdin_'+ex.id, ()=>stdinTa.value, v=>{ stdinTa.value = v; });
+  if (!ex.assignment) PROG.reg('pass_'+ex.id, ()=>passed[ex.id] ? '1' : null, v=>{ if (v==='1') setPassed(true); });
+
+  card.querySelector('.chk').onclick = async (ev)=>{
+    const btn = ev.currentTarget, res = card.querySelector('.results');
+    ed.clearMarks(); err.innerHTML='';
+    if (!py){ res.innerHTML = '<div class="verdict no" style="background:var(--amber-soft);color:var(--amber)">⏳ กำลังโหลด Python…</div>'; try{ await loadPy(); }catch(e){ res.innerHTML='<div class="verdict no">โหลด Python ไม่สำเร็จ ตรวจอินเทอร์เน็ต</div>'; return; } }
+    btn.disabled = true; btn.textContent = '⏳ กำลังตรวจ…';
+    await new Promise(r=>setTimeout(r, 15));
+    try{
+      const fn = py.globals.get('check_ex');
+      const results = JSON.parse(fn(ed.get(), JSON.stringify(ex.tests), ex.check));
+      fn.destroy();
+      let allOk = true, html = '';
+      results.forEach((r)=>{
+        const ok = !r.err && r.items.length && r.items.every(i=>i.ok);
+        if (!ok) allOk = false;
+        const inp = r.inputs.length ? ` <span class="muted">· ป้อนค่า ${esc(r.inputs.join(', '))}</span>` : '';
+        html += `<div class="tcase"><div class="th">${ok?'✅':'❌'} ชุดทดสอบ: ${esc(r.name)}${inp}</div>`;
+        if (r.err){
+          const where = r.err.line ? ` บรรทัดที่ ${r.err.line}` : '';
+          html += `<div style="color:var(--red)">โค้ดหยุดทำงาน: <b>${esc(r.err.type)}</b>${where} — ${esc(r.err.msg)}</div>${r.err.hint?`<div class="why">💡 ${esc(r.err.hint)}</div>`:''}`;
+          if (r.err.line) ed.mark(r.err.line);
+        }
+        html += '<ul>' + r.items.map(i=>`<li>${i.ok?'✅':'❌'} ${esc(i.label)}${(!i.ok && i.why)?` <span class="why">— ${esc(i.why)}</span>`:''}</li>`).join('') + '</ul>';
+        if (!ok && r.out) html += `<details><summary class="why">ดูผลลัพธ์จากโค้ดของคุณ</summary><pre>${esc(r.out).replace(/\x00([\s\S]*?)\x01/g,'<span class="echo">$1</span>')}</pre></details>`;
+        html += '</div>';
+      });
+      html = `<div class="verdict ${allOk?'ok':'no'}">${allOk ? (ex.assignment ? '🎉 ผ่านทุกชุดทดสอบ พร้อมย้ายไป Colab และส่งงานได้' : '🎉 ถูกต้องทุกชุดทดสอบ เก่งมาก!') : '🔧 ยังไม่ผ่านบางข้อ ดูรายละเอียดด้านล่างแล้วแก้ไข'}</div>` + html;
+      res.innerHTML = html;
+      setPassed(allOk);
+    }catch(e){
+      res.innerHTML = `<div class="verdict no">⚠️ ตรวจไม่สำเร็จ: ${esc(e)}</div>`;
+    }finally{
+      btn.disabled = false; btn.textContent = '✅ ตรวจคำตอบ';
+    }
+  };
+  if (!ex.assignment){
+    let hintN = 0;
+    const hintBtn = card.querySelector('.hint');
+    hintBtn.onclick = ()=>{
+      if (hintN < ex.hints.length){
+        const d = document.createElement('div'); d.textContent = `💡 คำใบ้ ${hintN+1}: ${ex.hints[hintN]}`;
+        card.querySelector('.hints').appendChild(d); hintN++;
+      }
+      if (hintN >= ex.hints.length){ hintBtn.disabled = true; hintBtn.textContent = '💡 คำใบ้ครบแล้ว'; }
+    };
+  }
+}
+const exHost = document.getElementById('exList');
+const wsHost = document.getElementById('wsList');
+EXERCISES.filter(e=>!e.ws).forEach((ex,i)=>buildExercise(ex, i, document.querySelector(`[data-ex-host="${ex.id}"]`) || exHost));
+/* Workshop: โจทย์อย่างเดียว ให้นักศึกษาไปเขียนใน Google Colab (ไม่มีช่องโค้ด/ตัวตรวจ ไม่นับคะแนน) */
+WS_STEPS.forEach((ex,i)=>{
+  const card = document.createElement('div');
+  card.className = 'card ex'; card.id = 'card_' + ex.id;
+  card.innerHTML = `
+    <div class="exhead"><span class="kicker">ขั้นที่ ${i+1} · ${esc(ex.topic)}</span></div>
+    <h2>${esc(ex.title)}</h2>
+    <div>${ex.desc}</div>
+    <p style="margin:.6em 0 .2em"><b>ตัวอย่างผลลัพธ์</b> <span class="muted">(ค่าหลังเครื่องหมาย : คือค่าที่ผู้ใช้พิมพ์ตอบ input())</span></p>
+    <div class="expect">${esc(ex.expect)}</div>
+    <details style="margin-top:.7em"><summary class="why">💡 ดูคำใบ้</summary><ol class="tight">${ex.hints.filter(h=>!h.includes('ใช้โค้ดจากขั้นก่อน')).map(h=>`<li>${esc(h)}</li>`).join('')}</ol></details>`;
+  wsHost.appendChild(card);
+});
+updateScore();
+
+/* ======================================================
+   Mini quizzes (select / text with data-ans)
+   ====================================================== */
+function norm(s){ return String(s).trim().replace(/^['"]|['"]$/g,'').replace(/\s+/g,'').toLowerCase(); }
+document.querySelectorAll('.quiz').forEach(q=>{
+  const fields = q.querySelectorAll('[data-ans]');
+  q.querySelector('.qcheck').onclick = ()=>{
+    let ok = 0, answered = 0;
+    fields.forEach(f=>{
+      const row = f.closest('.qrow');
+      row.classList.remove('right','wrong');
+      if (f.value.trim()==='') return;
+      answered++;
+      const good = f.dataset.ans.split('|').some(a=>norm(a)===norm(f.value));
+      row.classList.add(good?'right':'wrong', 'done');
+      if (good) ok++;
+    });
+    q.querySelector('.qmsg').textContent = answered < fields.length
+      ? `ตอบแล้ว ${answered}/${fields.length} ข้อ · ถูก ${ok} ข้อ ตอบให้ครบแล้วตรวจอีกครั้ง`
+      : (ok===fields.length ? `🎉 ถูกทั้งหมด ${ok}/${fields.length}` : `ถูก ${ok}/${fields.length} ข้อ อ่านคำอธิบายใต้ข้อที่ผิดแล้วลองใหม่`);
+  };
+  q.querySelector('.qreset').onclick = ()=>{
+    fields.forEach(f=>{ f.value=''; f.closest('.qrow').classList.remove('right','wrong','done'); });
+    q.querySelector('.qmsg').textContent='';
+  };
+});
+
+/* ======================================================
+   Pair activity: Google Form link (button stays hidden until a link is set)
+   ====================================================== */
+const FORM_URL = "";
+if (FORM_URL){
+  const fb = document.getElementById('formBtn');
+  fb.href = FORM_URL; fb.hidden = false;
+  document.getElementById('formStep').hidden = false;
+}
+
+
+
+/* ======================================================
+   Navigation, theme, misc
+   ====================================================== */
+const pages = document.querySelectorAll('section.page');
+const tabs = document.querySelectorAll('#tabs button');
+function go(i){
+  pages.forEach((p,j)=>p.classList.toggle('active', i===j));
+  tabs.forEach((t,j)=>t.classList.toggle('active', i===j));
+  document.getElementById('pbar').style.width = (i/(pages.length-1)*100) + '%';
+  (editorsByPage['p'+i] || []).forEach(ed=>ed.refresh());
+  tabs[i].scrollIntoView({block:'nearest', inline:'center'});
+  window.scrollTo({top:0, behavior:'smooth'});
+  sset('page', String(i));
+  try { if (location.hash !== '#p'+i) history.replaceState(null, '', '#p'+i); } catch(e) { /* sandboxed iframe (about:srcdoc): keep page state in localStorage only */ }
+}
+tabs.forEach(t=>t.onclick=()=>go(+t.dataset.p));
+const startPage = (()=>{ const m = location.hash.match(/^#p(\d+)$/); if (m) return +m[1]; const s = sget('page'); return s ? +s : 0; })();
+go(Math.min(Math.max(startPage,0), pages.length-1));
+PROG.reg('page', ()=>String([...pages].findIndex(p=>p.classList.contains('active'))), v=>{ const i = +v; if (i>=0 && i<pages.length) go(i); });
+
+/* ปุ่มลูกศรซ้าย/ขวาบนคีย์บอร์ด = เปลี่ยนหน้าก่อนหน้า/ถัดไป (ไม่ทำงานขณะพิมพ์โค้ดหรือข้อความ) */
+document.addEventListener('keydown', e=>{
+  if (e.key!=='ArrowLeft' && e.key!=='ArrowRight') return;
+  if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.isComposing) return;
+  const el = e.target;
+  if (el && el.closest && (el.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"], .CodeMirror, #progPop'))) return;
+  const cur = [...pages].findIndex(p=>p.classList.contains('active'));
+  const nxt = cur + (e.key==='ArrowRight' ? 1 : -1);
+  if (nxt<0 || nxt>=pages.length) return;
+  e.preventDefault();
+  go(nxt);
+});
+
+const themeBtn = document.getElementById('themeBtn');
+const savedTheme = sget('theme'); if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+themeBtn.onclick = ()=>{
+  const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme==='dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  document.documentElement.dataset.theme = dark ? 'light' : 'dark';
+  sset('theme', document.documentElement.dataset.theme);
+};
+PROG.reg('theme', ()=>document.documentElement.dataset.theme || null, v=>{ if (v==='dark'||v==='light') document.documentElement.dataset.theme = v; });
+
+/* ======================================================
+   Progress backup: export to / import from a JSON file
+   (works without localStorage and inside a sandboxed iframe)
+   ====================================================== */
+(function(){
+  const SESSION_NO = 2;
+  const APP_ID = 'pfds69-interactive';
+  const btn = document.getElementById('progBtn'), pop = document.getElementById('progPop');
+  const sidIn = document.getElementById('progSid'), msg = document.getElementById('progMsg');
+  const fileIn = document.getElementById('progFile');
+  let storageOk = false;
+  try { localStorage.setItem(STORE+'__t','1'); storageOk = localStorage.getItem(STORE+'__t')==='1'; localStorage.removeItem(STORE+'__t'); } catch(e){}
+  if (!storageOk){ document.getElementById('progStoreWarn').hidden = false; btn.classList.add('err'); btn.textContent = '⚠️ ความคืบหน้า'; }
+  let sidMem = sget('sid') || '';
+  sidIn.value = sidMem;
+  sidIn.addEventListener('input', ()=>{ sidMem = sidIn.value.trim(); sset('sid', sidMem); });
+
+  const toggle = (open)=>{ pop.hidden = !open; btn.setAttribute('aria-expanded', String(open)); };
+  btn.onclick = (e)=>{ e.stopPropagation(); toggle(pop.hidden); };
+  pop.addEventListener('click', e=>e.stopPropagation());
+  document.addEventListener('click', ()=>toggle(false));
+  document.addEventListener('keydown', e=>{ if (e.key==='Escape') toggle(false); });
+
+  const say = (cls, html)=>{ msg.className = 'prog-msg ' + cls; msg.innerHTML = html; };
+  const two = n=>String(n).padStart(2,'0');
+  const stamp = d=>`${d.getFullYear()}${two(d.getMonth()+1)}${two(d.getDate())}-${two(d.getHours())}${two(d.getMinutes())}`;
+  const thaiTime = iso=>{ try{ return new Date(iso).toLocaleString('th-TH', {dateStyle:'medium', timeStyle:'short'}); }catch(e){ return iso; } };
+
+  document.getElementById('progExport').onclick = ()=>{
+    const data = PROG.dump();
+    const sid = (sidIn.value || '').trim().replace(/[^\w฀-๿-]+/g,'') ;
+    const nPass = EXERCISES.filter(e=>passed[e.id]).length;
+    const payload = { app:APP_ID, format:1, session:SESSION_NO, store:STORE, studentId:sid,
+      exportedAt:new Date().toISOString(), passed:nPass, total:EXERCISES.length, data };
+    const blob = new Blob([JSON.stringify(payload, null, 1)], {type:'application/json'});
+    const name = `PfDS_S${SESSION_NO}_${sid.replace(/[^\w-]+/g,'') || 'noID'}_${stamp(new Date())}.json`; // ASCII only: some browsers reject Thai download names
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = name; a.style.display = 'none';
+    document.body.appendChild(a); a.click();
+    setTimeout(()=>{ URL.revokeObjectURL(url); a.remove(); }, 1500);
+    say('ok', `✅ บันทึกไฟล์ <b>${esc(name)}</b> แล้ว (ผ่าน ${nPass}/${EXERCISES.length} ข้อ) ไฟล์อยู่ในโฟลเดอร์ดาวน์โหลด เก็บไว้ใน Google Drive หรือส่งเข้าอีเมลตัวเองก็ได้`);
+  };
+
+  document.getElementById('progImport').onclick = ()=>{ fileIn.value = ''; fileIn.click(); };
+  fileIn.onchange = ()=>{
+    const f = fileIn.files && fileIn.files[0];
+    if (!f) return;
+    const rd = new FileReader();
+    rd.onerror = ()=>say('no', '❌ อ่านไฟล์ไม่สำเร็จ');
+    rd.onload = ()=>{
+      let p;
+      try { p = JSON.parse(rd.result); } catch(e){ say('no', '❌ ไฟล์นี้ไม่ใช่ไฟล์ความคืบหน้า (อ่าน JSON ไม่ได้)'); return; }
+      if (!p || p.app !== APP_ID || typeof p.data !== 'object' || !p.data){ say('no', '❌ ไฟล์นี้ไม่ใช่ไฟล์ความคืบหน้าของสื่อวิชานี้'); return; }
+      if (p.session !== SESSION_NO){ say('no', `❌ ไฟล์นี้เป็นของ<b>ครั้งที่ ${esc(p.session)}</b> แต่หน้านี้คือครั้งที่ ${SESSION_NO} กรุณาเปิดสื่อครั้งที่ ${esc(p.session)} แล้วโหลดที่นั่น`); return; }
+      const verNote = p.store !== STORE ? '<br>⚠️ ไฟล์นี้บันทึกจากสื่อเวอร์ชันอื่น บางช่องอาจไม่ตรงตำแหน่งเดิม' : '';
+      const nowPass = EXERCISES.filter(e=>passed[e.id]).length;
+      say('warn', `ไฟล์ของรหัส <b>${esc(p.studentId || 'ไม่ระบุ')}</b> · ครั้งที่ ${SESSION_NO} · บันทึกเมื่อ ${esc(thaiTime(p.exportedAt))} · ผ่าน ${esc(p.passed)}/${esc(p.total)} ข้อ${verNote}
+        <br><b>โค้ดในหน้านี้ตอนนี้ (ผ่าน ${nowPass} ข้อ) จะถูกแทนที่ด้วยข้อมูลในไฟล์</b>
+        <div class="row"><button class="btn sm" id="progYes">ยืนยัน โหลดทับ</button><button class="btn sm gray" id="progNo">ยกเลิก</button></div>`);
+      document.getElementById('progNo').onclick = ()=>say('', '');
+      document.getElementById('progYes').onclick = ()=>{
+        const n = PROG.load(p.data);
+        if (p.studentId){ sidIn.value = p.studentId; sidMem = p.studentId; sset('sid', sidMem); }
+        say('ok', `✅ โหลดความคืบหน้าแล้ว (${n} ช่อง) ผ่าน ${EXERCISES.filter(e=>passed[e.id]).length}/${EXERCISES.length} ข้อ`);
+      };
+    };
+    rd.readAsText(f);
+  };
+})();
+
+// start loading Python in the background right away
+loadPy().catch(()=>{});
+</script>
+</body>
+</html>
