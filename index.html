@@ -67,6 +67,24 @@
   .sess.soon .no{background:var(--line); color:var(--muted)}
   .sess .tag{position:absolute; top:14px; right:14px; font-size:12px; font-weight:700; color:var(--violet); background:var(--violet-soft); padding:1px 8px; border-radius:999px}
 
+  /* plan timeline */
+  .phase{font-weight:800; font-size:15px; color:var(--brand-ink); margin:18px 0 8px; display:flex; gap:8px; align-items:center}
+  .phase:first-of-type{margin-top:4px}
+  .phase.p2{color:var(--violet)}
+  ol.plan{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px}
+  ol.plan li{display:flex; gap:14px; align-items:flex-start; border:1px solid var(--line); border-radius:14px; padding:12px 14px; background:var(--tile)}
+  ol.plan li .num{flex:0 0 38px; height:38px; border-radius:12px; display:grid; place-items:center; font-weight:800; font-size:17px; background:var(--brand-soft); color:var(--brand-ink)}
+  ol.plan li.p2 .num{background:var(--violet-soft); color:var(--violet)}
+  ol.plan li .bd{flex:1; min-width:0}
+  ol.plan li .tp{font-weight:800; line-height:1.45}
+  ol.plan li .oc{font-size:14.5px; color:var(--muted)}
+  ol.plan li .act{flex:0 0 auto; align-self:center}
+  ol.plan li a.open{font-weight:700; font-size:14px; text-decoration:none; color:#fff; background:var(--brand); padding:5px 12px; border-radius:10px; white-space:nowrap}
+  ol.plan li a.open:hover{background:var(--brand2)}
+  ol.plan li .wait{font-size:12.5px; color:var(--muted); white-space:nowrap}
+  ol.plan li.has{border-color:var(--brand)}
+  ol.plan li.exam{justify-content:center; background:var(--amber-soft); border-color:transparent; color:var(--amber); font-weight:800; padding:8px}
+  @media (max-width:640px){ ol.plan li{flex-wrap:wrap} ol.plan li .act{flex-basis:100%; padding-left:52px} }
   /* submission status */
   .sum{display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:12px; margin-bottom:16px}
   .sum-box{border:1px solid var(--line); border-radius:14px; padding:14px 16px; background:var(--tile)}
@@ -107,6 +125,7 @@
     <div class="brand-mini">PROGRAMMING FOR <span>DATA SCIENCE</span> · 2/2569</div>
     <div class="status">
       <a class="chip" href="#media">📚 สื่อการสอน</a>
+      <a class="chip" href="#plan">🗓️ แผนการสอน</a>
       <a class="chip" href="#submit">📤 สถานะการส่งงาน</a>
       <button class="chip" id="themeBtn" title="สลับโหมดสว่าง/มืด">🌓</button>
     </div>
@@ -128,6 +147,16 @@
       </div>
     </div>
     <div class="grid" id="sessGrid"></div>
+  </section>
+
+  <section class="card" id="plan">
+    <div class="sec-head">
+      <div>
+        <h2>🗓️ แผนการสอน 14 ครั้ง</h2>
+        <div class="muted">ภาพรวมทั้งภาคเรียน ครั้งที่มีสื่อแล้วกดเปิดได้จากปุ่มด้านขวา</div>
+      </div>
+    </div>
+    <div id="planList"></div>
   </section>
 
   <section class="card" id="submit">
@@ -169,6 +198,24 @@ const SESSIONS = [
     work:{ name:"Workshop ค่าขนส่ง", form:"https://docs.google.com/forms/d/e/1FAIpQLSdMnQVxP3h8DWZ5LnnGCJYauYpyiksqJGtXlvyVDwe0ljPoQA/viewform", csv:"https://docs.google.com/spreadsheets/d/1U_g4f3G2rxLre9il-_b39MUfRQsuxqB-xmU1E45Vysg/gviz/tq?tqx=out:csv&gid=1957733699&tq=select%20A%2CB", deadline:"" } },
   // { no:3, icon:"🔁", title:"ข้อมูลและลูป", topics:"list · dict · for · while", url:"https://namchai48.github.io/pfds-26-2/class3", work:null },
 ];
+const PLAN = [
+  {no:1, topic:"Data Science, การคิดแบบโปรแกรมเมอร์ และ Python เบื้องต้น", out:"เขียน Flowchart, ใช้ Colab, ใช้ตัวแปร ชนิดข้อมูล ตัวดำเนินการ input / print"},
+  {no:2, topic:"เงื่อนไขและการตัดสินใจ", out:"เขียน if / elif / else และ and / or แก้โจทย์ที่มีหลายเงื่อนไข"},
+  {no:3, topic:"โครงสร้างข้อมูลและการวนซ้ำ", out:"เก็บข้อมูลใน list / dict, วนลูปเพื่อรวม นับ หาค่ามาก/น้อย และกรองข้อมูล"},
+  {no:4, topic:"ฟังก์ชันและข้อมูลแบบตาราง", out:"เขียนฟังก์ชันคำนวณเอง, ทำงานกับข้อมูล 2 มิติ / list of dict ด้วย nested loop"},
+  {no:5, topic:"NumPy และ Pandas: อ่าน ทำความสะอาด สรุปผล และรวมตาราง", out:"กรอง DataFrame, จัดการค่าว่าง, groupby, กราฟพื้นฐาน, merge และ correlation · ประกาศ Project 1"},
+  {no:6, topic:"ปรึกษาแนวทางทำ Project 1 (ไม่มีการสอน)", out:"แต่ละกลุ่มปรึกษาคำถามธุรกิจ แผนวิเคราะห์ โค้ดที่ติด และโครงสไลด์กับผู้สอน"},
+  {no:7, topic:"นำเสนอ Project 1 และแนวข้อสอบกลางภาค", out:"นำเสนอและส่ง Project 1, ทบทวนครั้งที่ 1–5 ด้วยโจทย์แนวข้อสอบ"},
+  {exam:"📝 สอบกลางภาค (เนื้อหาครั้งที่ 1–5)"},
+  {no:8, topic:"ML คืออะไร และ Simple Linear Regression", out:"ML Workflow, fit / predict, แปลค่าสัมประสิทธิ์, วัดผลด้วย MAE · RMSE · MAPE · R²"},
+  {no:9, topic:"Multiple Regression, Overfitting, Cross-validation", out:"เลือก feature, แบ่ง train / test, ตรวจ overfit และ Cross-validation"},
+  {no:10, topic:"Classification (1): Encoding, Scaling, KNN", out:"ตั้งโจทย์ ล่าช้า / ไม่ล่าช้า, กัน Data Leakage, encoding, scaling, เลือกค่า K"},
+  {no:11, topic:"Classification (2): Confusion Matrix และตัววัด", out:"Precision / Recall / F1, ข้อมูลไม่สมดุล, เลือกเกณฑ์เตือนตามต้นทุน"},
+  {no:12, topic:"K-Means Clustering", out:"จัดกลุ่ม, Elbow / Silhouette, ตั้งชื่อกลุ่มเป็นภาษาธุรกิจ"},
+  {no:13, topic:"Tree-based Models และ Feature Importance", out:"Decision Tree, Random Forest, XGBoost, ปัจจัยสำคัญ"},
+  {no:14, topic:"นำเสนอ Project 2 และทบทวนก่อนสอบปลายภาค", out:"นำเสนอผลการวิเคราะห์ และสรุปเนื้อหาทั้งภาค"},
+  {exam:"📝 สอบปลายภาค"},
+];
 const UPCOMING = 1;      // จำนวนการ์ด "เร็ว ๆ นี้" ต่อท้าย (0 = ไม่แสดง)
 const ROSTER_CSV = "";
 /* ===================================================================== */
@@ -205,6 +252,22 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
     h += `<div class="sess soon" aria-disabled="true"><span class="no">ครั้งที่ ${last+i}</span><span class="ic">🔒</span><span class="tt">เร็ว ๆ นี้</span><span class="tp">สื่อจะเปิดให้ในสัปดาห์ที่สอน</span></div>`;
   }
   g.innerHTML = h;
+})();
+
+/* plan */
+(function(){
+  const bySess = Object.fromEntries(SESSIONS.map(x=>[x.no,x]));
+  const li = p => {
+    if(p.exam) return `<li class="exam">${esc(p.exam)}</li>`;
+    const ss = bySess[p.no], ph = p.no<=7 ? "p1" : "p2";
+    return `<li class="${ph} ${ss?"has":""}"><span class="num">${p.no}</span>
+      <div class="bd"><div class="tp">${esc(p.topic)}</div><div class="oc">${esc(p.out)}</div></div>
+      <div class="act">${ss ? `<a class="open" href="${esc(ss.url)}" target="_blank" rel="noopener">เปิดสื่อ →</a>` : `<span class="wait">ยังไม่เปิด</span>`}</div></li>`;
+  };
+  const i = PLAN.findIndex(p=>p.exam);
+  $("#planList").innerHTML =
+    `<div class="phase">ช่วงที่ 1 · ครั้งที่ 1–7 · พื้นฐานการเขียนโปรแกรมและการจัดการข้อมูล</div><ol class="plan">${PLAN.slice(0,i+1).map(li).join("")}</ol>`+
+    `<div class="phase p2">ช่วงที่ 2 · ครั้งที่ 8–14 · Machine Learning สำหรับการวิเคราะห์ข้อมูล</div><ol class="plan">${PLAN.slice(i+1).map(li).join("")}</ol>`;
 })();
 
 /* ---------- CSV ---------- */
