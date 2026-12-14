@@ -2101,7 +2101,7 @@ const ORDERS_B_PY = 'orders_b = [\n' + ORDERS_B.map(o=>'    {' + ['id','region',
 document.getElementById('wsOrders').textContent = ORDERS_PY + '\n' + ORDERS_B_PY;
 
 /* Workshop: ลิงก์ Google Form สำหรับส่งงาน (ปุ่มสีม่วงซ่อนไว้จนกว่าจะใส่ลิงก์) */
-const WS_FORM_URL = "";   // ใส่ลิงก์ Google Form ของครั้งที่ 4 แล้วปุ่มส่งงานสีม่วงจะแสดงเอง
+const WS_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSfG5Vpj9Dg31Jl8YmGZ0QGDO8RfMKwS6EBW3TjdMwUFJFZLeg/viewform";
 if (WS_FORM_URL){
   document.querySelectorAll('[data-wsform]').forEach(el=>{ el.hidden = false; el.querySelectorAll('a.formbtn').forEach(a=>a.href = WS_FORM_URL); });
   document.getElementById('wsFormStep').hidden = false;
