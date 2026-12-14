@@ -237,7 +237,7 @@
     <div class="brand-mini">PROGRAMMING FOR <span>DATA SCIENCE</span> · ครั้งที่ 3</div>
     <div class="status">
       <span class="chip" id="pyStatus" title="สถานะตัวรัน Python ในเบราว์เซอร์">⏳ กำลังเตรียม Python…</span>
-      <span class="chip" id="exScore" title="แบบฝึกหัดที่ผ่านแล้ว">✍️ 0/6</span>
+      <span class="chip" id="exScore" title="แบบฝึกหัดที่ผ่านแล้ว">✍️ 0/3</span>
       <div class="prog-wrap">
         <button class="chip btn-ch" id="progBtn" title="บันทึก/โหลดความคืบหน้าเป็นไฟล์" aria-expanded="false" aria-controls="progPop">💾 ความคืบหน้า</button>
         <div class="prog-pop" id="progPop" hidden>
@@ -263,11 +263,7 @@
     <button data-p="2">list</button>
     <button data-p="3">dict · set</button>
     <button data-p="4">for · range</button>
-    <button data-p="5">while · break</button>
-    <button data-p="6">📦 list of dict</button>
-    <button data-p="7">🐞 จับผิดโค้ด</button>
-    <button data-p="8">✍️ แบบฝึกหัด</button>
-    <button data-p="9">🛠️ Workshop</button>
+    <button data-p="5">✍️ สรุปแบบฝึกหัด</button>
   </nav>
   <div class="progressbar"><div id="pbar"></div></div>
 </header>
@@ -276,12 +272,12 @@
 <!-- =================== PAGE 0 ภาพรวม =================== -->
 <section class="page active" id="p0">
   <div class="card hero">
-    <span class="pill">list · dict · set · for · while · break · continue</span>
+    <span class="pill">list · dict · set · for · range · สะสมค่า</span>
     <h1>ครั้งที่ 3 — เก็บข้อมูลหลายค่า แล้วให้โปรแกรม “ทำซ้ำ” แทนเรา</h1>
     <p class="lead">ครั้งที่แล้วโปรแกรมของเราตัดสินใจได้ทีละออเดอร์ แต่ <b style="color:#bbf7d0">คลังสินค้าแห่งหนึ่ง</b> มีออเดอร์เข้ามาวันละหลายร้อยรายการ วันนี้เราจะเรียน<b style="color:#bbf7d0">โครงสร้างข้อมูล</b>ที่เก็บข้อมูลหลายค่าไว้ในตัวแปรเดียว และ<b style="color:#bbf7d0">การวนซ้ำ</b>ที่ทำงานเดิมกับทุกรายการให้อัตโนมัติ เช่น รวมค่าขนส่งทั้งวัน นับออเดอร์ที่ส่งล่าช้า และหาออเดอร์ที่หนักที่สุด</p>
     <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px">
       <button class="btn" onclick="go(1)">เริ่มบทเรียน →</button>
-      <button class="btn ghost" style="color:#fff;border-color:rgba(255,255,255,.45)" onclick="go(8)">ไปที่แบบฝึกหัด ✍️</button>
+      <button class="btn ghost" style="color:#fff;border-color:rgba(255,255,255,.45)" onclick="go(5)">ไปที่สรุปแบบฝึกหัด ✍️</button>
     </div>
   </div>
 
@@ -291,9 +287,10 @@
     <div class="grid g2">
       <div class="tile"><div class="n">1</div><h4>เลือกโครงสร้างข้อมูล</h4><p>เลือกใช้ <code>list</code>, <code>dict</code>, <code>set</code> ได้เหมาะกับลักษณะข้อมูล</p></div>
       <div class="tile"><div class="n">2</div><h4>เพิ่ม ลบ แก้ไข เข้าถึง</h4><p>ใช้ index, key และเมธอด <code>append</code>, <code>insert</code>, <code>remove</code>, <code>pop</code> ได้</p></div>
-      <div class="tile"><div class="n">3</div><h4>วนซ้ำ</h4><p>ใช้ <code>for</code>, <code>while</code>, <code>range()</code>, <code>break</code> และ <code>continue</code> ได้</p></div>
-      <div class="tile"><div class="n">4</div><h4>ประมวลผลข้อมูล</h4><p>เขียนรูปแบบพื้นฐาน: รวม นับ หาค่ามากสุด/น้อยสุด และกรองข้อมูลจาก list of dict ได้</p></div>
+      <div class="tile"><div class="n">3</div><h4>วนซ้ำ</h4><p>ใช้ <code>for</code> และ <code>range()</code> วนลูป list, ข้อความ และ dict ได้</p></div>
+      <div class="tile"><div class="n">4</div><h4>ประมวลผลข้อมูล</h4><p>เขียนรูปแบบพื้นฐาน: รวม นับ หาค่ามากสุด/น้อยสุด ด้วยลูปได้</p></div>
     </div>
+    <div class="callout warn">➡️ <b>เนื้อหาครั้งที่ 3 จบที่แบบฝึกหัดข้อ 3</b> ส่วนที่เหลือย้ายไปเรียนต้น<b>ครั้งที่ 4</b> ได้แก่ แบบฝึกหัดแลกธนบัตรด้วย list + for · while · break · continue · dict เพิ่มเติม · list of dict (ตารางออเดอร์) · โจทย์จับผิดโค้ด · เกมทายตัวเลข · ตรวจออเดอร์ล่าช้าแยกตามภูมิภาค และ Workshop รายงานออเดอร์ประจำวัน (ทำด้วยฟังก์ชันในครั้งที่ 4)</div>
   </div>
 
   <div class="card">
@@ -303,7 +300,6 @@
       <li>กล่องโค้ดสีเข้มให้<b>พิมพ์โค้ดตามที่ผู้สอนสาธิต</b> แล้วกด <b>▶ รัน</b> หรือ <b>Ctrl + Enter</b> (Mac ใช้ ⌘ + Enter)</li>
       <li>ถ้าโค้ดมี <code>input()</code> พอกด ▶ รัน จะมี<b>หน้าต่างเด้งขึ้นมาถามค่าทีละตัว</b> ตามลำดับที่โค้ดถาม พิมพ์ค่าแล้วกด OK (กด Cancel = ยกเลิกการรัน)</li>
       <li>⌨️ บรรทัดที่อยู่ใต้ <code>for</code> / <code>while</code> ต้อง<b>ย่อหน้า</b>เหมือน <code>if</code> ในครั้งที่ 2 (กด <b>Tab</b> 1 ครั้ง = เว้นวรรค 4 ช่อง)</li>
-      <li>📦 กล่องที่มีป้าย <b>📦 มีข้อมูล orders</b> มีข้อมูล <code>orders</code> (ออเดอร์ 10 รายการในหน้า <b>list of dict</b>) พิมพ์ไว้ให้แล้วบนสุดของกล่อง ไม่ต้องพิมพ์ข้อมูลเอง ให้เขียนโค้ดต่อด้านล่าง</li>
       <li>🔁 ถ้าเผลอเขียน<b>ลูปไม่รู้จบ</b> ระบบจะหยุดโค้ดให้เองภายในไม่กี่วินาที แล้วบอกว่าควรแก้ตรงไหน</li>
       <li>แต่ละกล่องรัน<b>แยกจากกัน</b> ตัวแปรในกล่องหนึ่งไม่ส่งต่อไปกล่องอื่น</li>
       <li>💾 โค้ดในทุกกล่อง<b>บันทึกอัตโนมัติ</b>ในเบราว์เซอร์เครื่องนี้ ถ้าใช้เครื่องแล็บหรือจะเปลี่ยนเครื่อง ให้กดปุ่ม <b>💾 ความคืบหน้า</b> มุมขวาบนเพื่อบันทึกเป็นไฟล์ก่อนปิดหน้า</li>
@@ -390,7 +386,7 @@ if count > 0:
     print("1 บาท:", count)
 amount = amount % 1</textarea>
     </div>
-    <div class="callout">🤔 โค้ดชุดเดิมซ้ำกันถึง 8 รอบ ต่างกันแค่มูลค่าธนบัตร เมื่อเรียน <b>list</b> และ <b>for</b> วันนี้ เราจะกลับมาเขียนโจทย์เดียวกันนี้ให้สั้นลงใน<b>แบบฝึกหัดข้อ 4</b> (หน้า for · range)</div>
+    <div class="callout">🤔 โค้ดชุดเดิมซ้ำกันถึง 8 รอบ ต่างกันแค่มูลค่าธนบัตร เมื่อเรียน <b>list</b> และ <b>for</b> วันนี้ เราจะกลับมาเขียนโจทย์เดียวกันนี้ให้สั้นลงใน<b>ครั้งที่ 4 แบบฝึกหัดข้อ 1</b></div>
   </div>
 
   <div class="card">
@@ -741,360 +737,26 @@ print("จบ")</pre> พิมพ์ * กี่ครั้ง</div><select da
   </div>
   <div class="card ex-sec-h"><span class="kicker">ฝึกท้ายหัวข้อ</span><h2>✍️ แบบฝึกหัดท้ายหัวข้อ</h2><p>เขียนโค้ด กด <b>▶ รัน</b> ลองผล แล้วกด <b>✅ ตรวจคำตอบ</b> ตั้งชื่อตัวแปรและข้อความผลลัพธ์ให้ตรงกับโจทย์ ติดตรงไหนกด <b>💡 คำใบ้</b></p></div>
   <div data-ex-host="ex4"></div>
-  <div data-ex-host="ex3"></div>
-  <div class="nav-next"><button class="btn ghost" onclick="go(3)">← dict · set</button><button class="btn" onclick="go(5)">ถัดไป: while · break →</button></div>
+  <div class="card">
+    <span class="kicker">จบเนื้อหาครั้งที่ 3</span>
+    <h2>➡️ ต่อในครั้งที่ 4</h2>
+    <div class="callout warn">➡️ <b>เนื้อหาครั้งที่ 3 จบที่แบบฝึกหัดข้อ 3</b> ส่วนที่เหลือย้ายไปเรียนต้น<b>ครั้งที่ 4</b> ได้แก่ แบบฝึกหัดแลกธนบัตรด้วย list + for · while · break · continue · dict เพิ่มเติม · list of dict (ตารางออเดอร์) · โจทย์จับผิดโค้ด · เกมทายตัวเลข · ตรวจออเดอร์ล่าช้าแยกตามภูมิภาค และ Workshop รายงานออเดอร์ประจำวัน (ทำด้วยฟังก์ชันในครั้งที่ 4)</div>
+  </div>
+  <div class="nav-next"><button class="btn ghost" onclick="go(3)">← dict · set</button><button class="btn" onclick="go(5)">ถัดไป: ✍️ สรุปแบบฝึกหัด →</button></div>
 </section>
 
-<!-- =================== PAGE 5 while =================== -->
+<!-- =================== PAGE 5 สรุปแบบฝึกหัด =================== -->
 <section class="page" id="p5">
   <div class="card">
-    <span class="kicker">ส่วนที่ 4</span>
-    <h2>⏳ while: ทำซ้ำ “ตราบใดที่” เงื่อนไขยังจริง</h2>
-    <p class="lead"><code>while</code> ตรวจเงื่อนไขก่อนทุกรอบ ถ้า <code>True</code> ทำคำสั่งข้างใต้แล้วย้อนกลับมาตรวจใหม่ ถ้า <code>False</code> จึงออกจากลูป ใช้เมื่อ<b>ไม่รู้ล่วงหน้าว่าต้องทำกี่รอบ</b> เช่น ให้ผู้ใช้พิมพ์รหัสผ่านจนกว่าจะถูก</p>
-    <div class="fc-wrap">
-<pre class="syntax"><span class="kw">while</span> <span class="hl">เงื่อนไข</span>:
-<span class="ind">····</span>คำสั่งที่ทำซ้ำ
-<span class="ind">····</span>เปลี่ยนค่าบางอย่าง <span class="ind"># ไม่งั้นวนไม่รู้จบ</span>
-คำสั่งหลังจบลูป</pre>
-      <svg class="fc" viewBox="0 0 360 312" role="img" aria-label="Flowchart ของ while: เริ่ม, ตรวจเงื่อนไข, ถ้าจริงทำคำสั่งแล้ววนกลับ, ถ้าเท็จจบ">
-        <defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
-        <rect class="term" x="120" y="8" width="120" height="38" rx="19"/><text x="180" y="32" text-anchor="middle">เริ่ม</text>
-        <line class="ln" x1="180" y1="46" x2="180" y2="72" marker-end="url(#ah3)"/>
-        <polygon class="dec" points="180,74 270,124 180,174 90,124"/><text x="180" y="120" text-anchor="middle">เงื่อนไข</text><text x="180" y="138" text-anchor="middle">เป็นจริง?</text>
-        <line class="ln" x1="180" y1="174" x2="180" y2="204" marker-end="url(#ah3)"/><text x="190" y="194">จริง</text>
-        <rect class="proc" x="100" y="206" width="160" height="44" rx="6"/><text x="180" y="233" text-anchor="middle">ทำคำสั่งในลูป</text>
-        <polyline class="ln" points="100,228 40,228 40,124 88,124" marker-end="url(#ah3)"/><text x="46" y="190">วนกลับ</text>
-        <line class="ln" x1="270" y1="124" x2="318" y2="124"/><line class="ln" x1="318" y1="124" x2="318" y2="283"/><line class="ln" x1="318" y1="283" x2="242" y2="283" marker-end="url(#ah3)"/><text x="278" y="116">เท็จ</text>
-        <rect class="term" x="120" y="264" width="120" height="38" rx="19"/><text x="180" y="288" text-anchor="middle">จบลูป</text>
-      </svg>
-    </div>
-    <div class="cell" data-start-lines="1" data-label="ตัวอย่าง 3.12 นับถอยหลังรถออกจากคลัง">
-<textarea>minutes = 5
-while minutes > 0:
-    print("รถออกในอีก", minutes, "นาที")
-    minutes -= 1          # ลดค่าทุกรอบ จนเงื่อนไขเป็นเท็จ
-print("🚚 รถออกแล้ว")</textarea>
-    </div>
-    <div class="cell" data-start-lines="1" data-label="ตัวอย่าง 3.13 ตรวจรหัสผ่านพนักงานคลัง">
-<textarea>password = "2569"
-attempt = input("รหัสผ่าน: ")
-while attempt != password:
-    print("❌ รหัสผิด ลองใหม่")
-    attempt = input("รหัสผ่าน: ")
-print("✅ เข้าสู่ระบบสำเร็จ")</textarea>
-    </div>
-  </div>
-
-  <div class="card">
-    <span class="kicker">ส่วนที่ 4 (ต่อ)</span>
-    <h2>🛑 break และ ⏭️ continue</h2>
-    <div class="grid g2">
-      <div class="tile"><h4>🛑 break</h4><p><b>ออกจากลูปทันที</b> ไม่ทำรอบที่เหลือ ใช้เมื่อเจอสิ่งที่ตามหาแล้ว หรือครบเงื่อนไขหยุด</p></div>
-      <div class="tile"><h4>⏭️ continue</h4><p><b>ข้ามรอบนี้</b> ไปเริ่มรอบถัดไปเลย ใช้เมื่อต้องการข้ามข้อมูลบางตัว เช่น ออเดอร์ที่ยกเลิก</p></div>
-    </div>
-    <div class="cell" data-start-lines="1" data-label="ตัวอย่าง 3.14 break: หาออเดอร์ล่าช้ารายการแรก">
-<textarea>hours = [20, 30, 52, 12, 40]     # ชั่วโมงที่ใช้ส่งของแต่ละออเดอร์
-
-for h in hours:
-    print("ตรวจ", h, "ชั่วโมง")
-    if h > 36:
-        print("⚠️ เจอออเดอร์ล่าช้าแล้ว หยุดตรวจ")
-        break</textarea>
-    </div>
-    <div class="cell" data-start-lines="1" data-label="ตัวอย่าง 3.15 continue: ข้ามออเดอร์ที่ยกเลิก">
-<textarea>weights = [120, 0, 300, 0, 80]   # 0 = ลูกค้ายกเลิก
-
-total = 0
-for w in weights:
-    if w == 0:
-        continue
-    total += w
-    print("แพ็ก", w, "กก.")
-print("รวม", total, "กก.")</textarea>
-    </div>
-    <div class="cell" data-label="ตัวอย่าง 3.16 while + break: ให้สิทธิ์ใส่รหัส 3 ครั้ง">
-<textarea>tries = 0
-while tries < 3:
-    pin = input("PIN: ")
-    tries += 1
-    if pin == "2569":
-        print("✅ ถูกต้อง")
-        break
-    print("❌ ผิด เหลือ", 3 - tries, "ครั้ง")
-if tries == 3 and pin != "2569":
-    print("🔒 ล็อกบัญชี")</textarea>
-    </div>
-  </div>
-
-  <div class="card">
-    <span class="kicker">เลือกใช้ให้ถูก</span>
-    <h2>⚖️ for หรือ while</h2>
-    <div class="tablewrap"><table class="cmp">
-      <thead><tr><th></th><th>for</th><th>while</th></tr></thead>
-      <tbody>
-        <tr><td>ใช้เมื่อ</td><td>รู้ว่าจะวนกับข้อมูลชุดไหน หรือกี่รอบ</td><td>ไม่รู้ว่ากี่รอบ วนจนกว่าเงื่อนไขจะเป็นเท็จ</td></tr>
-        <tr><td>ตัวอย่าง</td><td>รวมค่าส่งทุกออเดอร์ · วน 12 เดือน</td><td>รอจนพิมพ์รหัสถูก · เกมทายตัวเลข</td></tr>
-        <tr><td>ความเสี่ยง</td><td>น้อย จบเองเมื่อครบข้อมูล</td><td><b>ลูปไม่รู้จบ</b> ถ้าลืมเปลี่ยนค่าที่ใช้ในเงื่อนไข</td></tr>
-      </tbody>
-    </table></div>
-    <div class="callout warn">⚠️ <b>ลูปไม่รู้จบ (infinite loop)</b> ใน Colab ให้กดปุ่ม ⏹ หยุดที่หน้า cell ส่วนในหน้านี้ระบบหยุดให้เองหลังไม่กี่วินาที ลองดูได้ในหน้า 🐞 จับผิดโค้ด</div>
-  </div>
-
-  <div class="card">
-    <span class="kicker">เช็กความเข้าใจ</span>
-    <h2>🤔 ทำนายผลลัพธ์</h2>
-    <div class="qbox quiz">
-      <div class="qrow"><div class="q"><pre class="qcode">n = 1
-while n < 20:
-    n = n * 2
-print(n)</pre></div><select data-ans="32"><option value="">—</option><option>16</option><option>20</option><option>32</option></select><div class="qexplain">1 → 2 → 4 → 8 → 16 → 32 พอได้ 32 เงื่อนไข n &lt; 20 เป็นเท็จจึงออกจากลูป</div></div>
-      <div class="qrow"><div class="q"><pre class="qcode">for x in [4, 7, 9, 2]:
-    if x > 6:
-        break
-    print(x)</pre></div><select data-ans="4"><option value="">—</option><option>4</option><option>4 และ 2</option><option>7 และ 9</option></select><div class="qexplain">4 ถูกพิมพ์ พอเจอ 7 ก็ break ออกเลย ไม่ไปถึง 2</div></div>
-      <div class="qrow"><div class="q"><pre class="qcode">for x in [4, 7, 9, 2]:
-    if x > 6:
-        continue
-    print(x)</pre></div><select data-ans="4 และ 2"><option value="">—</option><option>4</option><option>4 และ 2</option><option>7 และ 9</option></select><div class="qexplain">continue ข้ามแค่ 7 และ 9 แล้ววนต่อจนครบ</div></div>
-      <div class="qrow"><div class="q"><pre class="qcode">k = 10
-while k > 0:
-    print(k)</pre></div><select data-ans="วนไม่รู้จบ"><option value="">—</option><option>10 ครั้งเดียว</option><option>10 ถึง 1</option><option>วนไม่รู้จบ</option></select><div class="qexplain">ไม่มีบรรทัดเปลี่ยนค่า k ในลูป เงื่อนไขจึงจริงตลอด</div></div>
-      <button class="btn sm qcheck">ตรวจคำตอบ</button> <button class="btn sm ghost qreset">ล้าง</button>
-      <div class="qmsg"></div>
-    </div>
-  </div>
-  <div class="card ex-sec-h"><span class="kicker">ฝึกท้ายหัวข้อ</span><h2>✍️ แบบฝึกหัดท้ายหัวข้อ</h2><p>เขียนโค้ด กด <b>▶ รัน</b> ลองผล แล้วกด <b>✅ ตรวจคำตอบ</b> ตั้งชื่อตัวแปรและข้อความผลลัพธ์ให้ตรงกับโจทย์ ติดตรงไหนกด <b>💡 คำใบ้</b></p></div>
-  <div data-ex-host="ex7"></div>
-  <div class="nav-next"><button class="btn ghost" onclick="go(4)">← for · range</button><button class="btn" onclick="go(6)">ถัดไป: list of dict →</button></div>
-</section>
-
-<!-- =================== PAGE 6 list of dict =================== -->
-<section class="page" id="p6">
-  <div class="card">
-    <span class="kicker">ส่วนที่ 5 · Live coding</span>
-    <h2>📦 list of dict: “ตาราง” ออเดอร์ของคลังสินค้า</h2>
-    <p class="lead">ถ้านำ dict ของแต่ละออเดอร์ (1 แถว) มาเรียงใน list ก็จะได้<b>ตารางข้อมูล</b> แต่ละ dict คือ<b>แถว</b> แต่ละ key คือ<b>คอลัมน์</b> นี่คือหน้าตาเดียวกับไฟล์ Excel ที่เราจะเปิดด้วย Pandas ในครั้งที่ 5</p>
-    <div class="tablewrap"><table class="cmp" id="ordersTable"></table></div>
-    <p class="muted" style="margin:.5em 0 0">key ของแต่ละออเดอร์: <code>id</code> รหัส · <code>region</code> ภูมิภาค · <code>weight</code> น้ำหนัก (กก.) · <code>distance</code> ระยะทาง (กม.) · <code>cost</code> ค่าขนส่ง (บาท) · <code>hours</code> ชั่วโมงที่ใช้ส่ง (เกิน 36 ชั่วโมง = <b>ล่าช้า</b> ตามมาตรฐานจากครั้งที่ 2)</p>
-    <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:10px">
-      <button class="btn sm ghost" id="copyOrders">📋 คัดลอกข้อมูล orders ไปใช้ใน Colab</button>
-      <span class="muted" id="copyMsg"></span>
-    </div>
-    <textarea id="copyFallback" readonly hidden style="width:100%; min-height:140px; margin-top:8px; font-family:ui-monospace,Consolas,monospace; font-size:13px; border-radius:10px; padding:8px; background:var(--out-bg); color:var(--ink); border:1px solid var(--line)"></textarea>
-    <div class="callout">📦 กล่องในหน้านี้มีข้อมูล <code>orders</code> พิมพ์ไว้ให้แล้วบนสุดของกล่อง <b>ไม่ต้องพิมพ์ข้อมูลเอง</b> ให้เขียนโค้ดต่อด้านล่าง เช่น <code>orders[0]</code> คือออเดอร์แรก (dict) และ <code>orders[0]["weight"]</code> คือน้ำหนักของออเดอร์แรก</div>
-  </div>
-
-  <div class="card">
-    <span class="kicker">ขั้นที่ 1</span>
-    <h2>👀 หยิบข้อมูลและวนลูปทีละแถว</h2>
-    <div class="cell" data-preset="orders" data-label="📦 มีข้อมูล orders · 3.17 ดูข้อมูลทีละแถว">
-<textarea>print(len(orders), "ออเดอร์")
-print(orders[0])
-print(orders[0]["id"], orders[0]["weight"])
-print(orders[-1]["region"])
-
-for o in orders:
-    print(o["id"], o["region"], o["weight"], "กก.")</textarea>
-    </div>
-  </div>
-
-  <div class="card">
-    <span class="kicker">ขั้นที่ 2</span>
-    <h2>➕ ค่าขนส่งรวม ค่าเฉลี่ย และจำนวนออเดอร์ล่าช้า</h2>
-    <div class="cell" data-preset="orders" data-label="📦 มีข้อมูล orders · 3.18 รวม และ นับ">
-<textarea>total_cost = 0
-late = 0
-for o in orders:
-    total_cost += o["cost"]
-    if o["hours"] > 36:
-        late += 1
-
-print(f"ค่าขนส่งรวม {total_cost:,} บาท")
-print(f"เฉลี่ย {total_cost / len(orders):,.2f} บาทต่อออเดอร์")
-print(f"ส่งล่าช้า {late} จาก {len(orders)} ออเดอร์ ({late / len(orders) * 100:.0f}%)")</textarea>
-    </div>
-    <div class="expect">ค่าขนส่งรวม 9,550 บาท
-เฉลี่ย 955.00 บาทต่อออเดอร์
-ส่งล่าช้า 4 จาก 10 ออเดอร์ (40%)</div>
-  </div>
-
-  <div class="card">
-    <span class="kicker">ขั้นที่ 3</span>
-    <h2>🏆 ออเดอร์ที่หนักที่สุด</h2>
-    <p>เก็บ<b>ทั้งแถว</b> (dict) ของออเดอร์ที่หนักที่สุดไว้ ไม่ใช่แค่ตัวเลขน้ำหนัก จะได้รู้ว่าเป็นออเดอร์ไหน ส่งไปภูมิภาคไหน</p>
-    <div class="cell" data-preset="orders" data-label="📦 มีข้อมูล orders · 3.19 หาออเดอร์หนักสุด">
-<textarea>heaviest = orders[0]
-for o in orders:
-    if o["weight"] > heaviest["weight"]:
-        heaviest = o
-
-print("หนักที่สุด:", heaviest["id"], heaviest["weight"], "กก. ไป", heaviest["region"])</textarea>
-    </div>
-  </div>
-
-  <div class="card">
-    <span class="kicker">ขั้นที่ 4</span>
-    <h2>🧮 นับแยกตามภูมิภาคด้วย dict</h2>
-    <p>ใช้ dict เป็น<b>ตัวนับหลายช่อง</b>: ภูมิภาคเป็น key จำนวนเป็น value ถ้าเจอภูมิภาคนี้ครั้งแรกให้เริ่มที่ 1 ถ้าเคยเจอแล้วให้บวก 1</p>
-    <div class="cell" data-preset="orders" data-label="📦 มีข้อมูล orders · 3.20 นับออเดอร์ต่อภูมิภาค">
-<textarea>count = {}
-for o in orders:
-    r = o["region"]
-    if r in count:
-        count[r] += 1
-    else:
-        count[r] = 1
-print(count)
-
-# เขียนสั้นลงด้วย .get(key, ค่าแทนถ้าไม่มี)
-cost_by_region = {}
-for o in orders:
-    r = o["region"]
-    cost_by_region[r] = cost_by_region.get(r, 0) + o["cost"]
-
-for r, c in cost_by_region.items():
-    print(r, c, "บาท")</textarea>
-    </div>
-  </div>
-
-  <div class="card">
-    <span class="kicker">ขั้นที่ 5</span>
-    <h2>🔎 กรองข้อมูล: เก็บเฉพาะแถวที่เข้าเงื่อนไข</h2>
-    <p>สร้าง list ว่างไว้ก่อน แล้ว <code>append</code> เฉพาะออเดอร์ที่ผ่านเงื่อนไข (ใช้ <code>if</code> จากครั้งที่ 2 ในลูป)</p>
-    <div class="cell" data-preset="orders" data-label="📦 มีข้อมูล orders · 3.21 กรองออเดอร์ล่าช้า">
-<textarea>late_ids = []
-for o in orders:
-    if o["hours"] > 36:
-        late_ids.append(o["id"])
-print("ออเดอร์ล่าช้า:", late_ids)
-
-far_east = []
-for o in orders:
-    if o["region"] == "ตะวันออก" and o["distance"] > 30:
-        far_east.append(o)
-for o in far_east:
-    print(o["id"], o["distance"], "กม.")</textarea>
-    </div>
-    <div class="callout ok">✅ รูปแบบ <b>รวม · นับ · หาค่ามากสุด · นับตามกลุ่ม · กรอง</b> ในหน้านี้ คือสิ่งที่นักวิเคราะห์ข้อมูลทำทุกวัน ในครั้งที่ 5 Pandas จะทำแต่ละอย่างได้ในบรรทัดเดียว แต่ข้างในก็คือการวนลูปแบบที่เราเพิ่งเขียนนี่เอง</div>
-  </div>
-  <div class="nav-next"><button class="btn ghost" onclick="go(5)">← while · break</button><button class="btn" onclick="go(7)">ถัดไป: 🐞 จับผิดโค้ด →</button></div>
-</section>
-
-<!-- =================== PAGE 7 debug =================== -->
-<section class="page" id="p7">
-  <div class="card">
-    <span class="kicker">ส่วนที่ 6 · โจทย์จับผิด</span>
-    <h2>🕵️ โค้ดรันได้ แต่คำตอบผิด</h2>
-    <p>โค้ดเหล่านี้<b>ไม่มี Error</b> แต่ให้ผลลัพธ์ผิดจากที่ตั้งใจ (logic error) ให้รันดูก่อน หาว่าผิดตรงไหน แล้วแก้ให้ถูก คอมเมนต์ท้ายโค้ดบอกผลที่ควรได้</p>
-    <div class="grid g2">
-      <div class="cell" data-prefill data-label="🕵️ 1 ตั้งค่าเริ่มต้นในลูป">
-<textarea>costs = [450, 280, 2150, 290]
-
-for c in costs:
-    total = 0
-    total += c
-
-print("ค่าขนส่งรวม", total)   # ควรได้ 3170</textarea>
-      </div>
-      <div class="cell" data-prefill data-label="🕵️ 2 หาค่าน้อยสุดเริ่มจาก 0">
-<textarea>weights = [120, 45, 300, 80]
-
-lightest = 0
-for w in weights:
-    if w < lightest:
-        lightest = w
-
-print("เบาที่สุด", lightest)   # ควรได้ 45</textarea>
-      </div>
-      <div class="cell" data-prefill data-label="🕵️ 3 range ขาดไป 1">
-<textarea>saving = 1000
-total = 0
-for month in range(1, 12):
-    total += saving
-
-print("ออมครบ 12 เดือน ได้", total)   # ควรได้ 12000</textarea>
-      </div>
-      <div class="cell" data-prefill data-label="🕵️ 4 ลูปไม่รู้จบ (ระบบจะหยุดให้)">
-<textarea>stock = 5
-while stock > 0:
-    print("หยิบสินค้า เหลือ", stock)
-
-print("สินค้าหมด")
-# ควรพิมพ์ เหลือ 5, 4, 3, 2, 1 แล้วตามด้วย สินค้าหมด</textarea>
-      </div>
-    </div>
-  </div>
-
-  <div class="card">
-    <span class="kicker">อ่าน Error ให้เป็น</span>
-    <h2>🐞 Error ที่พบบ่อยกับ list · dict · loop</h2>
-    <p>ลองรันแต่ละกล่อง อ่านคำอธิบายภาษาไทยและดูบรรทัดที่ถูกไฮไลต์สีแดง แล้วแก้ให้รันผ่าน</p>
-    <div class="grid g2">
-      <div class="cell" data-prefill data-label="🐞 1 IndexError">
-<textarea>ids = ["WH-1001", "WH-1002", "WH-1003"]
-for i in range(1, len(ids) + 1):
-    print(ids[i])</textarea>
-      </div>
-      <div class="cell" data-prefill data-label="🐞 2 KeyError">
-<textarea>order = {"id": "WH-1001", "weight": 120}
-print(order["Weight"])</textarea>
-      </div>
-      <div class="cell" data-prefill data-label="🐞 3 AttributeError">
-<textarea>regions = {"กลาง": 3, "เหนือ": 1}
-regions.append("ใต้")</textarea>
-      </div>
-      <div class="cell" data-prefill data-label="🐞 4 ลืม : และย่อหน้า">
-<textarea>weights = [120, 45, 300]
-for w in weights
-print(w)</textarea>
-      </div>
-      <div class="cell" data-prefill data-label="🐞 5 TypeError บวกข้อความกับตัวเลข">
-<textarea>weights = ["120", "45", "300"]   # อ่านมาจากไฟล์เป็นข้อความ
-total = 0
-for w in weights:
-    total += w
-print(total)</textarea>
-      </div>
-    </div>
-  </div>
-  <div class="nav-next"><button class="btn ghost" onclick="go(6)">← list of dict</button><button class="btn" onclick="go(8)">ถัดไป: ✍️ แบบฝึกหัด →</button></div>
-</section>
-
-<!-- =================== PAGE 8 exercises =================== -->
-<section class="page" id="p8">
-  <div class="card">
     <span class="kicker">ฝึกปฏิบัติ</span>
-    <h2>✍️ แบบฝึกหัด 6 ข้อ พร้อมตรวจคำตอบอัตโนมัติ</h2>
-    <p>เขียนโค้ดในกล่อง กด <b>▶ รัน</b> เพื่อลองดูผล แล้วกด <b>✅ ตรวจคำตอบ</b> ระบบจะรันโค้ดของคุณกับข้อมูลทดสอบหลายชุด และบอกว่าชุดไหนผ่านหรือไม่ผ่าน ติดตรงไหนกด <b>💡 คำใบ้</b> ได้ทีละข้อ</p>
-    <div class="callout warn">⚠️ <b>ตั้งชื่อตัวแปรตามที่โจทย์กำหนด</b> ระบบตรวจทั้งค่าในตัวแปรและข้อความที่แสดงผล ข้อที่มีป้าย 📦 มีข้อมูล <code>orders</code> พิมพ์ไว้บนสุดของกล่องแล้ว <b>ห้ามแก้ข้อมูล</b> เพราะตอนตรวจ ระบบจะสลับไปใช้ข้อมูลชุดอื่นด้วย</div>
-    <div class="callout">📌 <b>ข้อ 1–5 อยู่ท้ายแต่ละหัวข้อ</b> (ข้อ 1 หน้า list, ข้อ 2 หน้า dict · set, ข้อ 3–4 หน้า for · range, ข้อ 5 หน้า while · break) หน้านี้มี<b>ข้อ 6</b> กดที่ช่องสถานะด้านล่างเพื่อไปยังข้อนั้นได้เลย</div>
+    <h2>✍️ แบบฝึกหัด 3 ข้อ พร้อมตรวจคำตอบอัตโนมัติ</h2>
+    <p>แบบฝึกหัดอยู่ท้ายแต่ละหัวข้อ (ข้อ 1 หน้า list, ข้อ 2 หน้า dict · set, ข้อ 3 หน้า for · range) กดที่ช่องสถานะด้านล่างเพื่อไปยังข้อนั้นได้เลย</p>
     <div class="scoreboard" id="scoreboard"></div>
+    <div class="callout warn">➡️ <b>เนื้อหาครั้งที่ 3 จบที่แบบฝึกหัดข้อ 3</b> ส่วนที่เหลือย้ายไปเรียนต้น<b>ครั้งที่ 4</b> ได้แก่ แบบฝึกหัดแลกธนบัตรด้วย list + for · while · break · continue · dict เพิ่มเติม · list of dict (ตารางออเดอร์) · โจทย์จับผิดโค้ด · เกมทายตัวเลข · ตรวจออเดอร์ล่าช้าแยกตามภูมิภาค และ Workshop รายงานออเดอร์ประจำวัน (ทำด้วยฟังก์ชันในครั้งที่ 4)</div>
   </div>
   <div id="exList"></div>
   <div class="foot">Programming for Data Science · ครั้งที่ 3 · ผู้สอน Namchai Sokai (P'Jack) · คณะโลจิสติกส์ มหาวิทยาลัยบูรพา · ภาคเรียนที่ 2/2569</div>
-  <div class="nav-next"><button class="btn ghost" onclick="go(7)">← จับผิดโค้ด</button><button class="btn" onclick="go(9)">ถัดไป: 🛠️ Workshop →</button></div>
-</section>
-
-
-<!-- =================== PAGE 9 workshop (ชั่วโมงที่ 4) =================== -->
-<section class="page" id="p9">
-  <div class="card">
-    <span class="kicker">ชั่วโมงที่ 4 · Workshop</span>
-    <h2>🛠️ รายงานออเดอร์ประจำวันของคลังสินค้า</h2>
-    <p>ทุกเย็นหัวหน้าคลังสินค้าต้องสรุปออเดอร์ของวันให้ผู้จัดการ เราจะเขียนโปรแกรมทำรายงานนี้จาก <code>orders</code> (ข้อมูล 10 ออเดอร์ชุดเดียวกับหน้า <b>📦 list of dict</b>) โดยสร้าง<b>ทีละขั้น 4 ขั้น</b> แต่ละขั้นต่อยอดจากขั้นก่อน</p>
-    <div class="callout ok">💻 <b>Workshop นี้ทำใน Google Colab</b><ol class="tight"><li>เปิด <a href="https://colab.research.google.com/" target="_blank" rel="noopener"><b>colab.research.google.com</b></a> แล้วกด <b>New notebook</b> (สมุดบันทึกใหม่)</li><li>ตั้งชื่อไฟล์ <code>PfDS_S3_Workshop_รหัสนักศึกษา</code></li><li><b>เซลล์แรก</b> ให้วางข้อมูล <code>orders</code> โดยกดปุ่มด้านล่างเพื่อคัดลอก แล้วรันเซลล์นี้ก่อน</li><li>เขียน<b>ขั้นละ 1 เซลล์</b> โดยคัดลอกโค้ดจากเซลล์ขั้นก่อนมาเขียนต่อ แล้วใส่หัวข้อ <code># ขั้นที่ 1</code>, <code># ขั้นที่ 2</code> … ไว้บนสุดของเซลล์</li><li>รันแต่ละเซลล์แล้วเทียบผลกับ<b>ตัวอย่างผลลัพธ์</b> ของแต่ละขั้น</li><li id="wsFormStep" hidden>เมื่อเสร็จแล้ว กด <b>Share</b> (แชร์) มุมขวาบนของ Colab ตั้งค่าเป็น <b>Anyone with the link</b> (ทุกคนที่มีลิงก์) แล้วคัดลอกลิงก์ไปส่งที่ Google Form โดย<b>กดปุ่มสีม่วงด้านล่าง</b></li></ol>
-    <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:6px"><button class="btn sm ghost" id="copyOrders2">📋 คัดลอกข้อมูล orders ไปวางในเซลล์แรกของ Colab</button><span class="muted" id="copyMsg2"></span></div>
-    <textarea id="copyFallback2" readonly hidden style="width:100%; min-height:140px; margin-top:8px; font-family:ui-monospace,Consolas,monospace; font-size:13px; border-radius:10px; padding:8px; background:var(--out-bg); color:var(--ink); border:1px solid var(--line)"></textarea>
-    <div class="formbtn-wrap" hidden data-wsform><a class="formbtn" href="#" target="_blank" rel="noopener"><span style="font-size:26px">📝</span><span>ส่ง Workshop ที่ Google Form<small>วางลิงก์ Colab ของตัวเอง</small></span></a></div></div>
-    <h3>📦 ข้อมูลตัวอย่าง: ออเดอร์ 10 รายการของวันนี้ (วางในเซลล์แรกของ Colab)</h3>
-    <p class="muted" style="margin:.2em 0 .5em">key ของแต่ละออเดอร์: <code>id</code> รหัส · <code>region</code> ภูมิภาค · <code>weight</code> น้ำหนัก (กก.) · <code>distance</code> ระยะทาง (กม.) · <code>cost</code> ค่าขนส่ง (บาท) · <code>hours</code> ชั่วโมงที่ใช้ส่ง</p>
-    <pre class="syntax" id="wsOrders" style="overflow-x:auto; white-space:pre"></pre>
-    <div class="callout warn">⚠️ ก่อนเขียนแต่ละขั้น ให้ถามตัวเองก่อนว่า “ต้องวนลูปกี่รอบ และต้องเก็บค่าอะไรไว้ระหว่างวน” (ตัวนับ ตัวรวม list หรือ dict) และ<b>อย่าแก้ข้อมูลในเซลล์แรก</b> โปรแกรมที่ดีต้องใช้ได้กับข้อมูลทุกวัน ไม่ใช่แค่วันนี้</div>
-  </div>
-  <div id="wsList"></div>
-  <div class="card" style="text-align:center" hidden data-wsform><h2 style="margin-top:0; justify-content:center; text-align:center">🎉 ทำครบ 4 ขั้นแล้ว?</h2><p>ตั้ง Share ใน Colab เป็น <b>Anyone with the link</b> แล้วส่งลิงก์ได้เลย</p><div class="formbtn-wrap"><a class="formbtn" href="#" target="_blank" rel="noopener"><span style="font-size:26px">📝</span><span>ส่ง Workshop ที่ Google Form<small>วางลิงก์ Colab ของตัวเอง</small></span></a></div></div>
-  <div class="foot">Programming for Data Science · ครั้งที่ 3 · ผู้สอน Namchai Sokai (P'Jack) · คณะโลจิสติกส์ มหาวิทยาลัยบูรพา · ภาคเรียนที่ 2/2569</div>
-  <div class="nav-next"><button class="btn ghost" onclick="go(8)">← แบบฝึกหัด</button><button class="btn" onclick="go(0)">กลับหน้าแรก ↑</button></div>
+  <div class="nav-next"><button class="btn ghost" onclick="go(4)">← for · range</button><button class="btn" onclick="go(0)">กลับหน้าแรก ↑</button></div>
 </section>
 
 </main>
@@ -1426,176 +1088,7 @@ def check(ns, out, t, code):
         ("แสดง " + fmt2(tot) + " บาท", fmt2(tot) in out, "ใช้ f-string {total:,.2f}"),
         ("ใช้ for และ range", uses(code, "for", "range"), "โจทย์ให้ฝึกใช้ for กับ range"),
     ]
-`},
-{
-  id:"ex3", title:"แลกธนบัตรและเหรียญ", time:"12 นาที", topic:"for · list · dict · // %",
-  desc:`พนักงานเก็บเงินปลายทางต้องทอนเงินให้ใช้<b>ธนบัตรและเหรียญน้อยชิ้นที่สุด</b> ให้รับจำนวนเงิน (จำนวนเต็ม) เก็บใน <code>amount</code> แล้ว
-  <ul class="tight"><li>ใช้ list <code>notes = [1000, 500, 100, 50, 20, 10, 5, 1]</code> และวนลูป<b>จากค่ามากไปน้อย</b></li>
-  <li>เก็บผลใน dict ชื่อ <code>change</code> โดย key คือมูลค่า value คือจำนวนชิ้น <b>เก็บเฉพาะชนิดที่ใช้ (จำนวน &gt; 0)</b></li>
-  <li>แสดงบรรทัดละชนิด เช่น <b>1000 บาท: 3</b></li></ul>`,
-  expect:`จำนวนเงิน (บาท): 3875
-1000 บาท: 3
-500 บาท: 1
-100 บาท: 3
-50 บาท: 1
-20 บาท: 1
-5 บาท: 1`,
-  starter:``,
-  hints:["จำนวนชิ้นของแต่ละชนิดคือ amount // note และเงินที่เหลือคือ amount % note",
-         "สร้าง change = {} ก่อนลูป แล้วในลูป: count = amount // note ถ้า count > 0 ให้ change[note] = count",
-         "อย่าลืมอัปเดตเงินที่เหลือ amount = amount % note ในทุกรอบ"],
-  tests:[{name:"3,875 บาท", inputs:["3875"]},{name:"1,999 บาท", inputs:["1999"]},{name:"20 บาท", inputs:["20"]},{name:"7 บาท", inputs:["7"]},{name:"2,000 บาท", inputs:["2000"]}],
-  check:`
-def check(ns, out, t, code):
-    a = int(t["inputs"][0]); want = {}
-    for n in [1000, 500, 100, 50, 20, 10, 5, 1]:
-        if a // n > 0:
-            want[n] = a // n
-        a = a % n
-    lines = [nums(l) for l in out.splitlines()]
-    shown = all([float(k), float(v)] in lines for k, v in want.items())
-    return [
-        ("change = " + str(want), ns.get("change") == want, "เก็บเฉพาะชนิดที่จำนวน > 0 และ key เป็นตัวเลข (int)"),
-        ("แสดงครบทุกชนิดที่ใช้ บรรทัดละชนิด", shown, "เช่น print(f\\"{note} บาท: {count}\\") ในลูป"),
-        ("ใช้ for", uses(code, "for"), "วนลูป notes ด้วย for note in notes:"),
-    ]
-`},
-{
-  id:"ex7", title:"โจทย์ท้าทาย: เกมทายตัวเลข", time:"20 นาที", topic:"while · break · random",
-  desc:`ให้คอมพิวเตอร์สุ่มเลข 1–100 ด้วย <code>import random</code> และ <code>secret = random.randint(1, 100)</code> แล้วให้ผู้เล่นทายได้<b>ไม่เกิน 7 ครั้ง</b>
-  <ul class="tight"><li>ใช้ <code>while</code> รับเลขที่ทาย และนับจำนวนครั้งที่ทายใน <code>tries</code></li>
-  <li>ทายมากกว่า แสดง <b>มากไป</b> · ทายน้อยกว่า แสดง <b>น้อยไป</b></li>
-  <li>ทายถูก แสดง <b>ถูกต้อง! ทายไป … ครั้ง</b> แล้ว <code>break</code> ออกจากลูปทันที</li>
-  <li>ทายครบ 7 ครั้งแล้วยังไม่ถูก แสดง <b>หมดสิทธิ์ เลขที่ถูกคือ …</b></li></ul>
-  <div class="muted">ตอนกด ▶ รัน เลขจะสุ่มจริง ระบบจะเปิดหน้าต่างให้พิมพ์เลขที่ทายทีละครั้ง ส่วนตอนตรวจคำตอบ ระบบจะกำหนดเลขลับเองเพื่อทดสอบ</div>`,
-  expect:`ทายเลข 1-100: 50
-มากไป
-ทายเลข 1-100: 25
-น้อยไป
-ทายเลข 1-100: 42
-ถูกต้อง! ทายไป 3 ครั้ง`,
-  starter:``,
-  hints:["เริ่ม tries = 0 แล้ว while tries < 7: ในลูปรับ guess = int(input(\"ทายเลข 1-100: \")) และ tries += 1",
-         "ใช้ if guess > secret: / elif guess < secret: / else: แล้วใน else ให้ print ถูกต้อง และ break",
-         "หลังจบลูป ถ้า guess != secret แปลว่าทายครบ 7 ครั้งแล้วยังไม่ถูก ให้แสดง หมดสิทธิ์ พร้อม secret"],
-  tests:[{name:"เลขลับ 42 ทายถูกครั้งที่ 3", inputs:["50","25","42"], randint:42},{name:"เลขลับ 7 ทายถูกครั้งแรก", inputs:["7"], randint:7},{name:"เลขลับ 99 ทายผิด 7 ครั้ง", inputs:["1","2","3","4","5","6","8"], randint:99},{name:"เลขลับ 64 ทายถูกครั้งที่ 7 พอดี (ขอบ)", inputs:["50","75","62","68","65","63","64"], randint:64}],
-  check:`
-def check(ns, out, t, code):
-    sec = t["randint"]; g = [int(x) for x in t["inputs"]]
-    win = sec in g
-    n = g.index(sec) + 1 if win else 7
-    res = [
-        ("secret มาจาก random.randint", ns.get("secret") == sec and uses(code, "randint"), "secret = random.randint(1, 100)"),
-        ("tries = " + str(n), ns.get("tries") == n, "tries += 1 ทุกครั้งที่รับค่า และหยุดทันทีเมื่อทายถูก"),
-        ("ใช้ while", uses(code, "while"), "โจทย์ให้ฝึกใช้ while"),
-    ]
-    hi = sum(1 for x in g[:n] if x > sec); lo = sum(1 for x in g[:n] if x < sec)
-    res.append(("แสดง มากไป " + str(hi) + " ครั้ง และ น้อยไป " + str(lo) + " ครั้ง", out.count("มากไป") == hi and out.count("น้อยไป") == lo, "เทียบ guess กับ secret ทุกรอบ"))
-    if win:
-        res.append(("แสดง ถูกต้อง! ทายไป " + str(n) + " ครั้ง", "ถูกต้อง" in out and has_num(out, n), "print(f'ถูกต้อง! ทายไป {tries} ครั้ง') แล้ว break"))
-        res.append(("ไม่แสดง หมดสิทธิ์", "หมดสิทธิ์" not in out, "หลังจบลูปให้ตรวจก่อนว่ายังไม่ถูกจึงแสดง หมดสิทธิ์"))
-    else:
-        res.append(("แสดง หมดสิทธิ์ และเลขที่ถูก " + str(sec), "หมดสิทธิ์" in out and has_num(out, sec), "แสดง secret ด้วย"))
-        res.append(("ไม่แสดง ถูกต้อง", "ถูกต้อง" not in out, "ทายผิดทั้ง 7 ครั้ง"))
-    return res
-`},
-{
-  id:"ex6", title:"📦 ตรวจออเดอร์ส่งล่าช้าแยกตามภูมิภาค", time:"20 นาที", topic:"list of dict · set · dict เก็บค่ามากสุด",
-  desc:`ข้อมูล <code>orders</code> (ออเดอร์ 10 รายการในหน้า <b>list of dict</b>) พิมพ์ไว้ให้แล้วบนสุดของกล่อง ให้เขียนโค้ดต่อด้านล่าง<b>โดยไม่แก้ข้อมูล</b> (ตอนตรวจคำตอบ ระบบจะสลับไปใช้ข้อมูลชุดอื่นด้วย) ออเดอร์ที่ใช้เวลาส่ง (<code>hours</code>) <b>เกิน 36 ชั่วโมง</b> ถือว่าล่าช้า ให้หา
-  <ol class="steps"><li><code>late_regions</code> <b>set</b> ของภูมิภาคที่มีออเดอร์ล่าช้าอย่างน้อย 1 รายการ</li>
-  <li><code>late_weight</code> น้ำหนักรวม (กก.) ของออเดอร์ที่ล่าช้า</li>
-  <li><code>max_hours</code> dict ของแต่ละภูมิภาค เก็บ<b>ชั่วโมงส่งที่นานที่สุด</b>ของภูมิภาคนั้น เช่น <code>{"ตะวันออก": 34, ...}</code></li></ol>
-  แล้วแสดงทั้ง 3 ค่า (แสดง max_hours บรรทัดละภูมิภาค) <span class="muted">ลำดับของสมาชิกใน set อาจไม่ตรงกับตัวอย่าง</span>`,
-  expect:`ภูมิภาคที่มีออเดอร์ล่าช้า: {'เหนือ', 'อีสาน', 'ใต้'}
-น้ำหนักรวมของออเดอร์ล่าช้า 765 กก.
-ตะวันออก: ส่งนานที่สุด 34 ชั่วโมง
-กลาง: ส่งนานที่สุด 30 ชั่วโมง
-เหนือ: ส่งนานที่สุด 52 ชั่วโมง
-อีสาน: ส่งนานที่สุด 40 ชั่วโมง
-ใต้: ส่งนานที่สุด 60 ชั่วโมง`,
-  starter:``,
-  preset:true,
-  hints:["สร้างก่อนลูป: late_regions = set(), late_weight = 0, max_hours = {}",
-         "ในลูป ถ้า o[\"hours\"] > 36: ให้ late_regions.add(o[\"region\"]) และ late_weight += o[\"weight\"] (set ตัดภูมิภาคซ้ำให้เอง)",
-         "max_hours: ถ้ายังไม่มีภูมิภาคนี้ใน dict หรือชั่วโมงของออเดอร์นี้มากกว่าค่าที่เก็บไว้ ให้ max_hours[r] = o[\"hours\"] แล้ววนแสดงด้วย for r, h in max_hours.items():"],
-  tests:[{name:"ข้อมูล 10 ออเดอร์ในหน้าเรียน", inputs:[], preset:{orders:ORDERS}},{name:"ข้อมูลชุดอื่น 6 ออเดอร์", inputs:[], preset:{orders:ORDERS_B}}],
-  check:`
-def check(ns, out, t, code):
-    O = t["preset"]["orders"]
-    lr = set(o["region"] for o in O if o["hours"] > 36)
-    lw = sum(o["weight"] for o in O if o["hours"] > 36)
-    mh = {}
-    for o in O:
-        if o["region"] not in mh or o["hours"] > mh[o["region"]]:
-            mh[o["region"]] = o["hours"]
-    lines = [nums(l) for l in out.splitlines()]
-    shown = all(any(r in l for l in out.splitlines() if has_num(l, h)) for r, h in mh.items())
-    return [
-        ("late_regions เป็น set = " + str(sorted(lr)), isinstance(ns.get("late_regions"), set) and ns.get("late_regions") == lr, "สร้างด้วย set() แล้ว .add(ภูมิภาค) เมื่อ hours > 36"),
-        ("late_weight = " + str(lw), close(ns.get("late_weight"), lw), "รวม weight เฉพาะออเดอร์ที่ hours > 36"),
-        ("max_hours = " + str(mh), ns.get("max_hours") == mh, "ถ้ายังไม่มี key ให้เก็บค่าแรกไว้ก่อน แล้วค่อยเทียบว่ามากกว่าหรือไม่"),
-        ("แสดงน้ำหนักรวมและชั่วโมงสูงสุดทุกภูมิภาค", has_num(out, lw) and shown, "print late_weight และวนแสดง max_hours บรรทัดละภูมิภาค"),
-    ]
-`},
-{
-  id:"ws1",
-  title:"ภาพรวมออเดอร์วันนี้",
-  time:"8 นาที",
-  topic:"len · for · set",
-  desc:"ใช้ <code>orders</code> ที่วางไว้ในเซลล์แรก หา<ul class=\"tight\"><li><code>n_orders</code> จำนวนออเดอร์</li><li><code>total_weight</code> น้ำหนักรวม (กก.) และ <code>total_cost</code> ค่าขนส่งรวม (บาท)</li><li><code>regions</code> set ของภูมิภาคที่มีออเดอร์ และ <code>n_regions</code> จำนวนภูมิภาค</li></ul>แสดงทั้ง 4 ค่า",
-  expect:"ออเดอร์วันนี้ 10 รายการ จาก 5 ภูมิภาค\nน้ำหนักรวม 1,335 กก. ค่าขนส่งรวม 9,550 บาท",
-  starter:"",
-  hints:["n_orders = len(orders)", "total_weight = 0 แล้วในลูป total_weight += o[\"weight\"] ทำแบบเดียวกันกับ cost", "regions = set() แล้วในลูป regions.add(o[\"region\"]) จากนั้น n_regions = len(regions)"],
-  tests:[{"name": "ข้อมูล 10 ออเดอร์ในหน้าเรียน", "inputs": [], "preset": {"orders": [{"id": "WH-1001", "region": "ตะวันออก", "weight": 120, "distance": 35, "cost": 450, "hours": 20}, {"id": "WH-1002", "region": "กลาง", "weight": 45, "distance": 120, "cost": 280, "hours": 30}, {"id": "WH-1003", "region": "เหนือ", "weight": 300, "distance": 650, "cost": 2150, "hours": 52}, {"id": "WH-1004", "region": "ตะวันออก", "weight": 80, "distance": 18, "cost": 290, "hours": 12}, {"id": "WH-1005", "region": "อีสาน", "weight": 210, "distance": 480, "cost": 1620, "hours": 40}, {"id": "WH-1006", "region": "กลาง", "weight": 15, "distance": 95, "cost": 180, "hours": 26}, {"id": "WH-1007", "region": "ใต้", "weight": 160, "distance": 820, "cost": 2400, "hours": 60}, {"id": "WH-1008", "region": "ตะวันออก", "weight": 60, "distance": 42, "cost": 300, "hours": 34}, {"id": "WH-1009", "region": "อีสาน", "weight": 95, "distance": 390, "cost": 980, "hours": 38}, {"id": "WH-1010", "region": "กลาง", "weight": 250, "distance": 110, "cost": 900, "hours": 22}]}}, {"name": "ข้อมูลชุดอื่น 6 ออเดอร์", "inputs": [], "preset": {"orders": [{"id": "WH-2001", "region": "ใต้", "weight": 40, "distance": 700, "cost": 1500, "hours": 48}, {"id": "WH-2002", "region": "กลาง", "weight": 90, "distance": 60, "cost": 350, "hours": 18}, {"id": "WH-2003", "region": "ใต้", "weight": 200, "distance": 910, "cost": 2900, "hours": 70}, {"id": "WH-2004", "region": "ตะวันตก", "weight": 30, "distance": 150, "cost": 420, "hours": 28}, {"id": "WH-2005", "region": "กลาง", "weight": 75, "distance": 85, "cost": 330, "hours": 16}, {"id": "WH-2006", "region": "กลาง", "weight": 12, "distance": 40, "cost": 150, "hours": 10}]}}],
-  check:"\ndef check(ns, out, t, code):\n    O = t[\"preset\"][\"orders\"]\n    tw = sum(o[\"weight\"] for o in O); tc = sum(o[\"cost\"] for o in O); rg = set(o[\"region\"] for o in O)\n    return [(\"ไม่สร้างตัวแปร orders ใหม่\", not defines(code, \"orders\"), \"ใช้ข้อมูล orders ที่ระบบให้\"),\n        (\"n_orders = \" + str(len(O)), ns.get(\"n_orders\") == len(O), \"len(orders)\"),\n        (\"total_weight = \" + str(tw), close(ns.get(\"total_weight\"), tw), \"รวม o[\\\"weight\\\"]\"),\n        (\"total_cost = \" + str(tc), close(ns.get(\"total_cost\"), tc), \"รวม o[\\\"cost\\\"]\"),\n        (\"regions = \" + str(rg), ns.get(\"regions\") == rg, \"regions = set() แล้ว .add()\"),\n        (\"n_regions = \" + str(len(rg)), ns.get(\"n_regions\") == len(rg), \"len(regions)\"),\n        (\"แสดงค่าครบ\", has_num(out, tw) and has_num(out, tc) and has_num(out, len(O)), \"print ทั้ง 4 ค่า\"),\n    ]\n",
-  ws:true,
-  preset:true
-},
-{
-  id:"ws2",
-  title:"ออเดอร์ที่ส่งล่าช้า",
-  time:"8 นาที",
-  topic:"กรอง · ร้อยละ",
-  desc:"ต่อจากขั้นที่ 1 คลังกำหนดว่าออเดอร์ที่ใช้เวลาส่ง (<code>hours</code>) <b>เกิน 36 ชั่วโมง</b> ถือว่าล่าช้า<ul class=\"tight\"><li><code>late_ids</code> list รหัสออเดอร์ที่ล่าช้า ตามลำดับในข้อมูล</li><li><code>late_rate</code> ร้อยละของออเดอร์ที่ล่าช้า</li></ul>แสดง <code>ส่งล่าช้า … ออเดอร์ (…%)</code> ทศนิยม 1 ตำแหน่ง และรายการรหัส",
-  expect:"...\nส่งล่าช้า 4 ออเดอร์ (40.0%)\n['WH-1003', 'WH-1005', 'WH-1007', 'WH-1009']",
-  starter:"",
-  hints:["เกิน 36 คือ > 36", "late_rate = len(late_ids) / n_orders * 100", "f\"{late_rate:.1f}%\""],
-  tests:[{"name": "ข้อมูล 10 ออเดอร์ในหน้าเรียน", "inputs": [], "preset": {"orders": [{"id": "WH-1001", "region": "ตะวันออก", "weight": 120, "distance": 35, "cost": 450, "hours": 20}, {"id": "WH-1002", "region": "กลาง", "weight": 45, "distance": 120, "cost": 280, "hours": 30}, {"id": "WH-1003", "region": "เหนือ", "weight": 300, "distance": 650, "cost": 2150, "hours": 52}, {"id": "WH-1004", "region": "ตะวันออก", "weight": 80, "distance": 18, "cost": 290, "hours": 12}, {"id": "WH-1005", "region": "อีสาน", "weight": 210, "distance": 480, "cost": 1620, "hours": 40}, {"id": "WH-1006", "region": "กลาง", "weight": 15, "distance": 95, "cost": 180, "hours": 26}, {"id": "WH-1007", "region": "ใต้", "weight": 160, "distance": 820, "cost": 2400, "hours": 60}, {"id": "WH-1008", "region": "ตะวันออก", "weight": 60, "distance": 42, "cost": 300, "hours": 34}, {"id": "WH-1009", "region": "อีสาน", "weight": 95, "distance": 390, "cost": 980, "hours": 38}, {"id": "WH-1010", "region": "กลาง", "weight": 250, "distance": 110, "cost": 900, "hours": 22}]}}, {"name": "ข้อมูลชุดอื่น 6 ออเดอร์", "inputs": [], "preset": {"orders": [{"id": "WH-2001", "region": "ใต้", "weight": 40, "distance": 700, "cost": 1500, "hours": 48}, {"id": "WH-2002", "region": "กลาง", "weight": 90, "distance": 60, "cost": 350, "hours": 18}, {"id": "WH-2003", "region": "ใต้", "weight": 200, "distance": 910, "cost": 2900, "hours": 70}, {"id": "WH-2004", "region": "ตะวันตก", "weight": 30, "distance": 150, "cost": 420, "hours": 28}, {"id": "WH-2005", "region": "กลาง", "weight": 75, "distance": 85, "cost": 330, "hours": 16}, {"id": "WH-2006", "region": "กลาง", "weight": 12, "distance": 40, "cost": 150, "hours": 10}]}}],
-  check:"\ndef check(ns, out, t, code):\n    O = t[\"preset\"][\"orders\"]\n    li = [o[\"id\"] for o in O if o[\"hours\"] > 36]; lr = len(li) / len(O) * 100\n    return [(\"ไม่สร้างตัวแปร orders ใหม่\", not defines(code, \"orders\"), \"ใช้ข้อมูล orders ที่ระบบให้\"),\n        (\"late_ids = \" + str(li), ns.get(\"late_ids\") == li, \"if o[\\\"hours\\\"] > 36: late_ids.append(o[\\\"id\\\"])\"),\n        (\"late_rate = \" + format(lr, \".1f\"), close(ns.get(\"late_rate\"), lr, 0.01), \"len(late_ids) / n_orders * 100\"),\n        (\"แสดง \" + format(lr, \".1f\") + \"%\", format(lr, \".1f\") in out, \"f\\\"{late_rate:.1f}%\\\"\"),\n    ]\n",
-  ws:true,
-  preset:true,
-  prev:"ws1"
-},
-{
-  id:"ws3",
-  title:"สรุปค่าขนส่งรายภูมิภาค",
-  time:"10 นาที",
-  topic:"dict สะสม · หาค่ามากสุด",
-  desc:"ต่อจากขั้นที่ 2 สร้าง<ul class=\"tight\"><li><code>region_cost</code> dict ค่าขนส่งรวมแยกตามภูมิภาค</li><li><code>region_n</code> dict จำนวนออเดอร์แยกตามภูมิภาค</li><li><code>top_region</code> ภูมิภาคที่ค่าขนส่งรวมสูงที่สุด</li></ul>แล้ววนลูป region_cost แสดงบรรทัดละภูมิภาค <code>ภูมิภาค: … ออเดอร์ ค่าขนส่งรวม … บาท</code> ปิดท้ายด้วย <code>ค่าขนส่งสูงสุด: …</code>",
-  expect:"...\nตะวันออก: 3 ออเดอร์ ค่าขนส่งรวม 1,040 บาท\nกลาง: 3 ออเดอร์ ค่าขนส่งรวม 1,360 บาท\nเหนือ: 1 ออเดอร์ ค่าขนส่งรวม 2,150 บาท\nอีสาน: 2 ออเดอร์ ค่าขนส่งรวม 2,600 บาท\nใต้: 1 ออเดอร์ ค่าขนส่งรวม 2,400 บาท\nค่าขนส่งสูงสุด: อีสาน",
-  starter:"",
-  hints:["region_cost[r] = region_cost.get(r, 0) + o[\"cost\"] ทำแบบเดียวกันกับ region_n แต่ + 1", "หาค่ามากสุด: top_region = None แล้ววน for r in region_cost: ถ้า top_region is None หรือ region_cost[r] > region_cost[top_region] ให้ top_region = r", "แสดงผล: for r, c in region_cost.items(): print(f\"{r}: {region_n[r]} ออเดอร์ ค่าขนส่งรวม {c:,} บาท\")"],
-  tests:[{"name": "ข้อมูล 10 ออเดอร์ในหน้าเรียน", "inputs": [], "preset": {"orders": [{"id": "WH-1001", "region": "ตะวันออก", "weight": 120, "distance": 35, "cost": 450, "hours": 20}, {"id": "WH-1002", "region": "กลาง", "weight": 45, "distance": 120, "cost": 280, "hours": 30}, {"id": "WH-1003", "region": "เหนือ", "weight": 300, "distance": 650, "cost": 2150, "hours": 52}, {"id": "WH-1004", "region": "ตะวันออก", "weight": 80, "distance": 18, "cost": 290, "hours": 12}, {"id": "WH-1005", "region": "อีสาน", "weight": 210, "distance": 480, "cost": 1620, "hours": 40}, {"id": "WH-1006", "region": "กลาง", "weight": 15, "distance": 95, "cost": 180, "hours": 26}, {"id": "WH-1007", "region": "ใต้", "weight": 160, "distance": 820, "cost": 2400, "hours": 60}, {"id": "WH-1008", "region": "ตะวันออก", "weight": 60, "distance": 42, "cost": 300, "hours": 34}, {"id": "WH-1009", "region": "อีสาน", "weight": 95, "distance": 390, "cost": 980, "hours": 38}, {"id": "WH-1010", "region": "กลาง", "weight": 250, "distance": 110, "cost": 900, "hours": 22}]}}, {"name": "ข้อมูลชุดอื่น 6 ออเดอร์", "inputs": [], "preset": {"orders": [{"id": "WH-2001", "region": "ใต้", "weight": 40, "distance": 700, "cost": 1500, "hours": 48}, {"id": "WH-2002", "region": "กลาง", "weight": 90, "distance": 60, "cost": 350, "hours": 18}, {"id": "WH-2003", "region": "ใต้", "weight": 200, "distance": 910, "cost": 2900, "hours": 70}, {"id": "WH-2004", "region": "ตะวันตก", "weight": 30, "distance": 150, "cost": 420, "hours": 28}, {"id": "WH-2005", "region": "กลาง", "weight": 75, "distance": 85, "cost": 330, "hours": 16}, {"id": "WH-2006", "region": "กลาง", "weight": 12, "distance": 40, "cost": 150, "hours": 10}]}}],
-  check:"\ndef check(ns, out, t, code):\n    O = t[\"preset\"][\"orders\"]\n    rc = {}; rn = {}\n    for o in O:\n        rc[o[\"region\"]] = rc.get(o[\"region\"], 0) + o[\"cost\"]\n        rn[o[\"region\"]] = rn.get(o[\"region\"], 0) + 1\n    top = max(rc, key=rc.get)\n    return [(\"ไม่สร้างตัวแปร orders ใหม่\", not defines(code, \"orders\"), \"ใช้ข้อมูล orders ที่ระบบให้\"),\n        (\"region_cost = \" + str(rc), ns.get(\"region_cost\") == rc, \"สะสม cost ด้วย .get(r, 0)\"),\n        (\"region_n = \" + str(rn), ns.get(\"region_n\") == rn, \"สะสมทีละ 1\"),\n        (\"top_region = \" + top, ns.get(\"top_region\") == top, \"เทียบค่าขนส่งรวมทีละภูมิภาค\"),\n        (\"แสดงครบทุกภูมิภาค\", all(r in out for r in rc) and out.count(\"ค่าขนส่งรวม\") >= len(rc), \"วนลูป region_cost แล้ว print\"),\n    ]\n",
-  ws:true,
-  preset:true,
-  prev:"ws2"
-},
-{
-  id:"ws4",
-  title:"ค่าขนส่งต่อกิโลกรัม",
-  time:"10 นาที",
-  topic:"list of dict ใหม่ · min",
-  desc:"ต่อจากขั้นที่ 3 ผู้จัดการอยากรู้ว่าออเดอร์ไหน<b>คุ้มค่าที่สุด</b><ul class=\"tight\"><li>สร้าง <code>report</code> list of dict ใหม่ ทุกออเดอร์มี key <code>\"id\"</code> และ <code>\"cost_per_kg\"</code> = round(cost / weight, 2)</li><li><code>cheapest</code> รหัสออเดอร์ที่ค่าขนส่งต่อ กก. ต่ำที่สุด</li></ul>แสดง report บรรทัดละออเดอร์ <code>WH-1001: 3.75 บาท/กก.</code> และปิดท้ายด้วย <code>คุ้มค่าที่สุด: …</code><div class=\"callout ok\">🎉 ผ่านขั้นนี้แล้ว คุณได้รายงานประจำวันที่ใช้ list, dict, set และลูปครบ ครั้งหน้าเราจะห่อโค้ดเหล่านี้เป็นฟังก์ชันให้เรียกใช้ซ้ำได้</div>",
-  expect:"...\nWH-1001: 3.75 บาท/กก.\nWH-1002: 6.22 บาท/กก.\n...\nคุ้มค่าที่สุด: WH-1010",
-  starter:"",
-  hints:["report = [] แล้วในลูป report.append({\"id\": o[\"id\"], \"cost_per_kg\": round(o[\"cost\"] / o[\"weight\"], 2)})", "หาค่าน้อยสุดแบบเดียวกับครั้งก่อน: เก็บแถวแรกไว้ก่อน แล้วเทียบ r[\"cost_per_kg\"] < best[\"cost_per_kg\"]", "cheapest = best[\"id\"]"],
-  tests:[{"name": "ข้อมูล 10 ออเดอร์ในหน้าเรียน", "inputs": [], "preset": {"orders": [{"id": "WH-1001", "region": "ตะวันออก", "weight": 120, "distance": 35, "cost": 450, "hours": 20}, {"id": "WH-1002", "region": "กลาง", "weight": 45, "distance": 120, "cost": 280, "hours": 30}, {"id": "WH-1003", "region": "เหนือ", "weight": 300, "distance": 650, "cost": 2150, "hours": 52}, {"id": "WH-1004", "region": "ตะวันออก", "weight": 80, "distance": 18, "cost": 290, "hours": 12}, {"id": "WH-1005", "region": "อีสาน", "weight": 210, "distance": 480, "cost": 1620, "hours": 40}, {"id": "WH-1006", "region": "กลาง", "weight": 15, "distance": 95, "cost": 180, "hours": 26}, {"id": "WH-1007", "region": "ใต้", "weight": 160, "distance": 820, "cost": 2400, "hours": 60}, {"id": "WH-1008", "region": "ตะวันออก", "weight": 60, "distance": 42, "cost": 300, "hours": 34}, {"id": "WH-1009", "region": "อีสาน", "weight": 95, "distance": 390, "cost": 980, "hours": 38}, {"id": "WH-1010", "region": "กลาง", "weight": 250, "distance": 110, "cost": 900, "hours": 22}]}}, {"name": "ข้อมูลชุดอื่น 6 ออเดอร์", "inputs": [], "preset": {"orders": [{"id": "WH-2001", "region": "ใต้", "weight": 40, "distance": 700, "cost": 1500, "hours": 48}, {"id": "WH-2002", "region": "กลาง", "weight": 90, "distance": 60, "cost": 350, "hours": 18}, {"id": "WH-2003", "region": "ใต้", "weight": 200, "distance": 910, "cost": 2900, "hours": 70}, {"id": "WH-2004", "region": "ตะวันตก", "weight": 30, "distance": 150, "cost": 420, "hours": 28}, {"id": "WH-2005", "region": "กลาง", "weight": 75, "distance": 85, "cost": 330, "hours": 16}, {"id": "WH-2006", "region": "กลาง", "weight": 12, "distance": 40, "cost": 150, "hours": 10}]}}],
-  check:"\ndef check(ns, out, t, code):\n    O = t[\"preset\"][\"orders\"]\n    rep = [{\"id\": o[\"id\"], \"cost_per_kg\": round(o[\"cost\"] / o[\"weight\"], 2)} for o in O]\n    ch = min(rep, key=lambda r: r[\"cost_per_kg\"])[\"id\"]\n    got = ns.get(\"report\")\n    ok = isinstance(got, list) and len(got) == len(rep) and all(isinstance(g, dict) and g.get(\"id\") == r[\"id\"] and close(g.get(\"cost_per_kg\"), r[\"cost_per_kg\"]) for g, r in zip(got, rep))\n    return [(\"ไม่สร้างตัวแปร orders ใหม่\", not defines(code, \"orders\"), \"ใช้ข้อมูล orders ที่ระบบให้\"),\n        (\"report มี \" + str(len(rep)) + \" แถว และ cost_per_kg ถูกต้อง\", ok, \"round(o[\\\"cost\\\"] / o[\\\"weight\\\"], 2)\"),\n        (\"cheapest = \" + ch, ns.get(\"cheapest\") == ch, \"หาแถวที่ cost_per_kg น้อยที่สุด\"),\n        (\"แสดงทุกออเดอร์และ คุ้มค่าที่สุด\", out.count(\"บาท/กก.\") >= len(rep) and (\"คุ้มค่าที่สุด: \" + ch) in out, \"print ทุกแถว แล้ว print(f\\\"คุ้มค่าที่สุด: {cheapest}\\\")\"),\n    ]\n",
-  ws:true,
-  preset:true,
-  prev:"ws3"
-}
+`}
 ];
 EXERCISES.forEach(e=>{ if (e.preset && !e.ws) e.starter = ORDERS_PY + '\n'; });
 const WS_STEPS = EXERCISES.filter(e=>e.ws);
@@ -1920,6 +1413,7 @@ document.querySelectorAll('.quiz').forEach(q=>{
    ====================================================== */
 (function(){
   const t = document.getElementById('ordersTable');
+  if (!t) return;   // list of dict page moved to session 4
   const cols = ['id','region','weight','distance','cost','hours'];
   t.innerHTML = '<thead><tr><th>index</th>' + cols.map(c=>`<th>${c}</th>`).join('') + '</tr></thead><tbody>' +
     ORDERS.map((o,i)=>`<tr><td class="muted">${i}</td>` + cols.map(c=>`<td${c==='hours' && o.hours>36 ? ' class="late"' : ''}>${esc(o[c])}</td>`).join('') + '</tr>').join('') + '</tbody>';
@@ -1933,13 +1427,13 @@ document.querySelectorAll('.quiz').forEach(q=>{
   });
 })();
 
-document.getElementById('wsOrders').textContent = ORDERS_PY;
+if (document.getElementById('wsOrders')) document.getElementById('wsOrders').textContent = ORDERS_PY;
 
 /* Workshop: ลิงก์ Google Form สำหรับส่งงาน (ปุ่มสีม่วงซ่อนไว้จนกว่าจะใส่ลิงก์) */
 const WS_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSfG5Vpj9Dg31Jl8YmGZ0QGDO8RfMKwS6EBW3TjdMwUFJFZLeg/viewform";
 if (WS_FORM_URL){
   document.querySelectorAll('[data-wsform]').forEach(el=>{ el.hidden = false; el.querySelectorAll('a.formbtn').forEach(a=>a.href = WS_FORM_URL); });
-  document.getElementById('wsFormStep').hidden = false;
+  if (document.getElementById('wsFormStep')) document.getElementById('wsFormStep').hidden = false;
 }
 
 /* ======================================================
