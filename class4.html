@@ -1,0 +1,2344 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PfDS ครั้งที่ 4 ลูป ตารางออเดอร์ และฟังก์ชัน</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<style>
+  :root{
+    --bg:#f1f5f9; --card:#ffffff; --ink:#0f172a; --ink2:#334155; --muted:#64748b;
+    --line:#e2e8f0; --brand:#16a34a; --brand2:#15803d; --brand-soft:#dcfce7; --brand-ink:#166534;
+    --blue:#2563eb; --blue-soft:#dbeafe; --amber:#b45309; --amber-soft:#fef3c7; --red:#dc2626; --red-soft:#fee2e2;
+    --violet:#7c3aed; --violet-soft:#ede9fe;
+    --tile:#fbfdfb; --code-bg:#0f172a; --code-ink:#e2e8f0; --out-bg:#f8fafc;
+    --shadow:0 10px 30px rgba(2,6,23,.08);
+    --fc-term:#dcfce7; --fc-io:#dbeafe; --fc-proc:#fef3c7; --fc-dec:#fce7f3; --fc-stroke:#334155;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#0b1220; --card:#111a2e; --ink:#e5e7eb; --ink2:#cbd5e1; --muted:#94a3b8;
+      --line:#23304a; --brand:#22c55e; --brand2:#4ade80; --brand-soft:#123222; --brand-ink:#86efac;
+      --blue:#60a5fa; --blue-soft:#132a4a; --amber:#fbbf24; --amber-soft:#3a2c0c; --red:#f87171; --red-soft:#3b1414;
+      --violet:#a78bfa; --violet-soft:#261b45;
+      --tile:#0f1a2c; --code-bg:#060b16; --code-ink:#e2e8f0; --out-bg:#0a1324;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+      --fc-term:#123222; --fc-io:#132a4a; --fc-proc:#3a2c0c; --fc-dec:#3a1530; --fc-stroke:#cbd5e1;
+    }
+  }
+  :root[data-theme="dark"]{
+      --bg:#0b1220; --card:#111a2e; --ink:#e5e7eb; --ink2:#cbd5e1; --muted:#94a3b8;
+      --line:#23304a; --brand:#22c55e; --brand2:#4ade80; --brand-soft:#123222; --brand-ink:#86efac;
+      --blue:#60a5fa; --blue-soft:#132a4a; --amber:#fbbf24; --amber-soft:#3a2c0c; --red:#f87171; --red-soft:#3b1414;
+      --violet:#a78bfa; --violet-soft:#261b45;
+      --tile:#0f1a2c; --code-bg:#060b16; --code-ink:#e2e8f0; --out-bg:#0a1324;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+      --fc-term:#123222; --fc-io:#132a4a; --fc-proc:#3a2c0c; --fc-dec:#3a1530; --fc-stroke:#cbd5e1;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0; font-family:"Sarabun","Segoe UI","Noto Sans Thai",Tahoma,sans-serif; color:var(--ink); background:var(--bg); line-height:1.7; font-size:16.5px}
+  a{color:var(--brand2)}
+  code{font-family:ui-monospace,"Cascadia Code",Consolas,"Sarabun",monospace; background:var(--brand-soft); color:var(--brand-ink); padding:1px 6px; border-radius:6px; font-size:.92em}
+  header.top{position:sticky; top:0; z-index:50; backdrop-filter:blur(8px); background:rgba(15,23,42,.94); color:#fff; border-bottom:1px solid rgba(255,255,255,.08)}
+  .top-inner{max-width:1100px; margin:0 auto; padding:9px 16px; display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+  .brand-mini{font-weight:800; letter-spacing:.4px; font-size:15px; white-space:nowrap}
+  .brand-mini span{color:#4ade80}
+  .status{display:flex; gap:8px; align-items:center; margin-left:auto; flex-wrap:wrap}
+  .chip{font-size:12.5px; font-weight:700; padding:4px 10px; border-radius:999px; background:rgba(255,255,255,.1); color:#e2e8f0; white-space:nowrap; border:none; font-family:inherit}
+  .chip.ok{background:#14532d; color:#bbf7d0}
+  .chip.err{background:#7f1d1d; color:#fecaca; cursor:pointer}
+  .chip.btn-ch{cursor:pointer}
+  nav.tabs{max-width:1100px; margin:0 auto; padding:0 16px 8px; display:flex; gap:6px; overflow-x:auto; scrollbar-width:thin}
+  nav.tabs button{flex:0 0 auto; background:transparent; color:#cbd5e1; border:1px solid transparent; padding:6px 11px; border-radius:999px; cursor:pointer; font-size:13.5px; font-weight:600; font-family:inherit}
+  nav.tabs button:hover{color:#fff; background:rgba(255,255,255,.08)}
+  nav.tabs button.active{background:#16a34a; color:#fff}
+  .progressbar{height:4px; background:rgba(255,255,255,.1)}
+  .progressbar > div{height:100%; width:0; background:linear-gradient(90deg,#4ade80,#16a34a); transition:width .4s}
+  main{max-width:1100px; margin:0 auto; padding:24px 16px 80px}
+  section.page{display:none; animation:fade .35s ease}
+  section.page.active{display:block}
+  @keyframes fade{from{opacity:0; transform:translateY(8px)}to{opacity:1; transform:none}}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:24px; box-shadow:var(--shadow); margin-bottom:20px}
+  h1{font-size:30px; margin:.2em 0 .1em; line-height:1.3}
+  h2{font-size:23px; margin:.1em 0 .4em; line-height:1.35; display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+  h3{font-size:18.5px; margin:1.1em 0 .3em}
+  .kicker{color:var(--brand2); font-weight:800; letter-spacing:1px; font-size:12.5px; text-transform:uppercase}
+  .muted{color:var(--muted)}
+  .lead{font-size:17.5px; color:var(--ink2)}
+  .pill{display:inline-block; background:var(--brand-soft); color:var(--brand-ink); font-weight:700; font-size:12.5px; padding:3px 11px; border-radius:999px}
+  .hero{background:linear-gradient(135deg,#0f172a,#14532d); color:#fff; border:none}
+  .hero .pill{background:rgba(255,255,255,.15); color:#bbf7d0}
+  .hero h1{font-size:34px}
+  .hero .lead{color:#e2e8f0}
+  .grid{display:grid; gap:14px}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+  .g4{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+  .tile{border:1px solid var(--line); border-radius:14px; padding:15px; background:var(--tile)}
+  .tile .n{font-size:13px; font-weight:800; color:#fff; background:var(--brand); width:28px; height:28px; border-radius:8px; display:grid; place-items:center; margin-bottom:6px}
+  .tile h4{margin:.1em 0 .2em; font-size:16.5px}
+  .tile p{margin:.2em 0; font-size:15px; color:var(--ink2)}
+  .btn{background:var(--brand); color:#fff; border:none; padding:10px 17px; border-radius:12px; font-weight:700; cursor:pointer; font-family:inherit; font-size:15px; transition:.15s}
+  .btn:hover{filter:brightness(.95)}
+  .btn:disabled{opacity:.55; cursor:not-allowed}
+  .btn.ghost{background:transparent; color:var(--brand2); border:1.5px solid var(--brand)}
+  .btn.sm{padding:6px 12px; font-size:13.5px; border-radius:10px}
+  .btn.blue{background:var(--blue)} .btn.amber{background:#d97706} .btn.gray{background:#64748b}
+  .nav-next{display:flex; justify-content:space-between; gap:10px; margin-top:4px}
+  .callout{border-radius:12px; padding:12px 15px; margin:12px 0; border-left:5px solid var(--blue); background:var(--blue-soft)}
+  .callout.ok{border-color:var(--brand); background:var(--brand-soft)}
+  .callout.warn{border-color:#d97706; background:var(--amber-soft)}
+  .callout.ml{border-color:var(--violet); background:var(--violet-soft)}
+  table.cmp{border-collapse:collapse; width:100%; font-size:15px; margin-top:10px}
+  table.cmp th, table.cmp td{border:1px solid var(--line); padding:8px 11px; text-align:left; vertical-align:top}
+  table.cmp th{background:#1e293b; color:#fff; font-weight:700}
+  .tablewrap{overflow-x:auto}
+  ol.steps li, ul.tight li{margin:.2em 0}
+  .ex-time{font-size:13px; background:var(--amber-soft); color:var(--amber); padding:2px 10px; border-radius:999px; font-weight:700}
+  .foot{color:var(--muted); font-size:13.5px; text-align:center; margin:30px 0 10px}
+
+  /* ---------- code cells ---------- */
+  .cell{border:1px solid var(--line); border-radius:14px; overflow:hidden; margin:14px 0; background:var(--card)}
+  .cell-bar{display:flex; align-items:center; gap:8px; padding:7px 10px; background:#1e293b; color:#cbd5e1; font-size:13px; flex-wrap:wrap}
+  .cell-bar .lbl{font-weight:700; color:#fff; margin-right:auto}
+  .cell-bar .btn.sm{padding:5px 11px}
+  .run-btn{background:#16a34a}
+  .cell .CodeMirror{height:auto; font-size:14.5px; font-family:ui-monospace,"Cascadia Code",Consolas,"Sarabun",monospace; background:var(--code-bg); color:var(--code-ink)}
+  .cell .CodeMirror-gutters{background:var(--code-bg); border-right:1px solid #1e293b}
+  .cell .CodeMirror-linenumber{color:#64748b}
+  .cell .CodeMirror-cursor{border-left:2px solid #4ade80}
+  .cell .CodeMirror-selected, .cell .CodeMirror-focused .CodeMirror-selected{background:#334155}
+  .cm-s-default .cm-keyword{color:#c084fc} .cm-s-default .cm-string{color:#86efac} .cm-s-default .cm-number{color:#fbbf24}
+  .cm-s-default .cm-comment{color:#94a3b8; font-style:italic} .cm-s-default .cm-builtin{color:#67e8f9} .cm-s-default .cm-variable{color:#e2e8f0}
+  .cm-s-default .cm-def{color:#93c5fd} .cm-s-default .cm-operator{color:#f9a8d4} .cm-s-default .cm-variable-2{color:#e2e8f0} .cm-s-default .cm-property{color:#e2e8f0}
+  .cm-errline{background:rgba(220,38,38,.35) !important}
+  .cell textarea.plain{width:100%; min-height:120px; border:none; padding:12px; font-family:ui-monospace,Consolas,monospace; font-size:14.5px; background:var(--code-bg); color:var(--code-ink); resize:vertical}
+  .stdin{display:flex; gap:10px; align-items:flex-start; padding:8px 12px; background:var(--amber-soft); border-top:1px solid var(--line); font-size:14px}
+  .stdin label{font-weight:700; color:var(--amber); white-space:nowrap; padding-top:4px}
+  .stdin textarea{flex:1; min-height:36px; height:52px; font-family:ui-monospace,Consolas,"Sarabun",monospace; font-size:14px; border:1.5px solid var(--line); border-radius:8px; padding:5px 8px; background:var(--card); color:var(--ink); resize:vertical}
+  .out{margin:0; padding:10px 14px; background:var(--out-bg); border-top:1px solid var(--line); font-family:ui-monospace,Consolas,"Sarabun",monospace; font-size:14px; white-space:pre-wrap; word-break:break-word; min-height:20px; color:var(--ink)}
+  .out:empty{display:none}
+  .out .echo{color:var(--amber); font-weight:700}
+  .errbox{margin:0; padding:10px 14px; background:var(--red-soft); border-top:1px solid var(--line); color:var(--red); font-size:14.5px}
+  .errbox:empty{display:none}
+  .errbox b{font-family:ui-monospace,Consolas,monospace}
+  .errbox .hint{color:var(--ink); margin-top:4px}
+
+  .cell .CodeMirror{min-height:90px}
+  /* ---------- exercises ---------- */
+  .ex{border-left:6px solid var(--brand)}
+  .ex .exhead{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+  .badge{font-size:12.5px; font-weight:800; padding:3px 10px; border-radius:999px; background:var(--line); color:var(--muted)}
+  .badge.pass{background:var(--brand-soft); color:var(--brand-ink)}
+  .expect{background:var(--out-bg); border:1px dashed var(--line); border-radius:10px; padding:8px 12px; font-family:ui-monospace,Consolas,"Sarabun",monospace; font-size:14px; white-space:pre-wrap}
+  .ex-tools{display:flex; gap:8px; flex-wrap:wrap; margin-top:8px}
+  .results{margin-top:10px}
+  .tcase{border:1px solid var(--line); border-radius:12px; padding:10px 13px; margin:8px 0; background:var(--tile)}
+  .tcase .th{font-weight:700}
+  .tcase ul{margin:.3em 0 0; padding-left:1.1em; list-style:none}
+  .tcase li{margin:.15em 0}
+  .tcase .why{color:var(--muted); font-size:14px}
+  .tcase pre{margin:.4em 0 0; background:var(--out-bg); padding:6px 10px; border-radius:8px; font-size:13px; white-space:pre-wrap}
+  .verdict{padding:10px 14px; border-radius:12px; font-weight:800; margin-top:8px}
+  .verdict.ok{background:var(--brand-soft); color:var(--brand-ink)}
+  .verdict.no{background:var(--red-soft); color:var(--red)}
+  .hints{margin-top:8px}
+  .hints div{background:var(--amber-soft); border-radius:10px; padding:7px 12px; margin:6px 0; font-size:15px}
+  .scoreboard{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
+  .scoreboard span{padding:4px 11px; border-radius:999px; font-weight:700; font-size:13.5px; background:var(--line); color:var(--muted); cursor:pointer}
+  .scoreboard span.pass{background:var(--brand-soft); color:var(--brand-ink)}
+
+  /* ---------- mini quizzes ---------- */
+  .qbox{border:1px solid var(--line); border-radius:14px; padding:14px 16px; background:var(--tile); margin:12px 0}
+  .qrow{display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:6px 0; border-bottom:1px dashed var(--line)}
+  .qrow:last-of-type{border-bottom:none}
+  .qrow .q{flex:1; min-width:200px}
+  .qrow code{font-size:14.5px}
+  .qrow.right{background:linear-gradient(90deg,var(--brand-soft),transparent)}
+  .qrow.wrong{background:linear-gradient(90deg,var(--red-soft),transparent)}
+  select, input[type=text]{font-family:inherit; font-size:15px; padding:6px 10px; border:1.5px solid var(--line); border-radius:10px; background:var(--card); color:var(--ink)}
+  input[type=text]{width:120px}
+  .qmsg{font-weight:700; margin-top:8px}
+  .qexplain{font-size:14px; color:var(--muted); width:100%; display:none}
+  .qrow.done .qexplain{display:block}
+
+  /* ---------- data science stepper ---------- */
+  .ds-steps{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px}
+  .ds-steps button{border:1.5px solid var(--line); background:var(--tile); border-radius:14px; padding:10px; text-align:left; cursor:pointer; font-family:inherit; color:var(--ink); font-size:14.5px}
+  .ds-steps button b{display:block; font-size:15.5px}
+  .ds-steps button.on{border-color:var(--brand); background:var(--brand-soft)}
+  .ds-detail{margin-top:12px; border-radius:14px; padding:14px 16px; background:var(--tile); border:1px solid var(--line)}
+
+  /* ---------- flowchart ---------- */
+  .fc-wrap{display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px; align-items:start}
+  svg.fc{width:100%; height:auto; max-width:420px; display:block; margin:0 auto}
+  svg.fc text{font-family:"Sarabun",sans-serif; font-size:14px; fill:var(--ink)}
+  svg.fc .term{fill:var(--fc-term); stroke:var(--fc-stroke); stroke-width:1.6}
+  svg.fc .io{fill:var(--fc-io); stroke:var(--fc-stroke); stroke-width:1.6}
+  svg.fc .proc{fill:var(--fc-proc); stroke:var(--fc-stroke); stroke-width:1.6}
+  svg.fc .dec{fill:var(--fc-dec); stroke:var(--fc-stroke); stroke-width:1.6}
+  svg.fc .ln{stroke:var(--fc-stroke); stroke-width:1.6; fill:none}
+  svg.fc .ah{fill:var(--fc-stroke)}
+  .sym{display:flex; gap:12px; align-items:center}
+  .sym svg{flex:0 0 90px; height:56px}
+
+  @media (max-width:640px){
+    h1{font-size:25px} .hero h1{font-size:27px} h2{font-size:20px}
+    .card{padding:17px}
+    .stdin{flex-direction:column} .stdin textarea{width:100%}
+  }
+
+  /* ---------- session 2 extras ---------- */
+  .expect .echo{color:var(--amber); font-weight:700}
+  pre.syntax{margin:0; background:var(--code-bg); color:var(--code-ink); border-radius:12px; padding:12px 14px; font-family:ui-monospace,Consolas,"Sarabun",monospace; font-size:14.5px; white-space:pre-wrap; line-height:1.6}
+  pre.syntax .kw{color:#c084fc; font-weight:700}
+  pre.syntax .hl{color:#fbbf24; font-weight:800}
+  pre.syntax .ind{color:#475569}
+  pre.qcode{margin:0; background:var(--out-bg); border:1px solid var(--line); border-radius:8px; padding:6px 10px; font-family:ui-monospace,Consolas,"Sarabun",monospace; font-size:14px; white-space:pre}
+  .qrow select{max-width:100%}
+
+  .formbtn{display:inline-flex; align-items:center; gap:10px; background:linear-gradient(135deg,#7c3aed,#5b21b6); color:#fff !important; text-decoration:none !important; padding:14px 28px; border-radius:14px; font-weight:800; font-size:18px; box-shadow:0 6px 18px rgba(91,33,182,.35); transition:.15s}
+  .formbtn:hover{transform:translateY(-2px); box-shadow:0 10px 24px rgba(91,33,182,.45)}
+  .formbtn small{display:block; font-weight:600; font-size:13px; opacity:.85}
+  .formbtn-wrap{text-align:center; margin:14px 0 4px}
+  /* ---------- session 3 extras ---------- */
+  #ordersTable td, #ordersTable th{white-space:nowrap}
+  table.cmp td.late{color:var(--red); font-weight:700}
+  .cell-bar .preset{font-size:12px; font-weight:700; background:#78350f; color:#fde68a; padding:2px 8px; border-radius:999px}
+
+  /* ---------- progress backup (export / import) ---------- */
+  .prog-wrap{position:relative}
+  .prog-pop{position:absolute; right:0; top:calc(100% + 8px); width:min(360px, calc(100vw - 32px)); background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:16px; box-shadow:0 18px 40px rgba(2,6,23,.28); padding:16px; z-index:60; font-size:14.5px; line-height:1.6}
+  .prog-pop[hidden]{display:none}
+  .prog-pop h4{margin:0 0 4px; font-size:16px}
+  .prog-pop .muted{color:var(--muted); font-size:13px}
+  .prog-pop label{display:block; font-weight:700; margin:10px 0 4px; font-size:13.5px}
+  .prog-pop input[type=text]{width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:10px; background:var(--out-bg); color:var(--ink); font-family:inherit; font-size:15px}
+  .prog-pop .row{display:flex; gap:8px; margin-top:10px; flex-wrap:wrap}
+  .prog-pop .row .btn{flex:1 1 140px}
+  .prog-msg{margin-top:10px; border-radius:10px; padding:8px 11px; font-size:13.5px}
+  .prog-msg:empty{display:none}
+  .prog-msg.ok{background:var(--brand-soft); color:var(--brand-ink)}
+  .prog-msg.warn{background:var(--amber-soft); color:var(--amber)}
+  .prog-msg.no{background:var(--red-soft); color:var(--red)}
+  .prog-msg .row .btn{flex:1 1 120px}
+  /* ---------- session 4 extras ---------- */
+  pre.syntax .s{color:#86efac} pre.syntax .cm{color:#94a3b8; font-style:italic}
+  svg.fmachine{width:100%; max-width:640px; height:auto; display:block; margin:10px auto 16px}
+  svg.fmachine text{font-family:"Sarabun",sans-serif; font-size:15px; fill:var(--ink)}
+  svg.fmachine text.mono{font-family:ui-monospace,Consolas,monospace; font-size:14px}
+  svg.fmachine text.b{font-weight:800; font-size:16px}
+  svg.fmachine text.small{font-size:12.5px; fill:var(--muted)}
+  svg.fmachine .term{fill:var(--fc-term); stroke:var(--fc-stroke); stroke-width:1.6}
+  svg.fmachine .io{fill:var(--fc-io); stroke:var(--fc-stroke); stroke-width:1.6}
+  svg.fmachine .proc{fill:var(--fc-proc); stroke:var(--fc-stroke); stroke-width:1.6}
+  svg.fmachine .ln{stroke:var(--fc-stroke); stroke-width:1.6; fill:none}
+  svg.fmachine .ah{fill:var(--fc-stroke)}
+  table.grid2d{border-collapse:collapse; font-size:15px; margin:6px 0}
+  table.grid2d th, table.grid2d td{border:1px solid var(--line); padding:7px 11px; text-align:center; white-space:nowrap}
+  table.grid2d th{background:var(--tile); color:var(--muted); font-size:13px; font-weight:700}
+  table.grid2d th.ix{font-family:ui-monospace,Consolas,monospace; color:var(--brand2)}
+  table.grid2d td{cursor:pointer; background:var(--card)}
+  table.grid2d td:hover{background:var(--blue-soft)}
+  table.grid2d td.rowhl, table.grid2d th.rowhl{background:var(--amber-soft)}
+  table.grid2d td.colhl, table.grid2d th.colhl{background:var(--violet-soft)}
+  table.grid2d td.on{background:var(--brand); color:#fff; font-weight:800}
+  .gridout{margin-top:10px; padding:10px 14px; border-radius:12px; background:var(--out-bg); border:1px dashed var(--line); font-family:ui-monospace,Consolas,"Sarabun",monospace; font-size:15px}
+  .gridout b{color:var(--brand2)}
+  .tracer{display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; margin:12px 0}
+  .tr-code{align-self:start; margin:0; background:var(--code-bg); color:var(--code-ink); border-radius:12px; padding:10px 0; font-family:ui-monospace,Consolas,monospace; font-size:14.5px; line-height:1.7}
+  .tr-code .ln4{display:block; padding:0 14px; border-left:4px solid transparent}
+  .tr-code .ln4.cur{background:rgba(250,204,21,.22); border-left-color:#facc15}
+  .tr-side .row{display:flex; gap:8px; flex-wrap:wrap; margin:8px 0}
+  .tr-vars{display:flex; gap:8px; flex-wrap:wrap}
+  .tr-vars span{font-family:ui-monospace,Consolas,monospace; background:var(--violet-soft); color:var(--violet); padding:4px 10px; border-radius:999px; font-weight:700; font-size:14px}
+  .tr-label{font-weight:700; font-size:13.5px; color:var(--muted); margin-top:10px}
+  .tr-out{margin:4px 0 0; min-height:84px; background:var(--out-bg); border:1px solid var(--line); border-radius:10px; padding:8px 12px; font-family:ui-monospace,Consolas,monospace; font-size:16px; letter-spacing:2px; white-space:pre}
+
+  /* ---------- session 4: dict page ---------- */
+  .dc-dict{display:flex; flex-wrap:wrap; gap:8px; margin:8px 0}
+  .dc-box{display:flex; flex-direction:column; min-width:92px; border:2px solid var(--line); border-radius:10px; overflow:hidden; background:var(--card); text-align:center; transition:all .25s}
+  .dc-box b{background:var(--violet-soft); color:var(--violet); font-family:ui-monospace,Consolas,monospace; font-size:13.5px; padding:4px 8px}
+  .dc-list .dc-box b{background:var(--blue-soft); color:var(--blue)}
+  .dc-box span{padding:6px 8px; font-family:ui-monospace,Consolas,monospace; font-size:15px; font-weight:700}
+  .dc-box.new{border-color:var(--brand); box-shadow:0 0 0 3px var(--brand-soft)}
+  .dc-box.upd{border-color:#f59e0b; box-shadow:0 0 0 3px var(--amber-soft)}
+  .dc-state{min-height:64px; margin-top:4px}
+  .dc-state .empty{font-family:ui-monospace,Consolas,monospace; color:var(--muted); padding:10px 0; display:block}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div class="brand-mini">PROGRAMMING FOR <span>DATA SCIENCE</span> · ครั้งที่ 4</div>
+    <div class="status">
+      <span class="chip" id="pyStatus" title="สถานะตัวรัน Python ในเบราว์เซอร์">⏳ กำลังเตรียม Python…</span>
+      <span class="chip" id="exScore" title="แบบฝึกหัดที่ผ่านแล้ว">✍️ 0/8</span>
+      <div class="prog-wrap">
+        <button class="chip btn-ch" id="progBtn" title="บันทึก/โหลดความคืบหน้าเป็นไฟล์" aria-expanded="false" aria-controls="progPop">💾 ความคืบหน้า</button>
+        <div class="prog-pop" id="progPop" hidden>
+          <h4>💾 ความคืบหน้าของฉัน</h4>
+          <div class="muted">โค้ดที่พิมพ์และข้อที่ผ่านแล้วถูกเก็บไว้ในเบราว์เซอร์เครื่องนี้เท่านั้น ถ้าใช้เครื่องแล็บ โหมดไม่ระบุตัวตน หรือเปลี่ยนเครื่อง ให้<b>บันทึกเป็นไฟล์ก่อนปิดหน้า</b> แล้วโหลดไฟล์กลับเมื่อเปิดใหม่</div>
+          <div class="prog-msg warn" id="progStoreWarn" hidden>⚠️ เบราว์เซอร์นี้ไม่ได้เก็บข้อมูลอัตโนมัติ ข้อมูลจะหายเมื่อปิดหน้า อย่าลืมกดบันทึกเป็นไฟล์</div>
+          <label for="progSid">รหัสนักศึกษา (ใช้ตั้งชื่อไฟล์)</label>
+          <input type="text" id="progSid" inputmode="numeric" autocomplete="off" placeholder="เช่น 67xxxxxx">
+          <div class="row">
+            <button class="btn sm" id="progExport">⬇️ บันทึกเป็นไฟล์</button>
+            <button class="btn sm blue" id="progImport">⬆️ โหลดจากไฟล์</button>
+          </div>
+          <input type="file" id="progFile" accept=".json,application/json" hidden>
+          <div class="prog-msg" id="progMsg"></div>
+        </div>
+      </div>
+      <button class="chip btn-ch" id="themeBtn" title="สลับโหมดสว่าง/มืด">🌓</button>
+    </div>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button data-p="0" class="active">ภาพรวม</button>
+    <button data-p="1">ทบทวนครั้งที่ 3</button>
+    <button data-p="2">while · break</button>
+    <button data-p="3">🗂️ dict เพิ่มเติม</button>
+    <button data-p="4">📦 list of dict</button>
+    <button data-p="5">def · return</button>
+    <button data-p="6">built-in · sorted</button>
+    <button data-p="7">ข้อมูล 2 มิติ</button>
+    <button data-p="8">Nested loop</button>
+    <button data-p="9">🐞 จับผิดโค้ด</button>
+    <button data-p="10">✍️ แบบฝึกหัด</button>
+    <button data-p="11">🛠️ Workshop</button>
+  </nav>
+  <div class="progressbar"><div id="pbar"></div></div>
+</header>
+
+<main>
+<section class="page active" id="p0">
+  <div class="card hero">
+    <span class="pill">ทบทวน for · while · break · dict · list of dict · def · return · built-in · ข้อมูล 2 มิติ · nested loop</span>
+    <h1>ครั้งที่ 4 — ลูปที่เหลือ ตารางออเดอร์ และฟังก์ชัน</h1>
+    <p class="lead">ครั้งที่แล้วเราเรียนถึง <b style="color:#bbf7d0">for · range · สะสมค่า</b> วันนี้เราจะเรียนต่อจากจุดนั้น คือ <b style="color:#bbf7d0">while</b> และการวิเคราะห์ “ตาราง” ออเดอร์ของ <b style="color:#bbf7d0">คลังสินค้าแห่งหนึ่ง</b> ด้วย list of dict แล้วจึง<b style="color:#bbf7d0">ห่อโค้ดไว้ในฟังก์ชัน</b> เขียนครั้งเดียวเรียกใช้ได้กับข้อมูลทุกชุด ปิดท้ายด้วยข้อมูลแบบตาราง (แถว × คอลัมน์) ซึ่งเป็นรูปแบบเดียวกับที่ Pandas ใช้ในครั้งหน้า</p>
+    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px">
+      <button class="btn" onclick="go(1)">เริ่มบทเรียน →</button>
+      <button class="btn ghost" style="color:#fff;border-color:rgba(255,255,255,.45)" onclick="go(10)">ไปที่แบบฝึกหัด ✍️</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="kicker">เมื่อจบคาบนี้</span>
+    <h2>🎯 วัตถุประสงค์การเรียนรู้</h2>
+    <div class="grid g2">
+      <div class="tile"><div class="n">1</div><h4>วนซ้ำแบบมีเงื่อนไข</h4><p>ใช้ <code>while</code>, <code>break</code> และ <code>continue</code> ได้ และเลือกระหว่าง <code>for</code> กับ <code>while</code> ได้เหมาะสม</p></div>
+      <div class="tile"><div class="n">2</div><h4>dict และตารางออเดอร์</h4><p>อ่าน เพิ่ม แก้ ถามว่ามี key ไหม และวนลูป dict ได้คล่อง แล้วใช้ list of dict รวม นับ หาค่ามากสุด นับตามกลุ่ม และกรองข้อมูลได้</p></div>
+      <div class="tile"><div class="n">3</div><h4>สร้างฟังก์ชัน</h4><p>สร้างฟังก์ชันที่มีพารามิเตอร์ ค่าเริ่มต้น และ <code>return</code> ได้ บอกความต่างของ <code>return</code> กับ <code>print</code> และใช้ built-in functions รวมถึง <code>sorted(key=...)</code> ได้</p></div>
+      <div class="tile"><div class="n">4</div><h4>ข้อมูล 2 มิติ · nested loop</h4><p>เข้าถึงตารางตัวเลขด้วย <code>data[r][c]</code> ประมวลผลทีละแถวได้ และใช้ nested loop กับ list of dict ที่มีค่าเป็นลิสต์ได้</p></div>
+    </div>
+  </div>
+
+  <div class="nav-next"><span></span><button class="btn" onclick="go(1)">ถัดไป: ทบทวนครั้งที่ 3 →</button></div>
+</section>
+
+
+<section class="page" id="p1">
+  <div class="card">
+    <span class="kicker">อุ่นเครื่อง · 15 นาที</span>
+    <h2>🔁 ทบทวนครั้งที่ 3 ด้วยโจทย์สั้น 2 ข้อ</h2>
+    <p>ครั้งที่แล้วเราเรียนจบที่แบบฝึกหัด<b>ข้อ 3</b> (เงินออมรายเดือน) ใช้เรื่องที่เรียนไปแล้ว: <code>list</code> · <code>dict</code> · <code>in</code> · <code>for</code> · <code>range</code> · สะสมค่า และ <code>if</code></p>
+    <h3>ข้อ ก. ค่าฝากสินค้าตามประเภทห้อง</h3>
+    <p>คลังคิดค่าฝากต่อกล่องต่อวันตาม dict <code>fees</code> (ห้องปกติ 5 · ห้องเย็น 12 · ห้องแช่แข็ง 20 บาท) ให้รับ<b>ประเภทห้อง</b> (ตัดช่องว่างหัวท้ายด้วย <code>.strip()</code>) <b>จำนวนกล่อง</b> และ<b>จำนวนวัน</b> ถ้าประเภทห้องอยู่ใน <code>fees</code> ให้แสดง <b>ค่าฝาก … บาท</b> (มีจุลภาค) ถ้าไม่มี ให้แสดง <b>ไม่มีห้องประเภทนี้</b></p>
+    <div class="expect">ประเภทห้อง: <span class="echo">ห้องเย็น</span>
+จำนวนกล่อง: <span class="echo">40</span>
+จำนวนวัน: <span class="echo">3</span>
+ค่าฝาก 1,440 บาท</div>
+    <div class="cell" data-start-lines="1" data-label="ทบทวน ก. dict · in · if">
+<textarea>fees = {"ห้องปกติ": 5, "ห้องเย็น": 12, "ห้องแช่แข็ง": 20}
+
+room = input("ประเภทห้อง: ").strip()
+boxes = int(input("จำนวนกล่อง: "))
+days = int(input("จำนวนวัน: "))
+if room in fees:
+    cost = boxes * days * fees[room]
+    print(f"ค่าฝาก {cost:,} บาท")
+else:
+    print("ไม่มีห้องประเภทนี้")</textarea>
+    </div>
+    <h3>ข้อ ข. รวม นับ และหาค่ามากที่สุด</h3>
+    <p>น้ำหนักพัสดุ (กก.) ของวันนี้อยู่ใน <code>weights</code> ให้ใช้ <code>for</code> หา<b>น้ำหนักรวม</b> <b>จำนวนพัสดุที่หนักเกิน 100 กก.</b> และ<b>พัสดุที่หนักที่สุด</b> (ห้ามใช้ <code>sum</code> <code>max</code>)</p>
+    <div class="expect">น้ำหนักรวม 755 กก.
+หนักเกิน 100 กก. 3 ชิ้น
+หนักที่สุด 300 กก.</div>
+    <div class="cell" data-start-lines="1" data-label="ทบทวน ข. รวม นับ หาค่ามากสุด">
+<textarea>weights = [120, 45, 300, 80, 210]
+
+total = 0
+heavy = 0
+heaviest = weights[0]
+for w in weights:
+    total += w
+    if w > 100:
+        heavy += 1
+    if w > heaviest:
+        heaviest = w
+
+print("น้ำหนักรวม", total, "กก.")
+print("หนักเกิน 100 กก.", heavy, "ชิ้น")
+print("หนักที่สุด", heaviest, "กก.")</textarea>
+    </div>
+    <div class="callout">🤔 ครั้งที่แล้วในทบทวนข้อ ข. เราเขียน<b>แลกธนบัตรและเหรียญ</b>ด้วย <code>if</code> ชุดเดิมซ้ำกันถึง 8 รอบ ต่างกันแค่มูลค่าธนบัตร ตอนนี้เรารู้จัก <b>list</b> และ <b>for</b> แล้ว ให้กลับมาเขียนโจทย์เดียวกันให้สั้นลงใน<b>แบบฝึกหัดข้อ 1</b> ด้านล่าง</div>
+  </div>
+  <div data-ex-host="ex1"></div>
+  <div class="nav-next"><button class="btn ghost" onclick="go(0)">← ภาพรวม</button><button class="btn" onclick="go(2)">ถัดไป: while · break →</button></div>
+</section>
+
+
+<section class="page" id="p2">
+  <div class="card">
+    <span class="kicker">ส่วนที่ 1</span>
+    <h2>⏳ while: ทำซ้ำ “ตราบใดที่” เงื่อนไขยังจริง</h2>
+    <p class="lead"><code>while</code> ตรวจเงื่อนไขก่อนทุกรอบ ถ้า <code>True</code> ทำคำสั่งข้างใต้แล้วย้อนกลับมาตรวจใหม่ ถ้า <code>False</code> จึงออกจากลูป ใช้เมื่อ<b>ไม่รู้ล่วงหน้าว่าต้องทำกี่รอบ</b> เช่น ให้ผู้ใช้พิมพ์รหัสผ่านจนกว่าจะถูก</p>
+    <div class="fc-wrap">
+<pre class="syntax"><span class="kw">while</span> <span class="hl">เงื่อนไข</span>:
+<span class="ind">····</span>คำสั่งที่ทำซ้ำ
+<span class="ind">····</span>เปลี่ยนค่าบางอย่าง <span class="ind"># ไม่งั้นวนไม่รู้จบ</span>
+คำสั่งหลังจบลูป</pre>
+      <svg class="fc" viewBox="0 0 360 312" role="img" aria-label="Flowchart ของ while: เริ่ม, ตรวจเงื่อนไข, ถ้าจริงทำคำสั่งแล้ววนกลับ, ถ้าเท็จจบ">
+        <defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+        <rect class="term" x="120" y="8" width="120" height="38" rx="19"/><text x="180" y="32" text-anchor="middle">เริ่ม</text>
+        <line class="ln" x1="180" y1="46" x2="180" y2="72" marker-end="url(#ah3)"/>
+        <polygon class="dec" points="180,74 270,124 180,174 90,124"/><text x="180" y="120" text-anchor="middle">เงื่อนไข</text><text x="180" y="138" text-anchor="middle">เป็นจริง?</text>
+        <line class="ln" x1="180" y1="174" x2="180" y2="204" marker-end="url(#ah3)"/><text x="190" y="194">จริง</text>
+        <rect class="proc" x="100" y="206" width="160" height="44" rx="6"/><text x="180" y="233" text-anchor="middle">ทำคำสั่งในลูป</text>
+        <polyline class="ln" points="100,228 40,228 40,124 88,124" marker-end="url(#ah3)"/><text x="46" y="190">วนกลับ</text>
+        <line class="ln" x1="270" y1="124" x2="318" y2="124"/><line class="ln" x1="318" y1="124" x2="318" y2="283"/><line class="ln" x1="318" y1="283" x2="242" y2="283" marker-end="url(#ah3)"/><text x="278" y="116">เท็จ</text>
+        <rect class="term" x="120" y="264" width="120" height="38" rx="19"/><text x="180" y="288" text-anchor="middle">จบลูป</text>
+      </svg>
+    </div>
+    <div class="cell" data-start-lines="1" data-label="ตัวอย่าง 2.1 นับถอยหลังรถออกจากคลัง">
+<textarea>minutes = 5
+while minutes > 0:
+    print("รถออกในอีก", minutes, "นาที")
+    minutes -= 1          # ลดค่าทุกรอบ จนเงื่อนไขเป็นเท็จ
+print("🚚 รถออกแล้ว")</textarea>
+    </div>
+    <div class="cell" data-start-lines="1" data-label="ตัวอย่าง 2.2 ตรวจรหัสผ่านพนักงานคลัง">
+<textarea>password = "2569"
+attempt = input("รหัสผ่าน: ")
+while attempt != password:
+    print("❌ รหัสผิด ลองใหม่")
+    attempt = input("รหัสผ่าน: ")
+print("✅ เข้าสู่ระบบสำเร็จ")</textarea>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="kicker">ส่วนที่ 1 (ต่อ)</span>
+    <h2>🛑 break และ ⏭️ continue</h2>
+    <div class="grid g2">
+      <div class="tile"><h4>🛑 break</h4><p><b>ออกจากลูปทันที</b> ไม่ทำรอบที่เหลือ ใช้เมื่อเจอสิ่งที่ตามหาแล้ว หรือครบเงื่อนไขหยุด</p></div>
+      <div class="tile"><h4>⏭️ continue</h4><p><b>ข้ามรอบนี้</b> ไปเริ่มรอบถัดไปเลย ใช้เมื่อต้องการข้ามข้อมูลบางตัว เช่น ออเดอร์ที่ยกเลิก</p></div>
+    </div>
+    <div class="cell" data-start-lines="1" data-label="ตัวอย่าง 2.3 break: หาออเดอร์ล่าช้ารายการแรก">
+<textarea>hours = [20, 30, 52, 12, 40]     # ชั่วโมงที่ใช้ส่งของแต่ละออเดอร์
+
+for h in hours:
+    print("ตรวจ", h, "ชั่วโมง")
+    if h > 36:
+        print("⚠️ เจอออเดอร์ล่าช้าแล้ว หยุดตรวจ")
+        break</textarea>
+    </div>
+    <div class="cell" data-start-lines="1" data-label="ตัวอย่าง 2.4 continue: ข้ามออเดอร์ที่ยกเลิก">
+<textarea>weights = [120, 0, 300, 0, 80]   # 0 = ลูกค้ายกเลิก
+
+total = 0
+for w in weights:
+    if w == 0:
+        continue
+    total += w
+    print("แพ็ก", w, "กก.")
+print("รวม", total, "กก.")</textarea>
+    </div>
+    <div class="cell" data-label="ตัวอย่าง 2.5 while + break: ให้สิทธิ์ใส่รหัส 3 ครั้ง">
+<textarea>tries = 0
+while tries < 3:
+    pin = input("PIN: ")
+    tries += 1
+    if pin == "2569":
+        print("✅ ถูกต้อง")
+        break
+    print("❌ ผิด เหลือ", 3 - tries, "ครั้ง")
+if tries == 3 and pin != "2569":
+    print("🔒 ล็อกบัญชี")</textarea>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="kicker">เลือกใช้ให้ถูก</span>
+    <h2>⚖️ for หรือ while</h2>
+    <div class="tablewrap"><table class="cmp">
+      <thead><tr><th></th><th>for</th><th>while</th></tr></thead>
+      <tbody>
+        <tr><td>ใช้เมื่อ</td><td>รู้ว่าจะวนกับข้อมูลชุดไหน หรือกี่รอบ</td><td>ไม่รู้ว่ากี่รอบ วนจนกว่าเงื่อนไขจะเป็นเท็จ</td></tr>
+        <tr><td>ตัวอย่าง</td><td>รวมค่าส่งทุกออเดอร์ · วน 12 เดือน</td><td>รอจนพิมพ์รหัสถูก · เกมทายตัวเลข</td></tr>
+        <tr><td>ความเสี่ยง</td><td>น้อย จบเองเมื่อครบข้อมูล</td><td><b>ลูปไม่รู้จบ</b> ถ้าลืมเปลี่ยนค่าที่ใช้ในเงื่อนไข</td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout warn">⚠️ <b>ลูปไม่รู้จบ (infinite loop)</b> ใน Colab ให้กดปุ่ม ⏹ หยุดที่หน้า cell ส่วนในหน้านี้ระบบหยุดให้เองหลังไม่กี่วินาที ลองดูได้ในหน้า 🐞 จับผิดโค้ด</div>
+  </div>
+
+  <div class="card">
+    <span class="kicker">เช็กความเข้าใจ</span>
+    <h2>🤔 ทำนายผลลัพธ์</h2>
+    <div class="qbox quiz">
+      <div class="qrow"><div class="q"><pre class="qcode">n = 1
+while n < 20:
+    n = n * 2
+print(n)</pre></div><select data-ans="32"><option value="">—</option><option>16</option><option>20</option><option>32</option></select><div class="qexplain">1 → 2 → 4 → 8 → 16 → 32 พอได้ 32 เงื่อนไข n &lt; 20 เป็นเท็จจึงออกจากลูป</div></div>
+      <div class="qrow"><div class="q"><pre class="qcode">for x in [4, 7, 9, 2]:
+    if x > 6:
+        break
+    print(x)</pre></div><select data-ans="4"><option value="">—</option><option>4</option><option>4 และ 2</option><option>7 และ 9</option></select><div class="qexplain">4 ถูกพิมพ์ พอเจอ 7 ก็ break ออกเลย ไม่ไปถึง 2</div></div>
+      <div class="qrow"><div class="q"><pre class="qcode">for x in [4, 7, 9, 2]:
+    if x > 6:
+        continue
+    print(x)</pre></div><select data-ans="4 และ 2"><option value="">—</option><option>4</option><option>4 และ 2</option><option>7 และ 9</option></select><div class="qexplain">continue ข้ามแค่ 7 และ 9 แล้ววนต่อจนครบ</div></div>
+      <div class="qrow"><div class="q"><pre class="qcode">k = 10
+while k > 0:
+    print(k)</pre></div><select data-ans="วนไม่รู้จบ"><option value="">—</option><option>10 ครั้งเดียว</option><option>10 ถึง 1</option><option>วนไม่รู้จบ</option></select><div class="qexplain">ไม่มีบรรทัดเปลี่ยนค่า k ในลูป เงื่อนไขจึงจริงตลอด</div></div>
+      <button class="btn sm qcheck">ตรวจคำตอบ</button> <button class="btn sm ghost qreset">ล้าง</button>
+      <div class="qmsg"></div>
+    </div>
+  </div>
+  <div data-ex-host="ex2"></div>
+  <div class="nav-next"><button class="btn ghost" onclick="go(1)">← ทบทวนครั้งที่ 3</button><button class="btn" onclick="go(3)">ถัดไป: 🗂️ dict เพิ่มเติม →</button></div>
+</section>
+
+
+<section class="page" id="p3">
+  <div class="card">
+    <span class="kicker">ส่วนที่ 2 · ทบทวน dict ให้แน่น</span>
+    <h2>🗂️ dict คือ “ตู้ล็อกเกอร์ที่มีป้ายชื่อ”</h2>
+    <p class="lead">list เหมือนตู้ที่มี<b>เลขช่อง</b> 0, 1, 2, … ต้องจำว่าข้อมูลอะไรอยู่ช่องไหน ส่วน dict เหมือนตู้ที่<b>เขียนป้ายชื่อ</b>ไว้หน้าช่อง ป้ายชื่อเรียกว่า <b>key</b> ของที่อยู่ในช่องเรียกว่า <b>value</b> จะหยิบของก็เรียกด้วยชื่อป้าย</p>
+    <div class="grid g2">
+      <div><h4 style="margin:.2em 0">list: เรียกด้วยเลขช่อง</h4><div class="dc-dict dc-list"><div class="dc-box"><b>0</b><span>"WH-1001"</span></div><div class="dc-box"><b>1</b><span>"ตะวันออก"</span></div><div class="dc-box"><b>2</b><span>120</span></div><div class="dc-box"><b>3</b><span>35</span></div></div><p class="muted"><code>order_list[2]</code> → 120 (ต้องจำว่าช่อง 2 คือน้ำหนัก)</p></div>
+      <div><h4 style="margin:.2em 0">dict: เรียกด้วยชื่อป้าย (key)</h4><div class="dc-dict"><div class="dc-box"><b>"id"</b><span>"WH-1001"</span></div><div class="dc-box"><b>"region"</b><span>"ตะวันออก"</span></div><div class="dc-box"><b>"weight"</b><span>120</span></div><div class="dc-box"><b>"distance"</b><span>35</span></div></div><p class="muted"><code>order["weight"]</code> → 120 (อ่านแล้วรู้ทันทีว่าเป็นน้ำหนัก)</p></div>
+    </div>
+<pre class="syntax">order = {<span class="s">"id"</span>: <span class="s">"WH-1001"</span>, <span class="s">"region"</span>: <span class="s">"ตะวันออก"</span>, <span class="s">"weight"</span>: 120}
+<span class="cm">#        key  :  value     คั่นแต่ละคู่ด้วย ,      ครอบทั้งหมดด้วย { }</span></pre>
+    <ul class="tight">
+      <li><b>key ห้ามซ้ำ</b> ถ้าใส่ key เดิมอีกครั้ง ค่าใหม่จะ<b>ทับ</b>ค่าเก่า ส่วน value ซ้ำกันได้</li>
+      <li>key มักเป็นข้อความ (ต้องมี <code>" "</code>) หรือตัวเลข และ<b>ตัวพิมพ์เล็ก-ใหญ่ต่างกัน</b> <code>"weight"</code> กับ <code>"Weight"</code> คือคนละ key</li>
+      <li>dict ว่างเขียนว่า <code>{}</code> ใช้เป็น “ตัวนับ” หรือ “ตัวรวม” ที่จะเติมค่าในลูป</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <span class="kicker">ส่วนที่ 2 · 4 ท่าที่ใช้บ่อยที่สุด</span>
+    <h2>🧰 อ่าน · เพิ่ม/แก้ · ถามว่ามีไหม · อ่านแบบปลอดภัย</h2>
+    <div class="tablewrap"><table class="cmp">
+      <thead><tr><th>อยากทำอะไร</th><th>เขียนว่า</th><th>ถ้าไม่มี key นี้</th></tr></thead>
+      <tbody>
+        <tr><td>1. อ่านค่า</td><td><code>stock["SKU-101"]</code></td><td>❌ <b>KeyError</b></td></tr>
+        <tr><td>2. เพิ่ม key ใหม่ / แก้ค่าเดิม</td><td><code>stock["SKU-301"] = 12</code></td><td>✅ สร้าง key ใหม่ให้</td></tr>
+        <tr><td>3. ถามว่ามี key นี้ไหม</td><td><code>"SKU-101" in stock</code></td><td>ได้ <code>False</code> (ถามที่ <b>key</b> ไม่ได้ถามที่ value)</td></tr>
+        <tr><td>4. อ่านแบบปลอดภัย</td><td><code>stock.get("SKU-999", 0)</code></td><td>✅ ได้ค่าแทน <code>0</code> ไม่ Error</td></tr>
+      </tbody>
+    </table></div>
+    <div class="cell" data-start-lines="1" data-label="ตัวอย่าง 3.1 สต็อกสินค้า: อ่าน เพิ่ม แก้">
+<textarea>stock = {"SKU-101": 240, "SKU-102": 60, "SKU-201": 500}
+
+print(stock["SKU-102"])          # 1) อ่าน: 60
+stock["SKU-301"] = 12            # 2) เพิ่ม key ใหม่
+stock["SKU-102"] = 55            # 2) แก้ค่าเดิม (ทับของเก่า)
+stock["SKU-101"] -= 40           #    ลดค่าเดิมลง 40 (เหมือน stock["SKU-101"] = stock["SKU-101"] - 40)
+print(stock)
+print(len(stock), "รายการ")</textarea>
+    </div>
+    <div class="cell" data-start-lines="1" data-label="ตัวอย่าง 3.2 ถามก่อนหยิบ: in และ .get()">
+<textarea>stock = {"SKU-101": 240, "SKU-102": 60, "SKU-201": 500}
+
+sku = "SKU-999"
+if sku in stock:                 # 3) ถามก่อนว่ามีไหม
+    print(sku, "เหลือ", stock[sku])
+else:
+    print(sku, "ไม่มีในคลัง")
+
+print(stock.get("SKU-201", 0))   # 4) มี key ได้ค่าจริง 500
+print(stock.get("SKU-999", 0))   # 4) ไม่มี key ได้ค่าแทน 0
+print(240 in stock)              # False เพราะ in ถามที่ key ไม่ใช่ value</textarea>
+    </div>
+    <div class="callout warn">⚠️ จำให้ขึ้นใจ: <code>d[key]</code> ใช้เมื่อ<b>มั่นใจว่ามี key</b> · ถ้าไม่แน่ใจให้ถามด้วย <code>if key in d:</code> ก่อน หรือใช้ <code>d.get(key, ค่าแทน)</code></div>
+  </div>
+
+  <div class="card">
+    <span class="kicker">เช็กความเข้าใจ</span>
+    <h2>🤔 ทำนายผลลัพธ์</h2>
+    <div class="qbox quiz">
+      <div class="qrow"><div class="q"><pre class="qcode">d = {"A": 1, "B": 2}
+d["A"] = 5
+print(d)</pre></div><select data-ans="{'A': 5, 'B': 2}"><option value="">—</option><option>{'A': 1, 'B': 2, 'A': 5}</option><option>{'A': 5, 'B': 2}</option><option>{'A': 6, 'B': 2}</option></select><div class="qexplain">key ซ้ำไม่ได้ การกำหนดค่าให้ key เดิมคือการทับค่าเก่า</div></div>
+      <div class="qrow"><div class="q"><pre class="qcode">rates = {"กลาง": 3, "เหนือ": 5}
+print(5 in rates)</pre></div><select data-ans="False"><option value="">—</option><option>True</option><option>False</option><option>KeyError</option></select><div class="qexplain">in ถามที่ key เท่านั้น 5 เป็น value ไม่ใช่ key</div></div>
+      <div class="qrow"><div class="q"><pre class="qcode">stock = {"A": 5}
+print(stock.get("B", 0) + stock["A"])</pre></div><select data-ans="5"><option value="">—</option><option>5</option><option>KeyError</option><option>None</option></select><div class="qexplain">ไม่มี "B" .get ให้ค่าแทน 0 จึงได้ 0 + 5 = 5</div></div>
+      <div class="qrow"><div class="q"><pre class="qcode">stock = {"A": 5}
+print(stock["B"])</pre></div><select data-ans="KeyError"><option value="">—</option><option>0</option><option>None</option><option>KeyError</option></select><div class="qexplain">หยิบด้วย [ ] แล้วไม่มี key จะเกิด KeyError</div></div>
+      <div class="qrow"><div class="q"><pre class="qcode">c = {}
+for x in ["ก", "ข", "ก"]:
+    c[x] = c.get(x, 0) + 1
+print(c)</pre></div><select data-ans="{'ก': 2, 'ข': 1}"><option value="">—</option><option>{'ก': 1, 'ข': 1}</option><option>{'ก': 2, 'ข': 1}</option><option>{'ก': 1, 'ข': 1, 'ก': 1}</option></select><div class="qexplain">"ก" เจอ 2 ครั้ง ครั้งแรก get ได้ 0 จึงเป็น 1 ครั้งที่สองได้ 1 จึงเป็น 2</div></div>
+      <div class="qrow"><div class="q"><pre class="qcode">d = {"A": 3, "B": 7}
+t = 0
+for k, v in d.items():
+    t += v
+print(t)</pre></div><select data-ans="10"><option value="">—</option><option>AB</option><option>10</option><option>2</option></select><div class="qexplain">v คือ value ทีละตัว 3 + 7 = 10</div></div>
+      <button class="btn sm qcheck">ตรวจคำตอบ</button> <button class="btn sm ghost qreset">ล้าง</button>
+      <div class="qmsg"></div>
+    </div>
+  </div>
+  <div class="nav-next"><button class="btn ghost" onclick="go(2)">← while · break</button><button class="btn" onclick="go(4)">ถัดไป: 📦 list of dict →</button></div>
+</section>
+
+
+<section class="page" id="p4">
+  <div class="card">
+    <span class="kicker">ส่วนที่ 3 · Live coding</span>
+    <h2>📦 list of dict: “ตาราง” ออเดอร์ของคลังสินค้า</h2>
+    <p class="lead">ถ้านำ dict ของแต่ละออเดอร์ (1 แถว) มาเรียงใน list ก็จะได้<b>ตารางข้อมูล</b> แต่ละ dict คือ<b>แถว</b> แต่ละ key คือ<b>คอลัมน์</b> นี่คือหน้าตาเดียวกับไฟล์ Excel ที่เราจะเปิดด้วย Pandas ในครั้งที่ 5</p>
+    <div class="tablewrap"><table class="cmp" id="ordersTable"></table></div>
+    <p class="muted" style="margin:.5em 0 0">key ของแต่ละออเดอร์: <code>id</code> รหัส · <code>region</code> ภูมิภาค · <code>weight</code> น้ำหนัก (กก.) · <code>distance</code> ระยะทาง (กม.) · <code>cost</code> ค่าขนส่ง (บาท) · <code>hours</code> ชั่วโมงที่ใช้ส่ง (เกิน 36 ชั่วโมง = <b>ล่าช้า</b> ตามมาตรฐานจากครั้งที่ 2)</p>
+    <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:10px">
+      <button class="btn sm ghost" id="copyOrders">📋 คัดลอกข้อมูล orders ไปใช้ใน Colab</button>
+      <span class="muted" id="copyMsg"></span>
+    </div>
+    <textarea id="copyFallback" readonly hidden style="width:100%; min-height:140px; margin-top:8px; font-family:ui-monospace,Consolas,monospace; font-size:13px; border-radius:10px; padding:8px; background:var(--out-bg); color:var(--ink); border:1px solid var(--line)"></textarea>
+    <div class="callout">📦 กล่องในหน้านี้มีข้อมูล <code>orders</code> พิมพ์ไว้ให้แล้วบนสุดของกล่อง <b>ไม่ต้องพิมพ์ข้อมูลเอง</b> ให้เขียนโค้ดต่อด้านล่าง เช่น <code>orders[0]</code> คือออเดอร์แรก (dict) และ <code>orders[0]["weight"]</code> คือน้ำหนักของออเดอร์แรก</div>
+  </div>
+
+  <div class="card">
+    <span class="kicker">ขั้นที่ 1</span>
+    <h2>👀 หยิบข้อมูลและวนลูปทีละแถว</h2>
+    <div class="cell" data-preset="orders" data-label="📦 มีข้อมูล orders · 4.1 ดูข้อมูลทีละแถว">
+<textarea>print(len(orders), "ออเดอร์")
+print(orders[0])
+print(orders[0]["id"], orders[0]["weight"])
+print(orders[-1]["region"])
+
+for o in orders:
+    print(o["id"], o["region"], o["weight"], "กก.")</textarea>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="kicker">ขั้นที่ 2</span>
+    <h2>➕ ค่าขนส่งรวม ค่าเฉลี่ย และจำนวนออเดอร์ล่าช้า</h2>
+    <div class="cell" data-preset="orders" data-label="📦 มีข้อมูล orders · 4.2 รวม และ นับ">
+<textarea>total_cost = 0
+late = 0
+for o in orders:
+    total_cost += o["cost"]
+    if o["hours"] > 36:
+        late += 1
+
+print(f"ค่าขนส่งรวม {total_cost:,} บาท")
+print(f"เฉลี่ย {total_cost / len(orders):,.2f} บาทต่อออเดอร์")
+print(f"ส่งล่าช้า {late} จาก {len(orders)} ออเดอร์ ({late / len(orders) * 100:.0f}%)")</textarea>
+    </div>
+    <div class="expect">ค่าขนส่งรวม 9,550 บาท
+เฉลี่ย 955.00 บาทต่อออเดอร์
+ส่งล่าช้า 4 จาก 10 ออเดอร์ (40%)</div>
+  </div>
+
+  <div class="card">
+    <span class="kicker">ขั้นที่ 3</span>
+    <h2>🏆 ออเดอร์ที่หนักที่สุด</h2>
+    <p>เก็บ<b>ทั้งแถว</b> (dict) ของออเดอร์ที่หนักที่สุดไว้ ไม่ใช่แค่ตัวเลขน้ำหนัก จะได้รู้ว่าเป็นออเดอร์ไหน ส่งไปภูมิภาคไหน</p>
+    <div class="cell" data-preset="orders" data-label="📦 มีข้อมูล orders · 4.3 หาออเดอร์หนักสุด">
+<textarea>heaviest = orders[0]
+for o in orders:
+    if o["weight"] > heaviest["weight"]:
+        heaviest = o
+
+print("หนักที่สุด:", heaviest["id"], heaviest["weight"], "กก. ไป", heaviest["region"])</textarea>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="kicker">ขั้นที่ 4</span>
+    <h2>🧮 นับแยกตามภูมิภาคด้วย dict</h2>
+    <p>ใช้ dict เป็น<b>ตัวนับหลายช่อง</b>: ภูมิภาคเป็น key จำนวนเป็น value ถ้าเจอภูมิภาคนี้ครั้งแรกให้เริ่มที่ 1 ถ้าเคยเจอแล้วให้บวก 1</p>
+    <div class="cell" data-preset="orders" data-label="📦 มีข้อมูล orders · 4.4 นับออเดอร์ต่อภูมิภาค">
+<textarea>count = {}
+for o in orders:
+    r = o["region"]
+    if r in count:
+        count[r] += 1
+    else:
+        count[r] = 1
+print(count)
+
+# เขียนสั้นลงด้วย .get(key, ค่าแทนถ้าไม่มี)
+cost_by_region = {}
+for o in orders:
+    r = o["region"]
+    cost_by_region[r] = cost_by_region.get(r, 0) + o["cost"]
+
+for r, c in cost_by_region.items():
+    print(r, c, "บาท")</textarea>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="kicker">ขั้นที่ 5</span>
+    <h2>🔎 กรองข้อมูล: เก็บเฉพาะแถวที่เข้าเงื่อนไข</h2>
+    <p>สร้าง list ว่างไว้ก่อน แล้ว <code>append</code> เฉพาะออเดอร์ที่ผ่านเงื่อนไข (ใช้ <code>if</code> จากครั้งที่ 2 ในลูป)</p>
+    <div class="cell" data-preset="orders" data-label="📦 มีข้อมูล orders · 4.5 กรองออเดอร์ล่าช้า">
+<textarea>late_ids = []
+for o in orders:
+    if o["hours"] > 36:
+        late_ids.append(o["id"])
+print("ออเดอร์ล่าช้า:", late_ids)
+
+far_east = []
+for o in orders:
+    if o["region"] == "ตะวันออก" and o["distance"] > 30:
+        far_east.append(o)
+for o in far_east:
+    print(o["id"], o["distance"], "กม.")</textarea>
+    </div>
+    <div class="callout ok">✅ รูปแบบ <b>รวม · นับ · หาค่ามากสุด · นับตามกลุ่ม · กรอง</b> ในหน้านี้ คือสิ่งที่นักวิเคราะห์ข้อมูลทำทุกวัน ในครั้งที่ 5 Pandas จะทำแต่ละอย่างได้ในบรรทัดเดียว แต่ข้างในก็คือการวนลูปแบบที่เราเพิ่งเขียนนี่เอง</div>
+    <div class="callout">🤔 ถ้าพรุ่งนี้มีข้อมูลออเดอร์ชุดใหม่ เราต้องคัดลอกโค้ดทั้งหน้านี้ไปวางใหม่ทุกครั้ง และถ้าเจอจุดผิดก็ต้องตามแก้ทุกที่ หลังแบบฝึกหัดข้อ 3 เราจะเรียน<b>ฟังก์ชัน</b> ซึ่งแก้ปัญหานี้ได้</div>
+  </div>
+  <div data-ex-host="ex4"></div>
+  <div class="nav-next"><button class="btn ghost" onclick="go(3)">← 🗂️ dict เพิ่มเติม</button><button class="btn" onclick="go(5)">ถัดไป: def · return →</button></div>
+</section>
+
+
+<section class="page" id="p5">
+  <div class="card">
+    <span class="kicker">ส่วนที่ 4</span>
+    <h2>🧩 ฟังก์ชันคือ “เครื่องจักร” รับของเข้า ส่งผลลัพธ์ออก</h2>
+    <p>เราใช้ฟังก์ชันมาตั้งแต่ครั้งที่ 1 แล้ว เช่น <code>print()</code>, <code>input()</code>, <code>len()</code> วันนี้เราจะ<b>สร้างฟังก์ชันของเราเอง</b> ฟังก์ชันรับค่าเข้ามาทาง<b>พารามิเตอร์</b> ทำงานตามคำสั่งข้างใน แล้วส่งผลลัพธ์กลับด้วย <b><code>return</code></b></p>
+    <svg class="fmachine" viewBox="0 0 640 150" role="img" aria-label="ฟังก์ชัน ship_cost รับน้ำหนัก 120 แล้วคืนค่า 450.0">
+      <defs><marker id="arrF" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+      <rect class="io" x="10" y="45" width="150" height="60" rx="12"/><text x="85" y="70" text-anchor="middle">พารามิเตอร์</text><text x="85" y="93" text-anchor="middle" class="mono">weight = 120</text>
+      <line class="ln" x1="160" y1="75" x2="218" y2="75" marker-end="url(#arrF)"/>
+      <rect class="proc" x="220" y="20" width="200" height="110" rx="16"/><text x="320" y="52" text-anchor="middle" class="mono b">ship_cost()</text><text x="320" y="82" text-anchor="middle" class="mono">150 + weight * 2.5</text><text x="320" y="108" text-anchor="middle" class="small">คำสั่งข้างในฟังก์ชัน</text>
+      <line class="ln" x1="420" y1="75" x2="478" y2="75" marker-end="url(#arrF)"/>
+      <rect class="term" x="480" y="45" width="150" height="60" rx="12"/><text x="555" y="70" text-anchor="middle">return</text><text x="555" y="93" text-anchor="middle" class="mono">450.0</text>
+    </svg>
+    <div class="grid g2">
+      <pre class="syntax"><span class="kw">def</span> ชื่อฟังก์ชัน(พารามิเตอร์1, พารามิเตอร์2)<span class="hl">:</span>
+<span class="ind">····</span>คำสั่ง
+<span class="ind">····</span><span class="kw">return</span> ผลลัพธ์
+
+ตัวแปร = ชื่อฟังก์ชัน(ค่า1, ค่า2)   <span class="cm"># เรียกใช้</span></pre>
+      <ul class="tight">
+        <li><code>def</code> ย่อมาจาก define (นิยาม) ท้ายบรรทัดต้องมี <b><code>:</code></b></li>
+        <li>คำสั่งข้างในต้อง<b>ย่อหน้า</b>เหมือน <code>if</code> และ <code>for</code></li>
+        <li><b>การ <code>def</code> ยังไม่ได้รันอะไร</b> เป็นแค่การสอนวิธีทำ โค้ดข้างในจะทำงานเมื่อ<b>เรียกใช้</b>เท่านั้น</li>
+        <li>ต้อง <code>def</code> <b>ก่อน</b>เรียกใช้ (อยู่บรรทัดบนกว่า)</li>
+        <li>ตั้งชื่อด้วยตัวพิมพ์เล็กและ <code>_</code> เป็นคำกริยาหรือสิ่งที่คำนวณ เช่น <code>ship_cost</code>, <code>mean</code></li>
+      </ul>
+    </div>
+    <div class="cell" data-label="ตัวอย่าง 5.1 ฟังก์ชันแรก">
+<textarea>def ship_cost(weight):
+    return 150 + weight * 2.5
+
+print(ship_cost(120))      # 450.0
+print(ship_cost(40))       # 250.0
+
+a = ship_cost(120)
+b = ship_cost(40)
+print("ค่าส่งรวม 2 ออเดอร์", a + b)</textarea>
+    </div>
+    <p>ฟังก์ชันมีพารามิเตอร์ได้หลายตัว คั่นด้วยจุลภาค ค่าที่ส่งตอนเรียกใช้จะถูกจับคู่<b>ตามลำดับ</b></p>
+    <div class="cell" data-label="ตัวอย่าง 5.2 พารามิเตอร์ 2 ตัว + เรียกใช้ในลูป">
+<textarea>def ship_cost(weight, km):
+    cost = 100 + weight * 2 + km * 5
+    return cost
+
+print(ship_cost(120, 35))   # weight = 120, km = 35
+print(ship_cost(35, 120))   # สลับลำดับ ผลก็เปลี่ยน!
+
+orders = [{"weight": 120, "km": 35}, {"weight": 80, "km": 12}, {"weight": 300, "km": 60}]
+total = 0
+for o in orders:
+    total += ship_cost(o["weight"], o["km"])
+print("ค่าส่งรวม", total)</textarea>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="kicker">เรื่องที่สับสนบ่อยที่สุด</span>
+    <h2>📤 return กับ print ต่างกันอย่างไร</h2>
+    <div class="tablewrap"><table class="cmp">
+      <thead><tr><th></th><th><code>print(x)</code></th><th><code>return x</code></th></tr></thead>
+      <tbody>
+        <tr><td>ทำอะไร</td><td><b>แสดง</b>ค่าบนจอให้คนดู</td><td><b>ส่งค่ากลับ</b>ไปให้โค้ดที่เรียกใช้</td></tr>
+        <tr><td>นำค่าไปคำนวณต่อได้ไหม</td><td>ไม่ได้ ฟังก์ชันจะคืนค่า <code>None</code></td><td>ได้ เช่น <code>ship_cost(120) + 50</code></td></tr>
+        <tr><td>หลังทำแล้ว</td><td>ทำบรรทัดถัดไปต่อ</td><td><b>ออกจากฟังก์ชันทันที</b> บรรทัดที่เหลือไม่ทำ</td></tr>
+      </tbody>
+    </table></div>
+    <div class="cell" data-label="ตัวอย่าง 5.3 print ไม่ใช่ return">
+<textarea>def cost_print(weight):
+    print(150 + weight * 2.5)
+
+def cost_return(weight):
+    return 150 + weight * 2.5
+
+x = cost_print(100)     # แสดง 400.0 ออกจอ แต่ x ได้อะไร?
+y = cost_return(100)    # ไม่แสดงอะไร แต่ y เก็บค่าไว้
+print("x =", x)
+print("y =", y)</textarea>
+    </div>
+    <div class="callout warn">⚠️ ถ้าฟังก์ชัน<b>ไม่มี <code>return</code></b> Python จะคืนค่า <code>None</code> (ไม่มีค่า) ให้อัตโนมัติ เมื่อนำ <code>None</code> ไปบวกเลขจะเกิด <code>TypeError</code></div>
+  </div>
+
+  <div class="card">
+    <span class="kicker">ทายก่อนรัน</span>
+    <h2>🤔 โค้ดนี้แสดงอะไร</h2>
+    <div class="qbox quiz">
+      <div class="qrow"><div class="q"><pre class="qcode">def double(x):
+    return x * 2
+
+print(double(3) + 1)</pre></div><select data-ans="c"><option value="">—</option><option value="a">6</option><option value="b">8</option><option value="c">7</option><option value="d">TypeError</option></select><div class="qexplain">double(3) คืนค่า 6 แล้วนำไปบวก 1 ได้ 7</div></div>
+      <div class="qrow"><div class="q"><pre class="qcode">def double(x):
+    print(x * 2)
+
+y = double(3)</pre></div><select data-ans="a"><option value="">—</option><option value="a">6</option><option value="b">ไม่แสดงอะไร</option><option value="c">None</option><option value="d">6 · None</option></select><div class="qexplain">print ภายในฟังก์ชันแสดง 6 ส่วน y ได้ None แต่ไม่ได้สั่ง print(y) จึงไม่แสดง None</div></div>
+      <div class="qrow"><div class="q"><pre class="qcode">def check(h):
+    return h > 36
+    print("ตรวจแล้ว")
+
+print(check(40))</pre></div><select data-ans="b"><option value="">—</option><option value="a">ตรวจแล้ว · True</option><option value="b">True</option><option value="c">ตรวจแล้ว</option><option value="d">40</option></select><div class="qexplain">return ออกจากฟังก์ชันทันที บรรทัด print("ตรวจแล้ว") จึงไม่ถูกทำเลย</div></div>
+      <div class="qrow"><div class="q"><pre class="qcode">def greet():
+    print("สวัสดี")
+
+print("เริ่ม")</pre></div><select data-ans="c"><option value="">—</option><option value="a">สวัสดี · เริ่ม</option><option value="b">เริ่ม · สวัสดี</option><option value="c">เริ่ม</option></select><div class="qexplain">def แค่นิยามฟังก์ชันไว้ ไม่มีบรรทัดไหนเรียก greet() จึงไม่แสดง สวัสดี</div></div>
+      <button class="btn sm qcheck">ตรวจคำตอบ</button> <button class="btn sm ghost qreset">ล้าง</button>
+      <div class="qmsg"></div>
+    </div>
+    <div class="cell" data-label="พิมพ์โค้ดเพื่อตรวจคำตอบ">
+<textarea>def double(x):
+    print(x * 2)
+
+y = double(3)</textarea>
+    </div>
+  </div>
+  <div class="card">
+    <span class="kicker">ส่วนที่ 4 (ต่อ)</span>
+    <h2>⚙️ ค่าเริ่มต้นของพารามิเตอร์ (default parameter)</h2>
+    <p>ค่าขนส่งต่อกิโลเมตรปกติคือ <b>5 บาท</b> แต่บางเส้นทางคิดต่างออกไป เราให้พารามิเตอร์มี<b>ค่าเริ่มต้น</b>ได้ด้วย <code>=</code> ถ้าตอนเรียกใช้ไม่ส่งค่ามา ก็ใช้ค่าเริ่มต้น</p>
+    <pre class="syntax"><span class="kw">def</span> ship_cost(weight, km, per_km<span class="hl">=5</span>):
+<span class="ind">····</span><span class="kw">return</span> 100 + weight * 2 + km * per_km</pre>
+    <div class="cell" data-label="ตัวอย่าง 5.4 default parameter">
+<textarea>def ship_cost(weight, km, per_km=5):
+    return 100 + weight * 2 + km * per_km
+
+print(ship_cost(120, 35))       # ไม่ส่ง per_km ใช้ค่าเริ่มต้น 5
+print(ship_cost(120, 35, 8))    # ส่ง 8 แทนค่าเริ่มต้น
+print(ship_cost(120, 35, per_km=8))           # ระบุชื่อพารามิเตอร์ (keyword argument)
+print(ship_cost(km=35, weight=120))           # ระบุชื่อแล้วสลับลำดับได้</textarea>
+    </div>
+    <div class="grid g2">
+      <div class="callout ok">✅ <b>keyword argument</b> เช่น <code>per_km=8</code> ทำให้อ่านโค้ดง่าย รู้ทันทีว่าเลข 8 คืออะไร เราจะเห็นรูปแบบนี้บ่อยในไลบรารี เช่น <code>sorted(data, reverse=True)</code> และ <code>round(x, ndigits=2)</code></div>
+      <div class="callout warn">⚠️ พารามิเตอร์ที่<b>มีค่าเริ่มต้นต้องอยู่หลังสุด</b> เขียน <code>def f(per_km=5, weight):</code> จะเกิด SyntaxError</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="kicker">ทายก่อนรัน</span>
+    <h2>🤔 ได้ค่าเท่าไร</h2>
+    <div class="qbox quiz">
+      <div class="qrow"><div class="q"><pre class="qcode">def fee(w, rate=3):
+    return w * rate
+
+print(fee(10))</pre></div><select data-ans="b"><option value="">—</option><option value="a">10</option><option value="b">30</option><option value="c">13</option><option value="d">TypeError</option></select><div class="qexplain">ไม่ได้ส่ง rate จึงใช้ค่าเริ่มต้น 3 ได้ 10 × 3 = 30</div></div>
+      <div class="qrow"><div class="q"><pre class="qcode">def fee(w, rate=3):
+    return w * rate
+
+print(fee(10, 5))</pre></div><select data-ans="d"><option value="">—</option><option value="a">30</option><option value="b">15</option><option value="c">80</option><option value="d">50</option></select><div class="qexplain">ส่ง 5 มาแทนค่าเริ่มต้น ได้ 10 × 5 = 50</div></div>
+      <div class="qrow"><div class="q"><pre class="qcode">def fee(w, rate=3):
+    return w * rate
+
+print(fee(rate=2, w=7))</pre></div><select data-ans="a"><option value="">—</option><option value="a">14</option><option value="b">21</option><option value="c">SyntaxError</option></select><div class="qexplain">ระบุชื่อพารามิเตอร์แล้ว ลำดับไม่สำคัญ w = 7, rate = 2</div></div>
+      <button class="btn sm qcheck">ตรวจคำตอบ</button> <button class="btn sm ghost qreset">ล้าง</button>
+      <div class="qmsg"></div>
+    </div>
+  </div>
+  <div data-ex-host="ex5"></div>
+  <div data-ex-host="ex6"></div>
+  <div class="nav-next"><button class="btn ghost" onclick="go(4)">← 📦 list of dict</button><button class="btn" onclick="go(6)">ถัดไป: built-in · sorted →</button></div>
+</section>
+
+
+<section class="page" id="p6">
+  <div class="card">
+    <span class="kicker">ส่วนที่ 5</span>
+    <h2>🧰 Built-in functions ที่ควรรู้</h2>
+    <p>Python มีฟังก์ชันสำเร็จรูปให้ใช้ได้ทันทีโดยไม่ต้อง <code>def</code> เอง ตัวอย่างนี้ใช้ <code>weights = [120, 85, 300, 42, 150]</code></p>
+    <div class="tablewrap"><table class="cmp">
+      <thead><tr><th>ฟังก์ชัน</th><th>ทำอะไร</th><th>ตัวอย่าง</th><th>ผลลัพธ์</th></tr></thead>
+      <tbody>
+        <tr><td><code>len(x)</code></td><td>นับจำนวนสมาชิก</td><td><code>len(weights)</code></td><td>5</td></tr>
+        <tr><td><code>sum(x)</code></td><td>ผลรวม</td><td><code>sum(weights)</code></td><td>697</td></tr>
+        <tr><td><code>min(x)</code> · <code>max(x)</code></td><td>ค่าน้อยสุด · มากสุด</td><td><code>min(weights)</code></td><td>42</td></tr>
+        <tr><td><code>sorted(x)</code></td><td>คืน<b>ลิสต์ใหม่</b>ที่เรียงแล้ว (ของเดิมไม่เปลี่ยน)</td><td><code>sorted(weights)</code></td><td>[42, 85, 120, 150, 300]</td></tr>
+        <tr><td><code>sorted(x, reverse=True)</code></td><td>เรียงจากมากไปน้อย</td><td><code>sorted(weights, reverse=True)[0]</code></td><td>300</td></tr>
+        <tr><td><code>round(x, n)</code></td><td>ปัดเศษเหลือทศนิยม n ตำแหน่ง</td><td><code>round(697 / 5, 1)</code></td><td>139.4</td></tr>
+        <tr><td><code>abs(x)</code></td><td>ค่าสัมบูรณ์ (ตัดเครื่องหมายลบ)</td><td><code>abs(-3.5)</code></td><td>3.5</td></tr>
+      </tbody>
+    </table></div>
+    <div class="cell" data-start-lines="1" data-label="ตัวอย่าง 6.1 ลองใช้ built-in functions">
+<textarea>weights = [120, 85, 300, 42, 150]
+
+print("จำนวน", len(weights))
+print("รวม", sum(weights))
+print("เฉลี่ย", round(sum(weights) / len(weights), 2))
+print("น้อยสุด", min(weights), "มากสุด", max(weights))
+print("เรียง", sorted(weights))
+print("ของเดิม", weights)          # sorted() ไม่ได้แก้ลิสต์เดิม
+
+target = 130
+print("ห่างจากเป้า", abs(weights[0] - target))</textarea>
+    </div>
+    <div class="callout">🔁 <code>sorted(weights)</code> <b>คืนลิสต์ใหม่</b> ลิสต์เดิมไม่เปลี่ยน เวลาเขียนฟังก์ชันที่รับลิสต์มา จึงควรใช้ <code>sorted()</code> เพื่อไม่ให้ข้อมูลของคนเรียกใช้ถูกเปลี่ยนโดยไม่รู้ตัว</div>
+  </div>
+
+  <div class="card">
+    <span class="kicker">เรียงตามเงื่อนไขที่เรากำหนด</span>
+    <h2>🔢 sorted(key=...) เรียง list of dict</h2>
+    <p>ออเดอร์เก็บเป็น list of dict (เหมือนหน้า 📦 list of dict) ถ้าสั่ง <code>sorted(orders)</code> ตรง ๆ Python ไม่รู้ว่าจะเทียบ dict ด้วยอะไร เราจึงส่ง<b>ฟังก์ชัน</b>ให้ทาง <code>key=</code> เพื่อบอกว่า <i>“ให้ดูค่านี้ของแต่ละออเดอร์”</i></p>
+    <div class="cell" data-start-lines="6" data-label="ตัวอย่าง 6.2 sorted(key=ฟังก์ชัน)">
+<textarea>orders = [
+    {"id": "WH-1001", "weight": 120, "km": 35},
+    {"id": "WH-1002", "weight": 85,  "km": 12},
+    {"id": "WH-1003", "weight": 300, "km": 60},
+    {"id": "WH-1004", "weight": 42,  "km": 8},
+]
+
+def by_weight(order):
+    return order["weight"]
+
+heavy_first = sorted(orders, key=by_weight, reverse=True)
+for o in heavy_first:
+    print(o["id"], o["weight"])
+
+print("หนักสุด", max(orders, key=by_weight)["id"])</textarea>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="kicker">ทายก่อนรัน</span>
+    <h2>🤔 ได้ค่าเท่าไร</h2>
+    <div class="qbox quiz">
+      <div class="qrow"><div class="q"><code>sorted([30, 5, 12])[-1]</code></div><input type="text" data-ans="30" placeholder="ตอบ"><div class="qexplain">เรียงได้ [5, 12, 30] ตำแหน่ง -1 คือตัวสุดท้าย 30</div></div>
+      <div class="qrow"><div class="q"><code>round(7 / 3, 2)</code></div><input type="text" data-ans="2.33" placeholder="ตอบ"><div class="qexplain">7 / 3 = 2.3333… ปัดเหลือทศนิยม 2 ตำแหน่ง ได้ 2.33</div></div>
+      <div class="qrow"><div class="q"><code>abs(40 - 52) + len([1, 2, 3])</code></div><input type="text" data-ans="15" placeholder="ตอบ"><div class="qexplain">abs(-12) = 12 บวกจำนวนสมาชิก 3 ได้ 15</div></div>
+      <div class="qrow"><div class="q"><code>max([3, 8, 1]) - min([3, 8, 1])</code> (นี่คือ<b>พิสัย</b>)</div><input type="text" data-ans="7" placeholder="ตอบ"><div class="qexplain">8 − 1 = 7</div></div>
+      <button class="btn sm qcheck">ตรวจคำตอบ</button> <button class="btn sm ghost qreset">ล้าง</button>
+      <div class="qmsg"></div>
+    </div>
+  </div>
+  <div data-ex-host="ex9"></div>
+  <div class="nav-next"><button class="btn ghost" onclick="go(5)">← def · return</button><button class="btn" onclick="go(7)">ถัดไป: ข้อมูล 2 มิติ →</button></div>
+</section>
+
+
+<section class="page" id="p7">
+  <div class="card">
+    <span class="kicker">ส่วนที่ 6</span>
+    <h2>🧮 ข้อมูล 2 มิติ = ลิสต์ซ้อนลิสต์</h2>
+    <p>ข้อมูลจริงมักอยู่ในรูป<b>ตาราง</b> เช่น ไฟล์ Excel ของคลังสินค้า แต่ละ<b>แถว (row)</b> คือออเดอร์ 1 รายการ แต่ละ<b>คอลัมน์ (column)</b> คือข้อมูล 1 เรื่อง ใน Python เก็บได้ด้วย <b>ลิสต์ของลิสต์</b> แถวละ 1 ลิสต์ หน้านี้ใช้ตาราง<b>ตัวเลขล้วน</b> (น้ำหนัก ระยะทาง ชั่วโมง) ซึ่งเป็นงานที่ลิสต์ของลิสต์เหมาะที่สุด</p>
+    <div class="grid g2">
+      <pre class="syntax">orders = [
+    [120, 35, 30],
+    [ 85, 12, 20],
+    [300, 60, 48],
+    [ 42,  8, 40],
+    [150, 25, 36],
+]
+<span class="cm"># แถว 0–4 คือออเดอร์ WH-1001 ถึง WH-1005</span>
+<span class="cm"># คอลัมน์: 0 น้ำหนัก(กก.) · 1 ระยะทาง(กม.)</span>
+<span class="cm">#         2 ชั่วโมงที่ใช้ส่ง</span></pre>
+      <ul class="tight">
+        <li><code>orders[r]</code> คือ<b>ทั้งแถว</b>ที่ r (ได้ลิสต์ 1 แถว)</li>
+        <li><code>orders[r][c]</code> คือค่าในแถว r คอลัมน์ c (อ่านว่า “แถวก่อน แล้วคอลัมน์”)</li>
+        <li><code>len(orders)</code> คือจำนวนแถว · <code>len(orders[0])</code> คือจำนวนคอลัมน์</li>
+        <li>index เริ่มที่ <b>0</b> ทั้งแถวและคอลัมน์ เหมือนลิสต์ทั่วไป</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="kicker">ลองกดดู</span>
+    <h2>👆 คลิกช่องในตาราง แล้วดูว่าเขียนโค้ดอย่างไร</h2>
+    <div class="tablewrap"><table class="grid2d" id="grid2d"></table></div>
+    <div class="gridout" id="gridOut">คลิกช่องใดก็ได้ในตาราง</div>
+  </div>
+
+  <div class="card">
+    <span class="kicker">ประมวลผลทีละแถว</span>
+    <h2>🔁 วนลูปทีละแถว และดึงคอลัมน์ออกมา</h2>
+    <div class="cell" data-start-lines="7" data-label="ตัวอย่าง 7.1 เข้าถึงด้วย [r][c]">
+<textarea>orders = [
+    [120, 35, 30],
+    [ 85, 12, 20],
+    [300, 60, 48],
+    [ 42,  8, 40],
+    [150, 25, 36],
+]
+
+print(orders[2])          # ทั้งแถวที่ 2 (ออเดอร์ WH-1003)
+print(orders[2][0])       # น้ำหนักของแถว 2
+print(orders[-1][2])      # ชั่วโมงที่ใช้ส่งของแถวสุดท้าย
+print(len(orders), "แถว", len(orders[0]), "คอลัมน์")</textarea>
+    </div>
+    <div class="cell" data-start-lines="7" data-label="ตัวอย่าง 7.2 วนทีละแถว">
+<textarea>orders = [
+    [120, 35, 30],
+    [ 85, 12, 20],
+    [300, 60, 48],
+    [ 42,  8, 40],
+    [150, 25, 36],
+]
+
+for row in orders:
+    if row[2] > 36:
+        print("ออเดอร์หนัก", row[0], "กก. ล่าช้า", row[2], "ชั่วโมง")</textarea>
+    </div>
+    <p>งานที่ทำบ่อยที่สุดคือ<b>ดึงคอลัมน์เดียวออกมาเป็นลิสต์</b> แล้วส่งให้ฟังก์ชันที่เราเขียนไว้ เช่น หาค่าเฉลี่ย</p>
+    <div class="cell" data-start-lines="7" data-label="ตัวอย่าง 7.3 ดึงคอลัมน์ + ฟังก์ชัน">
+<textarea>orders = [
+    [120, 35, 30],
+    [ 85, 12, 20],
+    [300, 60, 48],
+    [ 42,  8, 40],
+    [150, 25, 36],
+]
+
+def mean(nums):
+    return sum(nums) / len(nums)
+
+weights = []
+for row in orders:
+    weights.append(row[0])     # คอลัมน์ 0 คือน้ำหนัก
+
+print(weights)
+print("น้ำหนักเฉลี่ย", mean(weights))</textarea>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="kicker">เทียบกับหน้า 📦 list of dict</span>
+    <h2>📋 ลิสต์ของลิสต์ กับ list of dict</h2>
+    <div class="tablewrap"><table class="cmp">
+      <thead><tr><th></th><th>ลิสต์ของลิสต์</th><th>list of dict</th></tr></thead>
+      <tbody>
+        <tr><td>หน้าตา 1 แถว</td><td><code>[120, 35, 30]</code></td><td><code>{"weight": 120, "distance": 35, "hours": 30}</code></td></tr>
+        <tr><td>หยิบน้ำหนัก</td><td><code>row[0]</code> ต้องจำว่าคอลัมน์ 0 คืออะไร</td><td><code>row["weight"]</code> อ่านแล้วเข้าใจทันที</td></tr>
+        <tr><td>เหมาะกับ</td><td>ตารางตัวเลขล้วน คำนวณเร็ว</td><td>ข้อมูลที่มีหลายชนิด เช่น รหัส ภูมิภาค อ่านง่าย (ใช้ในหน้า Nested loop)</td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout ok">📊 ครั้งหน้า <b>Pandas DataFrame</b> รวมข้อดีของทั้งสองแบบ คือเป็นตารางที่เรียกคอลัมน์ด้วยชื่อได้ เช่น <code>df["weight"].mean()</code> ซึ่งข้างในทำงานแบบเดียวกับที่เราเขียนวันนี้</div>
+  </div>
+
+  <div class="card">
+    <span class="kicker">ทายก่อนรัน</span>
+    <h2>🤔 ใช้ตาราง orders ด้านบน</h2>
+    <div class="qbox quiz">
+      <div class="qrow"><div class="q"><code>orders[1][1]</code></div><input type="text" data-ans="12" placeholder="ตอบ"><div class="qexplain">แถว 1 คือ WH-1002 คอลัมน์ 1 คือระยะทาง 12 กม.</div></div>
+      <div class="qrow"><div class="q"><code>orders[3][2]</code></div><input type="text" data-ans="40" placeholder="ตอบ"><div class="qexplain">แถว 3 คือ WH-1004 คอลัมน์ 2 คือชั่วโมงที่ใช้ส่ง 40 ชั่วโมง</div></div>
+      <div class="qrow"><div class="q"><code>orders[0][0] + orders[4][0]</code></div><input type="text" data-ans="270" placeholder="ตอบ"><div class="qexplain">น้ำหนักแถว 0 และแถว 4: 120 + 150 = 270</div></div>
+      <div class="qrow"><div class="q"><code>len(orders[0])</code></div><input type="text" data-ans="3" placeholder="ตอบ"><div class="qexplain">แถวแรกมี 3 ค่า (3 คอลัมน์)</div></div>
+      <button class="btn sm qcheck">ตรวจคำตอบ</button> <button class="btn sm ghost qreset">ล้าง</button>
+      <div class="qmsg"></div>
+    </div>
+  </div>
+  <div class="nav-next"><button class="btn ghost" onclick="go(6)">← built-in · sorted</button><button class="btn" onclick="go(8)">ถัดไป: Nested loop →</button></div>
+</section>
+
+
+<section class="page" id="p8">
+  <div class="card">
+    <span class="kicker">ส่วนที่ 7</span>
+    <h2>🪆 ลูปซ้อนลูป (nested loop)</h2>
+    <p>ลูปด้านนอกทำ 1 รอบ ลูปด้านใน<b>ทำครบทุกรอบ</b>ก่อน แล้วลูปด้านนอกจึงขยับไปรอบถัดไป ลองกด <b>ทีละขั้น</b> ดูลำดับการทำงานของโค้ดวาดรูปดาวด้านล่าง</p>
+    <div class="tracer" id="tracer">
+      <pre class="tr-code" id="trCode"></pre>
+      <div class="tr-side">
+        <div class="tr-vars" id="trVars"></div>
+        <div class="tr-label">ผลลัพธ์บนจอ</div>
+        <pre class="tr-out" id="trOut"></pre>
+        <div class="row"><button class="btn sm" id="trNext">ทีละขั้น ▶</button><button class="btn sm ghost" id="trAuto">เล่นอัตโนมัติ</button><button class="btn sm gray" id="trReset">↺ เริ่มใหม่</button></div>
+        <div class="muted" id="trStep"></div>
+      </div>
+    </div>
+    <div class="cell" data-label="ตัวอย่าง 8.1 รูปดาว">
+<textarea>for i in range(1, 4):
+    for j in range(i):
+        print("*", end="")
+    print()          # ขึ้นบรรทัดใหม่ เมื่อจบลูปด้านในแต่ละรอบ</textarea>
+    </div>
+    <div class="callout">🔢 ลูปนอกทำ <b>n</b> รอบ ลูปในทำ <b>m</b> รอบ คำสั่งในลูปในจะถูกทำทั้งหมด <b>n × m</b> ครั้ง</div>
+  </div>
+
+  <div class="card">
+    <span class="kicker">ใช้กับ list of dict</span>
+    <h2>📦 ยอดหยิบสินค้ารายคน</h2>
+    <p>ข้อมูล <code>staff</code> เป็น <b>list of dict</b> พนักงาน 1 คนคือ dict 1 ตัว คีย์ <code>"name"</code> คือชื่อ และคีย์ <code>"picks"</code> มีค่าเป็น<b>ลิสต์ตัวเลข</b> คือจำนวนชิ้นที่<b>หยิบสินค้า (picking)</b> ได้ในแต่ละวัน เป้าหมายคือ <b>รวม 3 วันอย่างน้อย 360 ชิ้น</b></p>
+    <ul class="tight"><li>ลูปนอก <code>for p in staff:</code> ได้ <code>p</code> ทีละคน (dict)</li><li>ลูปใน <code>for x in p["picks"]:</code> ได้ <code>x</code> ทีละวัน (ตัวเลข)</li></ul>
+    <div class="cell" data-start-lines="6" data-label="ตัวอย่าง 8.2 รวมรายคนด้วย nested loop">
+<textarea>staff = [
+    {"name": "สมชาย", "picks": [120, 135, 110]},
+    {"name": "สุดา",   "picks": [150, 140, 160]},
+    {"name": "วิชัย",   "picks": [90, 100, 95]},
+    {"name": "มาลี",   "picks": [130, 115, 125]},
+]
+
+for p in staff:                # ลูปนอก: ทีละคน
+    total = 0                  # เริ่มนับใหม่ทุกคน
+    for x in p["picks"]:       # ลูปใน: ทีละวัน
+        total += x
+    print(p["name"], total)</textarea>
+    </div>
+    <p>ย้าย<b>ลูปด้านใน</b>ไปไว้ในฟังก์ชัน โค้ดหลักจะเหลือลูปเดียวและอ่านง่ายขึ้นมาก</p>
+    <div class="cell" data-start-lines="6" data-label="ตัวอย่าง 8.3 ฟังก์ชัน + นับคนที่ถึงเป้า">
+<textarea>staff = [
+    {"name": "สมชาย", "picks": [120, 135, 110]},
+    {"name": "สุดา",   "picks": [150, 140, 160]},
+    {"name": "วิชัย",   "picks": [90, 100, 95]},
+    {"name": "มาลี",   "picks": [130, 115, 125]},
+]
+
+def person_total(p):
+    total = 0
+    for x in p["picks"]:
+        total += x
+    return total
+
+passed = 0
+for p in staff:
+    if person_total(p) >= 360:
+        print(p["name"], "ถึงเป้า")
+        passed += 1
+print("ถึงเป้า", passed, "คน")</textarea>
+    </div>
+    <div class="callout warn">⚠️ ตำแหน่งของ <code>total = 0</code> สำคัญมาก ถ้าวางไว้<b>นอก</b>ลูปด้านนอก ยอดของคนก่อนหน้าจะถูกบวกสะสมต่อไปยังคนถัดไป (ไปลองแก้ในหน้า 🐞 จับผิดโค้ด)</div>
+  </div>
+
+  <div class="card">
+    <span class="kicker">แนวข้อสอบ · อ่านโค้ดแล้วทำนายผล</span>
+    <h2>🤔 ได้ค่าเท่าไร</h2>
+    <div class="qbox quiz">
+      <div class="qrow"><div class="q"><pre class="qcode">n = 0
+for i in range(3):
+    for j in range(4):
+        n += 1
+print(n)</pre></div><input type="text" data-ans="12" placeholder="ตอบ"><div class="qexplain">ลูปนอก 3 รอบ × ลูปใน 4 รอบ = 12</div></div>
+      <div class="qrow"><div class="q"><pre class="qcode">n = 0
+for i in range(1, 4):
+    for j in range(i):
+        n += 1
+print(n)</pre></div><input type="text" data-ans="6" placeholder="ตอบ"><div class="qexplain">ลูปในทำ 1 + 2 + 3 = 6 รอบ (จำนวนดาวในตัวอย่าง 8.1)</div></div>
+      <div class="qrow"><div class="q"><pre class="qcode">data = [{"id": "A", "box": [1, 2]},
+        {"id": "B", "box": [3, 4]},
+        {"id": "C", "box": [5, 6]}]
+s = 0
+for d in data:
+    s += d["box"][1]
+print(s)</pre></div><input type="text" data-ans="12" placeholder="ตอบ"><div class="qexplain">d["box"][1] คือค่าตัวที่ 2 ในลิสต์ของแต่ละ dict: 2 + 4 + 6 = 12</div></div>
+      <div class="qrow"><div class="q"><pre class="qcode">data = [{"id": "A", "box": [1, 2]},
+        {"id": "B", "box": [3, 4]},
+        {"id": "C", "box": [5, 6]}]
+s = 0
+for d in data:
+    for x in d["box"]:
+        if x % 2 == 1:
+            s += x
+print(s)</pre></div><input type="text" data-ans="9" placeholder="ตอบ"><div class="qexplain">ลูปในวนทุกค่าในลิสต์ บวกเฉพาะเลขคี่: 1 + 3 + 5 = 9</div></div>
+      <button class="btn sm qcheck">ตรวจคำตอบ</button> <button class="btn sm ghost qreset">ล้าง</button>
+      <div class="qmsg"></div>
+    </div>
+    <div class="cell" data-label="พิมพ์โค้ดเพื่อตรวจคำตอบ">
+<textarea>n = 0
+for i in range(1, 4):
+    for j in range(i):
+        n += 1
+print(n)</textarea>
+    </div>
+  </div>
+  <div data-ex-host="ex7"></div>
+  <div class="nav-next"><button class="btn ghost" onclick="go(7)">← ข้อมูล 2 มิติ</button><button class="btn" onclick="go(9)">ถัดไป: 🐞 จับผิดโค้ด →</button></div>
+</section>
+
+
+<section class="page" id="p9">
+  <div class="card">
+    <span class="kicker">ส่วนที่ 8 · โจทย์จับผิด</span>
+    <h2>🕵️ โค้ดรันได้ แต่คำตอบผิด</h2>
+    <p>โค้ดเหล่านี้<b>ไม่มี Error</b> แต่ให้ผลลัพธ์ผิดจากที่ตั้งใจ (logic error) ให้รันดูก่อน หาว่าผิดตรงไหน แล้วแก้ให้ถูก คอมเมนต์ท้ายโค้ดบอกผลที่ควรได้</p>
+    <div class="grid g2">
+      <div class="cell" data-prefill data-label="🕵️ 1 ตั้งค่าเริ่มต้นในลูป">
+<textarea>costs = [450, 280, 2150, 290]
+
+for c in costs:
+    total = 0
+    total += c
+
+print("ค่าขนส่งรวม", total)   # ควรได้ 3170</textarea>
+      </div>
+      <div class="cell" data-prefill data-label="🕵️ 2 ลูปไม่รู้จบ">
+<textarea>stock = 5
+while stock > 0:
+    print("หยิบสินค้า เหลือ", stock)
+
+print("สินค้าหมด")
+# ควรพิมพ์ เหลือ 5, 4, 3, 2, 1 แล้วตามด้วย สินค้าหมด</textarea>
+      </div>
+      <div class="cell" data-prefill data-label="🕵️ 3 return เร็วเกินไป">
+<textarea>def count_late(hours):
+    count = 0
+    for h in hours:
+        if h > 36:
+            count += 1
+        return count
+
+print(count_late([30, 40, 50, 20, 48]))   # ควรได้ 3</textarea>
+      </div>
+      <div class="cell" data-prefill data-label="🕵️ 4 ค่าเริ่มต้นของ max">
+<textarea>def find_max(temps):
+    best = 0
+    for t in temps:
+        if t > best:
+            best = t
+    return best
+
+# อุณหภูมิห้องแช่แข็งในคลัง (°C)
+print(find_max([-18, -15, -20, -16]))   # ควรได้ -15</textarea>
+      </div>
+      <div class="cell" data-prefill data-label="🕵️ 5 total = 0 ผิดที่ (nested loop)">
+<textarea>staff = [
+    {"name": "สมชาย", "picks": [120, 135, 110]},
+    {"name": "สุดา",   "picks": [150, 140, 160]},
+    {"name": "วิชัย",   "picks": [90, 100, 95]},
+]
+
+total = 0
+for p in staff:
+    for x in p["picks"]:
+        total += x
+    print(p["name"], total)
+
+# ควรได้ สมชาย 365 · สุดา 450 · วิชัย 285</textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="kicker">อ่าน Error ให้เป็น</span>
+    <h2>🐞 Error ที่พบบ่อยกับ loop · dict · ฟังก์ชัน</h2>
+    <p>ลองรันแต่ละกล่อง อ่านคำอธิบายภาษาไทยและดูบรรทัดที่ถูกไฮไลต์สีแดง แล้วแก้ให้รันผ่าน</p>
+    <div class="grid g2">
+      <div class="cell" data-prefill data-label="🐞 1 IndexError">
+<textarea>ids = ["WH-1001", "WH-1002", "WH-1003"]
+for i in range(1, len(ids) + 1):
+    print(ids[i])</textarea>
+      </div>
+      <div class="cell" data-prefill data-label="🐞 2 KeyError">
+<textarea>order = {"id": "WH-1001", "weight": 120}
+print(order["Weight"])</textarea>
+      </div>
+      <div class="cell" data-prefill data-label="🐞 3 ส่งค่าไม่ครบ">
+<textarea>def ship_cost(weight, km):
+    return 100 + weight * 2 + km * 5
+
+print(ship_cost(120))</textarea>
+      </div>
+      <div class="cell" data-prefill data-label="🐞 4 print แทน return">
+<textarea>def ship_cost(weight):
+    print(150 + weight * 2.5)
+
+total = ship_cost(120) + ship_cost(40)
+print(total)</textarea>
+      </div>
+      <div class="cell" data-prefill data-label="🐞 5 index เกินตาราง">
+<textarea>orders = [
+    [120, 35, 30],
+    [ 85, 12, 20],
+    [300, 60, 48],
+]
+# คอลัมน์: 0 น้ำหนัก · 1 ระยะทาง · 2 ชั่วโมง
+
+print(orders[3][0])   # ตั้งใจหยิบน้ำหนักของแถวสุดท้าย</textarea>
+      </div>
+    </div>
+  </div>
+  <div class="nav-next"><button class="btn ghost" onclick="go(8)">← Nested loop</button><button class="btn" onclick="go(10)">ถัดไป: ✍️ แบบฝึกหัด →</button></div>
+</section>
+
+
+<section class="page" id="p10">
+  <div class="card">
+    <span class="kicker">ฝึกปฏิบัติ</span>
+    <h2>✍️ แบบฝึกหัด 8 ข้อ พร้อมตรวจคำตอบอัตโนมัติ</h2>
+    <p>เขียนโค้ดในกล่อง กด <b>▶ รัน</b> เพื่อลองดูผล แล้วกด <b>✅ ตรวจคำตอบ</b> ระบบจะรันโค้ดของคุณกับข้อมูลทดสอบหลายชุด และบอกว่าชุดไหนผ่านหรือไม่ผ่าน ติดตรงไหนกด <b>💡 คำใบ้</b> ได้ทีละข้อ</p>
+    <div class="callout warn">⚠️ <b>ตั้งชื่อตัวแปร ชื่อฟังก์ชัน และลำดับพารามิเตอร์ตามที่โจทย์กำหนด</b> ข้อที่ให้เขียนฟังก์ชัน ระบบจะ<b>เรียกฟังก์ชันของคุณ</b>กับข้อมูลหลายชุดแล้วเทียบค่าที่ <code>return</code> กลับมา (ถ้าใช้ <code>print</code> แทน ระบบจะได้ค่า <code>None</code>) ข้อที่มีป้าย 📦 มีข้อมูล <code>orders</code> พิมพ์ไว้บนสุดของกล่องแล้ว <b>ห้ามแก้ข้อมูล</b> เพราะตอนตรวจ ระบบจะสลับไปใช้ข้อมูลชุดอื่นด้วย</div>
+    <div class="callout">📌 <b>ข้อ 1–7 อยู่ท้ายแต่ละหัวข้อ</b> (ข้อ 1 หน้าทบทวนครั้งที่ 3, ข้อ 2 หน้า while · break, ข้อ 3 หน้า list of dict, ข้อ 4–5 หน้า def · return, ข้อ 6 หน้า built-in · sorted, ข้อ 7 หน้า nested loop) หน้านี้มี<b>ข้อ 8 โจทย์ท้าทาย</b> กดที่ช่องสถานะด้านล่างเพื่อไปยังข้อนั้นได้เลย</div>
+    <div class="scoreboard" id="scoreboard"></div>
+  </div>
+  <div id="exList"></div>
+  <div class="foot">Programming for Data Science · ครั้งที่ 4 · ผู้สอน Namchai Sokai (P'Jack) · คณะโลจิสติกส์ มหาวิทยาลัยบูรพา · ภาคเรียนที่ 2/2569</div>
+  <div class="nav-next"><button class="btn ghost" onclick="go(9)">← จับผิดโค้ด</button><button class="btn" onclick="go(11)">ถัดไป: 🛠️ Workshop →</button></div>
+</section>
+
+
+<section class="page" id="p11">
+  <div class="card">
+    <span class="kicker">ชั่วโมงที่ 4 · Workshop</span>
+    <h2>🛠️ รายงานออเดอร์ประจำวันด้วยฟังก์ชัน</h2>
+    <p>ทุกเย็นหัวหน้าคลังสินค้าต้องสรุปออเดอร์ของวันให้ผู้จัดการ เราจะเขียน<b>ฟังก์ชัน</b>ที่ทำรายงานนี้จาก <code>orders</code> (ข้อมูล 10 ออเดอร์ชุดเดียวกับหน้า <b>📦 list of dict</b>) โดยสร้าง<b>ทีละขั้น 4 ขั้น</b> แต่ละขั้นต่อยอดจากขั้นก่อน ขั้นสุดท้ายจะเรียกฟังก์ชันเดียวกันกับข้อมูลของ<b>อีกวันหนึ่ง</b> (<code>orders_b</code>) เพื่อดูว่าฟังก์ชันใช้ซ้ำได้จริง</p>
+    <div class="callout ok">💻 <b>Workshop นี้ทำใน Google Colab</b><ol class="tight"><li>เปิด <a href="https://colab.research.google.com/" target="_blank" rel="noopener"><b>colab.research.google.com</b></a> แล้วกด <b>New notebook</b> (สมุดบันทึกใหม่)</li><li>ตั้งชื่อไฟล์ <code>PfDS_S4_Workshop_รหัสนักศึกษา</code></li><li><b>เซลล์แรก</b> ให้วางข้อมูล <code>orders</code> และ <code>orders_b</code> โดยกดปุ่มด้านล่างเพื่อคัดลอก แล้วรันเซลล์นี้ก่อน</li><li>เขียน<b>ขั้นละ 1 เซลล์</b> โดยคัดลอกโค้ดจากเซลล์ขั้นก่อนมาเขียนต่อ แล้วใส่หัวข้อ <code># ขั้นที่ 1</code>, <code># ขั้นที่ 2</code> … ไว้บนสุดของเซลล์</li><li>รันแต่ละเซลล์แล้วเทียบผลกับ<b>ตัวอย่างผลลัพธ์</b> ของแต่ละขั้น</li><li id="wsFormStep" hidden>เมื่อเสร็จแล้ว กด <b>Share</b> (แชร์) มุมขวาบนของ Colab ตั้งค่าเป็น <b>Anyone with the link</b> (ทุกคนที่มีลิงก์) แล้วคัดลอกลิงก์ไปส่งที่ Google Form โดย<b>กดปุ่มสีม่วงด้านล่าง</b></li></ol>
+    <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:6px"><button class="btn sm ghost" id="copyOrders2">📋 คัดลอกข้อมูล orders และ orders_b ไปวางในเซลล์แรกของ Colab</button><span class="muted" id="copyMsg2"></span></div>
+    <textarea id="copyFallback2" readonly hidden style="width:100%; min-height:140px; margin-top:8px; font-family:ui-monospace,Consolas,monospace; font-size:13px; border-radius:10px; padding:8px; background:var(--out-bg); color:var(--ink); border:1px solid var(--line)"></textarea>
+    <div class="formbtn-wrap" hidden data-wsform><a class="formbtn" href="#" target="_blank" rel="noopener"><span style="font-size:26px">📝</span><span>ส่ง Workshop ที่ Google Form<small>วางลิงก์ Colab ของตัวเอง</small></span></a></div></div>
+    <h3>📦 ข้อมูลตัวอย่าง (วางในเซลล์แรกของ Colab)</h3>
+    <p class="muted" style="margin:.2em 0 .5em">key ของแต่ละออเดอร์: <code>id</code> รหัส · <code>region</code> ภูมิภาค · <code>weight</code> น้ำหนัก (กก.) · <code>distance</code> ระยะทาง (กม.) · <code>cost</code> ค่าขนส่ง (บาท) · <code>hours</code> ชั่วโมงที่ใช้ส่ง · <code>orders</code> คือวันนี้ 10 ออเดอร์ · <code>orders_b</code> คืออีกวันหนึ่ง 6 ออเดอร์</p>
+    <pre class="syntax" id="wsOrders" style="overflow-x:auto; white-space:pre"></pre>
+    <div class="callout warn">⚠️ ฟังก์ชันทุกตัวต้อง<b>รับข้อมูลทางพารามิเตอร์</b> (เช่น <code>def late_ids(data, limit=36):</code> แล้วใช้ <code>data</code> ในฟังก์ชัน) ห้ามใช้ตัวแปร <code>orders</code> ข้างนอกตรง ๆ ไม่อย่างนั้นขั้นที่ 4 จะสรุปข้อมูลวันอื่นไม่ได้ และ<b>อย่าแก้ข้อมูลในเซลล์แรก</b></div>
+  </div>
+  <div id="wsList"></div>
+  <div class="card" style="text-align:center" hidden data-wsform><h2 style="margin-top:0; justify-content:center; text-align:center">🎉 ทำครบ 4 ขั้นแล้ว?</h2><p>ตั้ง Share ใน Colab เป็น <b>Anyone with the link</b> แล้วส่งลิงก์ได้เลย</p><div class="formbtn-wrap"><a class="formbtn" href="#" target="_blank" rel="noopener"><span style="font-size:26px">📝</span><span>ส่ง Workshop ที่ Google Form<small>วางลิงก์ Colab ของตัวเอง</small></span></a></div></div>
+  <div class="foot">Programming for Data Science · ครั้งที่ 4 · ผู้สอน Namchai Sokai (P'Jack) · คณะโลจิสติกส์ มหาวิทยาลัยบูรพา · ภาคเรียนที่ 2/2569</div>
+  <div class="nav-next"><button class="btn ghost" onclick="go(10)">← แบบฝึกหัด</button><button class="btn" onclick="go(0)">กลับหน้าแรก ↑</button></div>
+</section>
+
+</main>
+
+
+<!-- ======================================================
+     Python core (runs inside Pyodide)
+     ====================================================== -->
+<script type="text/x-python" id="py-core">
+import sys, io, builtins, traceback, re, json, time, copy
+import js
+
+_HINTS = {
+    "NameError": "เรียกใช้ชื่อที่ยังไม่ได้สร้าง หรือพิมพ์ชื่อผิด (ตัวพิมพ์เล็ก-ใหญ่ถือเป็นคนละชื่อ) ถ้าตั้งใจให้เป็นข้อความต้องใส่เครื่องหมายคำพูด \" \" และตัวแปรสะสม เช่น total ต้องสร้างไว้ก่อนลูป (total = 0)",
+    "UnboundLocalError": "ใช้ตัวแปรในฟังก์ชันก่อนกำหนดค่า เช่น total += x โดยยังไม่ได้เขียน total = 0 ในฟังก์ชัน ให้ตั้งค่าเริ่มต้นในฟังก์ชันก่อนลูป",
+    "RecursionError": "ฟังก์ชันเรียกตัวเองไม่รู้จบ ตรวจชื่อฟังก์ชันที่เรียกข้างในฟังก์ชัน",
+    "SyntaxError": "เขียนผิดรูปแบบภาษา เช่น ลืม : ท้าย def / for / while / if ลืมปิดวงเล็บ [ ] { } ( ) หรือเครื่องหมายคำพูด หรือลืมจุลภาคคั่นสมาชิกใน list / dict",
+    "IndentationError": "ย่อหน้าไม่ถูกต้อง บรรทัดใต้ def / for / while / if ต้องย่อหน้าเข้าไป 4 ช่อง (กด Tab) ทุกบรรทัดในบล็อกเดียวกันต้องย่อหน้าเท่ากัน ส่วนบรรทัดที่ทำหลังจบลูปให้ชิดซ้าย",
+    "TabError": "ใช้ Tab กับเว้นวรรคปนกันในการย่อหน้า ให้ลบช่องหน้าบรรทัดแล้วกด Tab ใหม่",
+    "TypeError": "ใช้ข้อมูลผิดชนิดหรือส่งค่าไม่ครบ เช่น เรียกฟังก์ชันโดยส่งค่าน้อยหรือมากกว่าจำนวนพารามิเตอร์ · บวกข้อความ (str) กับตัวเลข ให้แปลงด้วย int() / float() ก่อน · นำ None (จากฟังก์ชันที่ไม่มี return) ไปคำนวณ",
+    "ValueError": "แปลงค่าไม่ได้ หรือ list.remove(x) แล้วไม่มีค่า x ใน list (ตรวจด้วย if x in list: ก่อนลบ) และตรวจว่าพิมพ์ค่าในช่อง input ถูกต้อง",
+    "AttributeError": "เรียกเมธอดที่ไม่มีในข้อมูลชนิดนั้น เช่น .append() ใช้ได้กับ list เท่านั้น (dict เพิ่มค่าด้วย d[key] = value, set ใช้ .add())",
+    "IndexError": "หยิบตำแหน่งที่ไม่มีอยู่ list ที่มี n ตัวใช้ index ได้ 0 ถึง n-1 เท่านั้น ถ้าวนด้วย range(len(x)) ไม่ต้อง +1 และ pop() จาก list ว่างไม่ได้",
+    "KeyError": "ไม่มี key นี้ใน dict ตรวจตัวสะกดและตัวพิมพ์เล็ก-ใหญ่ของ key ให้ตรง หรือใช้ d.get(key, ค่าแทน) / ถามด้วย if key in d: ก่อน · ถ้าเกิดจาก set.remove(x) แปลว่าไม่มี x ใน set ให้ใช้ .discard(x) แทน",
+    "ZeroDivisionError": "หารด้วยศูนย์ไม่ได้ เช่น หาค่าเฉลี่ยของ list ว่าง (len = 0) ตรวจค่าตัวหาร",
+    "EOFError": "โค้ดเรียก input() มากกว่าที่โจทย์ให้ค่าไว้ ตรวจลำดับและจำนวน input() ให้ตรงกับโจทย์ ถ้าอยู่ในลูป ตรวจว่าลูปหยุดเมื่อควรหยุด (break หรือเงื่อนไข while)",
+    "KeyboardInterrupt": "ยกเลิกการป้อนค่า",
+    "InfiniteLoopError": "โค้ดทำงานนานเกินไป น่าจะเป็นลูปไม่รู้จบ ตรวจว่าในลูป while มีบรรทัดที่เปลี่ยนค่าที่ใช้ในเงื่อนไข (เช่น n -= 1, tries += 1) หรือมี break เมื่อควรหยุด",
+}
+
+class InfiniteLoopError(Exception):
+    pass
+
+_MAX_LINES = 1500000
+_MAX_SEC = 5.0
+_MAX_OUT = 60000
+
+_CLOCK = {"t0": 0.0}
+def _make_tracer():
+    st = {"n": 0, "t0": time.time()}
+    _CLOCK["st"] = st
+    def local(frame, event, arg):
+        if event == "line":
+            st["n"] += 1
+            if st["n"] > _MAX_LINES or (st["n"] % 5000 == 0 and time.time() - st["t0"] > _MAX_SEC):
+                raise InfiniteLoopError("โค้ดวนซ้ำนานเกินไป ระบบหยุดให้แล้ว")
+        return local
+    def glob(frame, event, arg):
+        if frame.f_code.co_filename == "<cell>":
+            return local
+        return None
+    return glob
+
+class _Tee(io.TextIOBase):
+    def __init__(self, *bufs):
+        self.bufs = bufs
+        self.n = 0
+    def write(self, s):
+        if self.n < _MAX_OUT:
+            part = s[: _MAX_OUT - self.n]
+            for b in self.bufs:
+                b.write(part)
+            self.n += len(part)
+            if self.n >= _MAX_OUT:
+                for b in self.bufs:
+                    b.write("\n… (ผลลัพธ์ยาวเกินไป ตัดส่วนที่เหลือ)\n")
+        return len(s)
+
+def _fmt_err(e):
+    name = type(e).__name__
+    line = None
+    if isinstance(e, SyntaxError) and e.filename == "<cell>":
+        line = e.lineno
+        msg = e.msg or ""
+    else:
+        for fr in traceback.extract_tb(e.__traceback__):
+            if fr.filename == "<cell>":
+                line = fr.lineno
+        msg = str(e)
+    hint = _HINTS.get(name) or (_HINTS["SyntaxError"] if isinstance(e, SyntaxError) else "")
+    return {"type": name, "msg": msg, "line": line, "hint": hint}
+
+def _run(code, stdin_list, allow_prompt, preset=None):
+    disp = io.StringIO()     # what the student sees (includes prompts and typed values)
+    plain = io.StringIO()    # only what print() wrote, for checking
+    lines = list(stdin_list)
+    echoes = []
+    def _input(prompt=""):
+        p = str(prompt)
+        disp.write(p)
+        if lines:
+            v = lines.pop(0)
+        elif allow_prompt:
+            v = js.window.prompt(p if p else "input()")
+            if "st" in _CLOCK:
+                _CLOCK["st"]["t0"] = time.time()   # waiting for the user is not looping
+            if v is None:
+                raise KeyboardInterrupt("ยกเลิกการป้อนค่า")
+        else:
+            raise EOFError("input() ถูกเรียกมากกว่าจำนวนค่าที่ป้อนไว้")
+        v = str(v)
+        echoes.append(v)
+        disp.write("\x00" + v + "\x01\n")
+        return v
+    ns = {"__name__": "__main__", "__builtins__": builtins, "input": _input}
+    if preset:
+        ns.update(copy.deepcopy(preset))
+    old_out, old_err = sys.stdout, sys.stderr
+    sys.stdout = _Tee(disp, plain)
+    sys.stderr = _Tee(disp, plain)
+    err = None
+    try:
+        code_obj = compile(code, "<cell>", "exec")
+        sys.settrace(_make_tracer())
+        try:
+            exec(code_obj, ns)
+        finally:
+            sys.settrace(None)
+    except BaseException as e:
+        err = _fmt_err(e)
+    finally:
+        sys.stdout, sys.stderr = old_out, old_err
+    return ns, disp.getvalue(), plain.getvalue(), err
+
+def run_cell(code, stdin_json, preset_json="null"):
+    ns, disp, plain, err = _run(code, json.loads(stdin_json), True, json.loads(preset_json))
+    return json.dumps({"out": disp, "err": err}, ensure_ascii=False)
+
+# ---------- helpers available to checkers ----------
+_NUM = re.compile(r"-?\d{1,3}(?:,\d{3})+(?:\.\d+)?|-?\d+(?:\.\d+)?")
+def nums(out):
+    res = []
+    for m in _NUM.findall(out):
+        try:
+            res.append(float(m.replace(",", "")))
+        except Exception:
+            pass
+    return res
+def has_num(out, x, tol=0.006):
+    return any(abs(n - x) <= tol for n in nums(out))
+def close(a, b, tol=0.006):
+    try:
+        if isinstance(a, bool):
+            return False
+        return abs(float(a) - float(b)) <= tol
+    except Exception:
+        return False
+def is_type(ns, name, t):
+    return name in ns and type(ns[name]) is t
+def fmt2(x):
+    return format(x, ",.2f")
+def uses(code, *words):
+    return all(re.search(r"\b" + re.escape(w) + r"\b", code) for w in words)
+def defines(code, name):
+    return re.search(r"^\s*" + re.escape(name) + r"\s*=", code, re.M) is not None
+
+def fn_ok(ns, name):
+    return callable(ns.get(name))
+def show(x):
+    if isinstance(x, float):
+        t = repr(round(x, 4))
+    else:
+        t = repr(x)
+    return t if len(t) <= 160 else t[:157] + "..."
+def _call(ns, name, a, kw, deep):
+    f = ns.get(name)
+    if not callable(f):
+        return None, "ยังไม่ได้สร้างฟังก์ชัน " + name + "() หรือสะกดชื่อไม่ตรงโจทย์"
+    if deep:
+        a = copy.deepcopy(a); kw = copy.deepcopy(kw)
+    old = sys.stdout
+    sys.stdout = io.StringIO()
+    try:
+        sys.settrace(_make_tracer())
+        try:
+            v = f(*a, **kw)
+        finally:
+            sys.settrace(None)
+    except BaseException as e:
+        info = _fmt_err(e)
+        where = (" บรรทัดที่ " + str(info["line"])) if info["line"] else ""
+        return None, "ฟังก์ชันหยุดทำงาน: " + info["type"] + where + " " + info["msg"] + (" · " + info["hint"] if info["hint"] else "")
+    finally:
+        sys.stdout = old
+    if v is None:
+        return None, "ฟังก์ชันคืนค่า None (ลืม return หรือใช้ print แทน return)"
+    return v, None
+def call(ns, name, *a, **kw):
+    return _call(ns, name, a, kw, True)
+def call_raw(ns, name, *a, **kw):
+    return _call(ns, name, a, kw, False)
+
+def _strip_preset(code, preset):
+    """Blank out top-level `name = <literal>` lines for names the test injects,
+    so the checker can swap in another dataset. Line numbers stay the same."""
+    if not preset:
+        return code
+    import ast
+    try:
+        tree = ast.parse(code)
+    except SyntaxError:
+        return code
+    lines = code.split("\n")
+    for node in tree.body:
+        if (isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name)
+                and node.targets[0].id in preset and isinstance(node.value, (ast.List, ast.Dict, ast.Tuple, ast.Set))):
+            for k in range(node.lineno - 1, node.end_lineno):
+                lines[k] = ""
+    return "\n".join(lines)
+
+def check_ex(code, tests_json, check_src):
+    import random
+    tests = json.loads(tests_json)
+    g = dict(globals())
+    exec(check_src, g)
+    check = g["check"]
+    results = []
+    for t in tests:
+        fixed = t.get("randint")
+        orig = (random.randint, random.randrange)
+        if fixed is not None:
+            random.randint = lambda a, b, _v=fixed: _v
+            random.randrange = lambda *a, _v=fixed, **k: _v
+        try:
+            ns, disp, plain, err = _run(_strip_preset(code, t.get("preset")), t.get("inputs", []), False, t.get("preset"))
+        finally:
+            random.randint, random.randrange = orig
+        item = {"name": t.get("name", ""), "inputs": t.get("inputs", []), "out": disp, "err": err, "items": []}
+        if err is None:
+            try:
+                for lab, ok, why in check(ns, plain, t, code):
+                    item["items"].append({"label": lab, "ok": bool(ok), "why": why})
+            except Exception as e:
+                item["items"].append({"label": "ตรวจไม่สำเร็จ: " + type(e).__name__ + " " + str(e), "ok": False, "why": "ตรวจชื่อตัวแปรและชนิดข้อมูลให้ตรงตามโจทย์"})
+        results.append(item)
+    return json.dumps(results, ensure_ascii=False)
+</script>
+
+
+<script>
+/* ======================================================
+   Config
+   ====================================================== */
+const PYODIDE_INDEX = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/";
+const STORE = "pfds69_s4v2_";
+function sget(k){ try{ return localStorage.getItem(STORE+k); }catch(e){ return null; } }
+function sset(k,v){ try{ localStorage.setItem(STORE+k,v); }catch(e){} }
+
+/* ---------- progress registry: every saved value has a getter and a setter ---------- */
+const PROG = {
+  items: {},
+  reg(k, get, set){ this.items[k] = {get, set}; },
+  dump(){ const d = {}; for (const k in this.items){ const v = this.items[k].get(); if (v !== null && v !== undefined) d[k] = v; } return d; },
+  load(d){ let n = 0; for (const k in d){ const it = this.items[k]; if (it && typeof d[k] === 'string'){ it.set(d[k]); sset(k, d[k]); n++; } } return n; }
+};
+
+/* ---------- data used by 📦 cells, exercise 3 and the Workshop ---------- */
+const ORDERS = [
+  {id:"WH-1001", region:"ตะวันออก", weight:120, distance:35,  cost:450,  hours:20},
+  {id:"WH-1002", region:"กลาง",     weight:45,  distance:120, cost:280,  hours:30},
+  {id:"WH-1003", region:"เหนือ",    weight:300, distance:650, cost:2150, hours:52},
+  {id:"WH-1004", region:"ตะวันออก", weight:80,  distance:18,  cost:290,  hours:12},
+  {id:"WH-1005", region:"อีสาน",    weight:210, distance:480, cost:1620, hours:40},
+  {id:"WH-1006", region:"กลาง",     weight:15,  distance:95,  cost:180,  hours:26},
+  {id:"WH-1007", region:"ใต้",      weight:160, distance:820, cost:2400, hours:60},
+  {id:"WH-1008", region:"ตะวันออก", weight:60,  distance:42,  cost:300,  hours:34},
+  {id:"WH-1009", region:"อีสาน",    weight:95,  distance:390, cost:980,  hours:38},
+  {id:"WH-1010", region:"กลาง",     weight:250, distance:110, cost:900,  hours:22}
+];
+/* Python literal of ORDERS, shown at the top of 📦 boxes and exercise starters */
+const ORDERS_PY = 'orders = [\n' + ORDERS.map(o=>'    {' + ['id','region','weight','distance','cost','hours'].map(c=>`"${c}": ${typeof o[c]==='string' ? '"'+o[c]+'"' : o[c]}`).join(', ') + '},').join('\n') + '\n]\n';
+const ORDERS_B = [
+  {id:"WH-2001", region:"ใต้",      weight:40,  distance:700, cost:1500, hours:48},
+  {id:"WH-2002", region:"กลาง",     weight:90,  distance:60,  cost:350,  hours:18},
+  {id:"WH-2003", region:"ใต้",      weight:200, distance:910, cost:2900, hours:70},
+  {id:"WH-2004", region:"ตะวันตก",  weight:30,  distance:150, cost:420,  hours:28},
+  {id:"WH-2005", region:"กลาง",     weight:75,  distance:85,  cost:330,  hours:16},
+  {id:"WH-2006", region:"กลาง",     weight:12,  distance:40,  cost:150,  hours:10}
+];
+
+/* ======================================================
+   Exercises: starter, tests, Python checker
+   check(ns, out, t, code) -> list of (label, ok, why)
+   function exercises: t["args"]; call(ns, name, ...) returns (value, error)
+   out = only what print() wrote (prompts and typed inputs removed)
+   t   = the test case: t["inputs"], t.get("preset"), t.get("randint")
+   ====================================================== */
+const EXERCISES = [
+{
+  id:"ex1",
+  title:"แลกธนบัตรและเหรียญ",
+  time:"12 นาที",
+  topic:"for · list · dict · // %",
+  desc:"พนักงานเก็บเงินปลายทางต้องทอนเงินให้ใช้<b>ธนบัตรและเหรียญน้อยชิ้นที่สุด</b> ให้รับจำนวนเงิน (จำนวนเต็ม) เก็บใน <code>amount</code> แล้ว\n  <ul class=\"tight\"><li>ใช้ list <code>notes = [1000, 500, 100, 50, 20, 10, 5, 1]</code> และวนลูป<b>จากค่ามากไปน้อย</b></li>\n  <li>เก็บผลใน dict ชื่อ <code>change</code> โดย key คือมูลค่า value คือจำนวนชิ้น <b>เก็บเฉพาะชนิดที่ใช้ (จำนวน &gt; 0)</b></li>\n  <li>แสดงบรรทัดละชนิด เช่น <b>1000 บาท: 3</b></li></ul>",
+  expect:"จำนวนเงิน (บาท): 3875\n1000 บาท: 3\n500 บาท: 1\n100 บาท: 3\n50 บาท: 1\n20 บาท: 1\n5 บาท: 1",
+  starter:"",
+  hints:["จำนวนชิ้นของแต่ละชนิดคือ amount // note และเงินที่เหลือคือ amount % note", "สร้าง change = {} ก่อนลูป แล้วในลูป: count = amount // note ถ้า count > 0 ให้ change[note] = count", "อย่าลืมอัปเดตเงินที่เหลือ amount = amount % note ในทุกรอบ"],
+  tests:[{"name": "3,875 บาท", "inputs": ["3875"]}, {"name": "1,999 บาท", "inputs": ["1999"]}, {"name": "20 บาท", "inputs": ["20"]}, {"name": "7 บาท", "inputs": ["7"]}, {"name": "2,000 บาท", "inputs": ["2000"]}],
+  check:"\ndef check(ns, out, t, code):\n    a = int(t[\"inputs\"][0]); want = {}\n    for n in [1000, 500, 100, 50, 20, 10, 5, 1]:\n        if a // n > 0:\n            want[n] = a // n\n        a = a % n\n    lines = [nums(l) for l in out.splitlines()]\n    shown = all([float(k), float(v)] in lines for k, v in want.items())\n    return [\n        (\"change = \" + str(want), ns.get(\"change\") == want, \"เก็บเฉพาะชนิดที่จำนวน > 0 และ key เป็นตัวเลข (int)\"),\n        (\"แสดงครบทุกชนิดที่ใช้ บรรทัดละชนิด\", shown, \"เช่น print(f\\\"{note} บาท: {count}\\\") ในลูป\"),\n        (\"ใช้ for\", uses(code, \"for\"), \"วนลูป notes ด้วย for note in notes:\"),\n    ]\n"
+},
+{
+  id:"ex2",
+  title:"โจทย์ท้าทาย: เกมทายตัวเลข",
+  time:"20 นาที",
+  topic:"while · break · random",
+  desc:"ให้คอมพิวเตอร์สุ่มเลข 1–100 ด้วย <code>import random</code> และ <code>secret = random.randint(1, 100)</code> แล้วให้ผู้เล่นทายได้<b>ไม่เกิน 7 ครั้ง</b>\n  <ul class=\"tight\"><li>ใช้ <code>while</code> รับเลขที่ทาย และนับจำนวนครั้งที่ทายใน <code>tries</code></li>\n  <li>ทายมากกว่า แสดง <b>มากไป</b> · ทายน้อยกว่า แสดง <b>น้อยไป</b></li>\n  <li>ทายถูก แสดง <b>ถูกต้อง! ทายไป … ครั้ง</b> แล้ว <code>break</code> ออกจากลูปทันที</li>\n  <li>ทายครบ 7 ครั้งแล้วยังไม่ถูก แสดง <b>หมดสิทธิ์ เลขที่ถูกคือ …</b></li></ul>\n  <div class=\"muted\">ตอนกด ▶ รัน เลขจะสุ่มจริง ระบบจะเปิดหน้าต่างให้พิมพ์เลขที่ทายทีละครั้ง ส่วนตอนตรวจคำตอบ ระบบจะกำหนดเลขลับเองเพื่อทดสอบ</div>",
+  expect:"ทายเลข 1-100: 50\nมากไป\nทายเลข 1-100: 25\nน้อยไป\nทายเลข 1-100: 42\nถูกต้อง! ทายไป 3 ครั้ง",
+  starter:"",
+  hints:["เริ่ม tries = 0 แล้ว while tries < 7: ในลูปรับ guess = int(input(\"ทายเลข 1-100: \")) และ tries += 1", "ใช้ if guess > secret: / elif guess < secret: / else: แล้วใน else ให้ print ถูกต้อง และ break", "หลังจบลูป ถ้า guess != secret แปลว่าทายครบ 7 ครั้งแล้วยังไม่ถูก ให้แสดง หมดสิทธิ์ พร้อม secret"],
+  tests:[{"name": "เลขลับ 42 ทายถูกครั้งที่ 3", "inputs": ["50", "25", "42"], "randint": 42}, {"name": "เลขลับ 7 ทายถูกครั้งแรก", "inputs": ["7"], "randint": 7}, {"name": "เลขลับ 99 ทายผิด 7 ครั้ง", "inputs": ["1", "2", "3", "4", "5", "6", "8"], "randint": 99}, {"name": "เลขลับ 64 ทายถูกครั้งที่ 7 พอดี (ขอบ)", "inputs": ["50", "75", "62", "68", "65", "63", "64"], "randint": 64}],
+  check:"\ndef check(ns, out, t, code):\n    sec = t[\"randint\"]; g = [int(x) for x in t[\"inputs\"]]\n    win = sec in g\n    n = g.index(sec) + 1 if win else 7\n    res = [\n        (\"secret มาจาก random.randint\", ns.get(\"secret\") == sec and uses(code, \"randint\"), \"secret = random.randint(1, 100)\"),\n        (\"tries = \" + str(n), ns.get(\"tries\") == n, \"tries += 1 ทุกครั้งที่รับค่า และหยุดทันทีเมื่อทายถูก\"),\n        (\"ใช้ while\", uses(code, \"while\"), \"โจทย์ให้ฝึกใช้ while\"),\n    ]\n    hi = sum(1 for x in g[:n] if x > sec); lo = sum(1 for x in g[:n] if x < sec)\n    res.append((\"แสดง มากไป \" + str(hi) + \" ครั้ง และ น้อยไป \" + str(lo) + \" ครั้ง\", out.count(\"มากไป\") == hi and out.count(\"น้อยไป\") == lo, \"เทียบ guess กับ secret ทุกรอบ\"))\n    if win:\n        res.append((\"แสดง ถูกต้อง! ทายไป \" + str(n) + \" ครั้ง\", \"ถูกต้อง\" in out and has_num(out, n), \"print(f'ถูกต้อง! ทายไป {tries} ครั้ง') แล้ว break\"))\n        res.append((\"ไม่แสดง หมดสิทธิ์\", \"หมดสิทธิ์\" not in out, \"หลังจบลูปให้ตรวจก่อนว่ายังไม่ถูกจึงแสดง หมดสิทธิ์\"))\n    else:\n        res.append((\"แสดง หมดสิทธิ์ และเลขที่ถูก \" + str(sec), \"หมดสิทธิ์\" in out and has_num(out, sec), \"แสดง secret ด้วย\"))\n        res.append((\"ไม่แสดง ถูกต้อง\", \"ถูกต้อง\" not in out, \"ทายผิดทั้ง 7 ครั้ง\"))\n    return res\n"
+},
+{
+  id:"ex4",
+  title:"📦 ตรวจออเดอร์ส่งล่าช้าแยกตามภูมิภาค",
+  time:"20 นาที",
+  topic:"list of dict · set · dict เก็บค่ามากสุด",
+  desc:"ข้อมูล <code>orders</code> (ออเดอร์ 10 รายการในหน้า <b>list of dict</b>) พิมพ์ไว้ให้แล้วบนสุดของกล่อง ให้เขียนโค้ดต่อด้านล่าง<b>โดยไม่แก้ข้อมูล</b> (ตอนตรวจคำตอบ ระบบจะสลับไปใช้ข้อมูลชุดอื่นด้วย) ออเดอร์ที่ใช้เวลาส่ง (<code>hours</code>) <b>เกิน 36 ชั่วโมง</b> ถือว่าล่าช้า ให้หา\n  <ol class=\"steps\"><li><code>late_regions</code> <b>set</b> ของภูมิภาคที่มีออเดอร์ล่าช้าอย่างน้อย 1 รายการ</li>\n  <li><code>late_weight</code> น้ำหนักรวม (กก.) ของออเดอร์ที่ล่าช้า</li>\n  <li><code>max_hours</code> dict ของแต่ละภูมิภาค เก็บ<b>ชั่วโมงส่งที่นานที่สุด</b>ของภูมิภาคนั้น เช่น <code>{\"ตะวันออก\": 34, ...}</code></li></ol>\n  แล้วแสดงทั้ง 3 ค่า (แสดง max_hours บรรทัดละภูมิภาค) <span class=\"muted\">ลำดับของสมาชิกใน set อาจไม่ตรงกับตัวอย่าง</span>",
+  expect:"ภูมิภาคที่มีออเดอร์ล่าช้า: {'เหนือ', 'อีสาน', 'ใต้'}\nน้ำหนักรวมของออเดอร์ล่าช้า 765 กก.\nตะวันออก: ส่งนานที่สุด 34 ชั่วโมง\nกลาง: ส่งนานที่สุด 30 ชั่วโมง\nเหนือ: ส่งนานที่สุด 52 ชั่วโมง\nอีสาน: ส่งนานที่สุด 40 ชั่วโมง\nใต้: ส่งนานที่สุด 60 ชั่วโมง",
+  starter:"",
+  hints:["สร้างก่อนลูป: late_regions = set(), late_weight = 0, max_hours = {}", "ในลูป ถ้า o[\"hours\"] > 36: ให้ late_regions.add(o[\"region\"]) และ late_weight += o[\"weight\"] (set ตัดภูมิภาคซ้ำให้เอง)", "max_hours: ถ้ายังไม่มีภูมิภาคนี้ใน dict หรือชั่วโมงของออเดอร์นี้มากกว่าค่าที่เก็บไว้ ให้ max_hours[r] = o[\"hours\"] แล้ววนแสดงด้วย for r, h in max_hours.items():"],
+  tests:[{"name": "ข้อมูล 10 ออเดอร์ในหน้าเรียน", "inputs": [], "preset": {"orders": [{"id": "WH-1001", "region": "ตะวันออก", "weight": 120, "distance": 35, "cost": 450, "hours": 20}, {"id": "WH-1002", "region": "กลาง", "weight": 45, "distance": 120, "cost": 280, "hours": 30}, {"id": "WH-1003", "region": "เหนือ", "weight": 300, "distance": 650, "cost": 2150, "hours": 52}, {"id": "WH-1004", "region": "ตะวันออก", "weight": 80, "distance": 18, "cost": 290, "hours": 12}, {"id": "WH-1005", "region": "อีสาน", "weight": 210, "distance": 480, "cost": 1620, "hours": 40}, {"id": "WH-1006", "region": "กลาง", "weight": 15, "distance": 95, "cost": 180, "hours": 26}, {"id": "WH-1007", "region": "ใต้", "weight": 160, "distance": 820, "cost": 2400, "hours": 60}, {"id": "WH-1008", "region": "ตะวันออก", "weight": 60, "distance": 42, "cost": 300, "hours": 34}, {"id": "WH-1009", "region": "อีสาน", "weight": 95, "distance": 390, "cost": 980, "hours": 38}, {"id": "WH-1010", "region": "กลาง", "weight": 250, "distance": 110, "cost": 900, "hours": 22}]}}, {"name": "ข้อมูลชุดอื่น 6 ออเดอร์", "inputs": [], "preset": {"orders": [{"id": "WH-2001", "region": "ใต้", "weight": 40, "distance": 700, "cost": 1500, "hours": 48}, {"id": "WH-2002", "region": "กลาง", "weight": 90, "distance": 60, "cost": 350, "hours": 18}, {"id": "WH-2003", "region": "ใต้", "weight": 200, "distance": 910, "cost": 2900, "hours": 70}, {"id": "WH-2004", "region": "ตะวันตก", "weight": 30, "distance": 150, "cost": 420, "hours": 28}, {"id": "WH-2005", "region": "กลาง", "weight": 75, "distance": 85, "cost": 330, "hours": 16}, {"id": "WH-2006", "region": "กลาง", "weight": 12, "distance": 40, "cost": 150, "hours": 10}]}}],
+  check:"\ndef check(ns, out, t, code):\n    O = t[\"preset\"][\"orders\"]\n    lr = set(o[\"region\"] for o in O if o[\"hours\"] > 36)\n    lw = sum(o[\"weight\"] for o in O if o[\"hours\"] > 36)\n    mh = {}\n    for o in O:\n        if o[\"region\"] not in mh or o[\"hours\"] > mh[o[\"region\"]]:\n            mh[o[\"region\"]] = o[\"hours\"]\n    lines = [nums(l) for l in out.splitlines()]\n    shown = all(any(r in l for l in out.splitlines() if has_num(l, h)) for r, h in mh.items())\n    return [\n        (\"late_regions เป็น set = \" + str(sorted(lr)), isinstance(ns.get(\"late_regions\"), set) and ns.get(\"late_regions\") == lr, \"สร้างด้วย set() แล้ว .add(ภูมิภาค) เมื่อ hours > 36\"),\n        (\"late_weight = \" + str(lw), close(ns.get(\"late_weight\"), lw), \"รวม weight เฉพาะออเดอร์ที่ hours > 36\"),\n        (\"max_hours = \" + str(mh), ns.get(\"max_hours\") == mh, \"ถ้ายังไม่มี key ให้เก็บค่าแรกไว้ก่อน แล้วค่อยเทียบว่ามากกว่าหรือไม่\"),\n        (\"แสดงน้ำหนักรวมและชั่วโมงสูงสุดทุกภูมิภาค\", has_num(out, lw) and shown, \"print late_weight และวนแสดง max_hours บรรทัดละภูมิภาค\"),\n    ]\n",
+  preset:true
+},
+{
+  id:"ex5",
+  title:"ฟังก์ชันค่าขนส่ง",
+  time:"7 นาที",
+  topic:"def · return · default parameter",
+  desc:"เขียนฟังก์ชัน <code>ship_cost(weight, km, per_km=5)</code> ที่<b>คืนค่า</b>ค่าขนส่งของออเดอร์ 1 รายการ\n  <ul class=\"tight\"><li>ค่าขนส่ง = <b>100</b> + น้ำหนัก (กก.) × <b>2</b> + ระยะทาง (กม.) × <code>per_km</code></li>\n  <li><code>per_km</code> มีค่าเริ่มต้นเป็น <b>5</b> บาทต่อกิโลเมตร</li>\n  <li>ฟังก์ชันต้อง <code>return</code> ค่า ไม่ใช่ <code>print</code></li></ul>",
+  expect:"print(ship_cost(120, 35))      → 515\nprint(ship_cost(50, 10, 8))    → 280\nprint(ship_cost(50, 10, per_km=8)) → 280",
+  starter:"",
+  hints:["บรรทัดแรก: def ship_cost(weight, km, per_km=5):", "บรรทัดที่สอง (ย่อหน้า): return 100 + weight * 2 + km * per_km", "ลองเรียกเองก่อนตรวจ: print(ship_cost(120, 35)) ควรได้ 515"],
+  tests:[{"name": "ship_cost(120, 35)", "args": [[120, 35], {}]}, {"name": "ship_cost(50, 10, 8)", "args": [[50, 10, 8], {}]}, {"name": "ship_cost(0, 0)", "args": [[0, 0], {}]}, {"name": "ship_cost(weight=80, km=20, per_km=3)", "args": [[], {"weight": 80, "km": 20, "per_km": 3}]}],
+  check:"\ndef check(ns, out, t, code):\n    inp = t[\"args\"]\n    a, kw = inp\n    v = dict(weight=None, km=None, per_km=5)\n    names = [\"weight\", \"km\", \"per_km\"]\n    for i, x in enumerate(a): v[names[i]] = x\n    v.update(kw)\n    exp = 100 + v[\"weight\"] * 2 + v[\"km\"] * v[\"per_km\"]\n    got, err = call(ns, \"ship_cost\", *a, **kw)\n    return [\n        (\"มีฟังก์ชัน ship_cost()\", fn_ok(ns, \"ship_cost\"), \"สร้างด้วย def ship_cost(weight, km, per_km=5):\"),\n        (\"คืนค่า \" + show(exp), err is None and close(got, exp), err or (\"ได้ \" + show(got) + \" ตรวจสูตรและค่าเริ่มต้น per_km=5\")),\n    ]\n"
+},
+{
+  id:"ex6",
+  title:"นับออเดอร์ที่ส่งล่าช้า",
+  time:"8 นาที",
+  topic:"loop ในฟังก์ชัน · default parameter",
+  desc:"เขียนฟังก์ชัน <code>count_late(hours, limit=36)</code> รับลิสต์ชั่วโมงที่ใช้ส่งของแต่ละออเดอร์ แล้ว<b>คืนค่าจำนวนออเดอร์ที่ใช้เวลามากกว่า</b> <code>limit</code> ชั่วโมง\n  <ul class=\"tight\"><li>ส่งพอดี <code>limit</code> ชั่วโมงถือว่า<b>ไม่ล่าช้า</b></li><li>ถ้าลิสต์ว่าง <code>[]</code> ให้คืนค่า 0</li></ul>",
+  expect:"print(count_late([30, 40, 36, 50]))       → 2\nprint(count_late([30, 40, 36, 50], 24))   → 4",
+  starter:"",
+  hints:["เริ่ม count = 0 แล้ววนลูป for h in hours:", "if h > limit: count += 1", "return count ต้องอยู่นอกลูป (ย่อหน้าเท่ากับ for) ดูโจทย์จับผิดข้อ 3 ในหน้า 🐞"],
+  tests:[{"name": "[30, 40, 36, 50]", "args": [[[30, 40, 36, 50]], {}]}, {"name": "[30, 40, 36, 50] limit=24", "args": [[[30, 40, 36, 50], 24], {}]}, {"name": "[36, 36] (ขอบ)", "args": [[[36, 36]], {}]}, {"name": "[] (ลิสต์ว่าง)", "args": [[[]], {}]}, {"name": "[48, 20, 72] limit=48", "args": [[[48, 20, 72]], {"limit": 48}]}],
+  check:"\ndef check(ns, out, t, code):\n    inp = t[\"args\"]\n    a, kw = inp\n    lim = a[1] if len(a) > 1 else kw.get(\"limit\", 36)\n    exp = len([h for h in a[0] if h > lim])\n    got, err = call(ns, \"count_late\", *a, **kw)\n    return [\n        (\"มีฟังก์ชัน count_late()\", fn_ok(ns, \"count_late\"), \"def count_late(hours, limit=36):\"),\n        (\"คืนค่า \" + show(exp), err is None and close(got, exp), err or (\"ได้ \" + show(got) + \" ใช้ > (มากกว่า) และวาง return นอกลูป\")),\n    ]\n"
+},
+{
+  id:"ex9",
+  title:"สรุปน้ำหนักพัสดุด้วย built-in functions",
+  time:"10 นาที",
+  topic:"len · sum · max · min · round · sorted",
+  desc:"เขียนฟังก์ชัน <code>summary(weights)</code> รับลิสต์น้ำหนักพัสดุ (มีอย่างน้อย 1 ค่า) แล้ว<b>คืนค่าเป็น dict</b> 6 คีย์ โดย<b>ใช้ built-in functions</b> ไม่ต้องเขียนลูปเอง\n  <ul class=\"tight\"><li><code>\"count\"</code> จำนวนพัสดุ · <code>\"total\"</code> น้ำหนักรวม</li>\n  <li><code>\"mean\"</code> น้ำหนักเฉลี่ย ปัดทศนิยม 2 ตำแหน่งด้วย <code>round</code></li>\n  <li><code>\"heaviest\"</code> หนักที่สุด · <code>\"lightest\"</code> เบาที่สุด</li>\n  <li><code>\"sorted\"</code> ลิสต์น้ำหนักเรียงจาก<b>มากไปน้อย</b> (ลิสต์ที่ส่งเข้ามาต้องไม่ถูกเปลี่ยน)</li></ul>",
+  expect:"print(summary([120, 45, 300, 80, 210]))\n→ {'count': 5, 'total': 755, 'mean': 151.0, 'heaviest': 300, 'lightest': 45, 'sorted': [300, 210, 120, 80, 45]}",
+  starter:"",
+  hints:["count ใช้ len(weights) · total ใช้ sum(weights) · heaviest/lightest ใช้ max() และ min()", "mean = round(sum(weights) / len(weights), 2) และ sorted(weights, reverse=True) ได้ลิสต์ใหม่เรียงมากไปน้อย", "return {\"count\": ..., \"total\": ..., \"mean\": ..., \"heaviest\": ..., \"lightest\": ..., \"sorted\": ...} (สะกดคีย์ให้ตรง)"],
+  tests:[{"name": "[120, 45, 300, 80, 210]", "args": [120, 45, 300, 80, 210]}, {"name": "[7] (ค่าเดียว)", "args": [7]}, {"name": "[12.5, 3.25, 40, 3.25] (ทศนิยม มีค่าซ้ำ)", "args": [12.5, 3.25, 40, 3.25]}, {"name": "[10, 20, 25] (เฉลี่ยมีเศษ)", "args": [10, 20, 25]}],
+  check:"\ndef check(ns, out, t, code):\n    w = list(t[\"args\"])\n    exp = {\"count\": len(w), \"total\": sum(w), \"mean\": round(sum(w) / len(w), 2), \"heaviest\": max(w), \"lightest\": min(w), \"sorted\": sorted(w, reverse=True)}\n    data = list(w)\n    got, err = call_raw(ns, \"summary\", data)\n    isd = err is None and isinstance(got, dict)\n    res = [(\"คืนค่าเป็น dict\", isd, err or (\"ได้ \" + show(got) + \" ต้อง return เป็น dict\"))]\n    for k in [\"count\", \"total\", \"mean\", \"heaviest\", \"lightest\", \"sorted\"]:\n        if k == \"sorted\":\n            ok = isd and got.get(k) == exp[k]\n        else:\n            ok = isd and k in got and close(got[k], exp[k])\n        res.append(('[\"' + k + '\"] = ' + show(exp[k]), ok, (\"ไม่มีคีย์ \\\"\" + k + \"\\\"\" if isd and k not in got else (\"ได้ \" + show(got.get(k)) if isd else \"\"))))\n    res.append((\"ลิสต์ที่ส่งเข้าไปไม่ถูกเปลี่ยน\", err is None and data == w, \"ใช้ sorted(weights, reverse=True) ซึ่งคืนลิสต์ใหม่\"))\n    res.append((\"ใช้ built-in len · sum · max · min · round · sorted\", uses(code, \"len\", \"sum\", \"max\", \"min\", \"round\", \"sorted\"), \"โจทย์ให้ฝึกใช้ built-in functions\"))\n    return res\n"
+},
+{
+  id:"ex7",
+  title:"ยอดหยิบสินค้ารายคน",
+  time:"15 นาที",
+  topic:"nested loop · list of dict",
+  desc:"ข้อมูลพนักงานเป็น <b>list of dict</b> แต่ละ dict มีคีย์ <code>\"name\"</code> (ชื่อ) และ <code>\"picks\"</code> (<b>ลิสต์ตัวเลข</b> จำนวนชิ้นที่หยิบได้ในแต่ละวัน <b>จำนวนวันอาจไม่เท่ากัน</b> และอาจเป็นลิสต์ว่าง) เขียนฟังก์ชัน 2 ตัว\n  <ul class=\"tight\"><li><code>person_totals(staff)</code> คืนค่า<b>ลิสต์ยอดรวม</b>ของแต่ละคน ตามลำดับในลิสต์</li>\n  <li><code>count_pass(staff, target=360)</code> คืนค่า<b>จำนวนคน</b>ที่ยอดรวมถึงเป้า (มากกว่าหรือเท่ากับ <code>target</code>)</li></ul>",
+  expect:"staff = [{\"name\": \"สมชาย\", \"picks\": [120, 135, 110]},\n         {\"name\": \"สุดา\",   \"picks\": [150, 140, 160]},\n         {\"name\": \"วิชัย\",   \"picks\": [90, 100, 95]}]\nprint(person_totals(staff))      → [365, 450, 285]\nprint(count_pass(staff))         → 2\nprint(count_pass(staff, 400))    → 1",
+  starter:"",
+  hints:["person_totals: result = [] แล้วลูปนอก for p in staff: ตั้ง total = 0 แล้วลูปใน for x in p[\"picks\"]: total += x", "หลังจบลูปใน ให้ result.append(total) แล้ว return result หลังจบลูปนอก", "count_pass เรียกใช้ person_totals(staff) ที่เขียนไว้แล้วได้เลย แล้วนับค่าที่ >= target"],
+  tests:[{"name": "3 คน 3 วัน", "args": {"t": "a", "tg": null}}, {"name": "3 คน 3 วัน target=400", "args": {"t": "a", "tg": 400}}, {"name": "4 คน 5 วัน", "args": {"t": "b", "tg": null}}, {"name": "ยอดพอดีเป้า 360 (ขอบ)", "args": {"t": "c", "tg": null}}, {"name": "จำนวนวันไม่เท่ากัน มีคนที่ picks ว่าง target=100", "args": {"t": "d", "tg": 100}}],
+  check:"\ndef check(ns, out, t, code):\n    inp = t[\"args\"]\n    T = {\"a\": [(\"สมชาย\", [120, 135, 110]), (\"สุดา\", [150, 140, 160]), (\"วิชัย\", [90, 100, 95])],\n         \"b\": [(\"มาลี\", [70, 80, 75, 90, 60]), (\"ประยุทธ\", [50, 60, 55, 65, 70]), (\"อรทัย\", [100, 95, 85, 90, 80]), (\"ธนา\", [72, 72, 72, 72, 72])],\n         \"c\": [(\"นภา\", [120, 120, 120]), (\"กิตติ\", [120, 120, 119])],\n         \"d\": [(\"ชาตรี\", [100]), (\"ใหม่\", []), (\"เก่ง\", [40, 30, 20, 10])]}\n    staff = [{\"name\": n, \"picks\": list(v)} for n, v in T[inp[\"t\"]]]\n    tg = inp[\"tg\"]\n    tot = [sum(v) for n, v in T[inp[\"t\"]]]\n    tgv = 360 if tg is None else tg\n    np_ = len([x for x in tot if x >= tgv])\n    g1, e1 = call(ns, \"person_totals\", staff)\n    if tg is None:\n        g2, e2 = call(ns, \"count_pass\", staff); lab = \"count_pass(staff)\"\n    else:\n        g2, e2 = call(ns, \"count_pass\", staff, tg); lab = \"count_pass(staff, \" + str(tg) + \")\"\n    return [\n        (\"person_totals(staff) คืนค่า \" + show(tot), e1 is None and isinstance(g1, list) and len(g1) == len(tot) and all(close(a, b) for a, b in zip(g1, tot)), e1 or (\"ได้ \" + show(g1) + \" ตรวจว่า total = 0 อยู่ในลูปนอก และลูปในวน p[\\\"picks\\\"]\")),\n        (lab + \" คืนค่า \" + show(np_), e2 is None and close(g2, np_), e2 or (\"ได้ \" + show(g2) + \" ใช้ >= target และค่าเริ่มต้น target=360\")),\n    ]\n"
+},
+{
+  id:"ex8",
+  title:"โจทย์ท้าทาย: สรุปน้ำหนักกล่องในแต่ละออเดอร์",
+  time:"20 นาที",
+  topic:"nested loop · list of dict · dict · default parameter",
+  desc:"ออเดอร์เก็บเป็น <b>list of dict</b> แต่ละ dict มีคีย์ <code>\"id\"</code> (รหัสออเดอร์) และ <code>\"boxes\"</code> (<b>ลิสต์น้ำหนักกล่อง</b> เป็นกิโลกรัม จำนวนกล่องไม่เท่ากัน และอาจเป็นลิสต์ว่าง) เขียนฟังก์ชัน 3 ตัว\n  <ul class=\"tight\"><li><code>order_weights(shipments)</code> คืนค่า <b>dict</b> ที่ key คือรหัสออเดอร์ value คือน้ำหนักรวมของกล่องในออเดอร์นั้น (ไม่มีกล่องได้ 0)</li>\n  <li><code>count_heavy(shipments, limit=25)</code> คืนค่า<b>จำนวนกล่องทั้งหมด</b>ที่หนัก<b>เกิน</b> <code>limit</code> (มากกว่า ไม่รวมเท่ากับ)</li>\n  <li><code>heaviest_order(shipments)</code> คืนค่า<b>รหัสออเดอร์</b>ที่น้ำหนักรวมมากที่สุด ถ้าเท่ากันให้ตอบออเดอร์ที่มาก่อน (มีอย่างน้อย 1 ออเดอร์เสมอ)</li>\n  <li>ห้ามแก้ข้อมูลที่ส่งเข้ามา</li></ul>",
+  expect:"shipments = [{\"id\": \"WH-1001\", \"boxes\": [12, 30, 8]},\n             {\"id\": \"WH-1002\", \"boxes\": [25, 25]},\n             {\"id\": \"WH-1003\", \"boxes\": [40, 5, 18, 27]},\n             {\"id\": \"WH-1004\", \"boxes\": []}]\nprint(order_weights(shipments))\n→ {'WH-1001': 50, 'WH-1002': 50, 'WH-1003': 90, 'WH-1004': 0}\nprint(count_heavy(shipments))       → 3\nprint(count_heavy(shipments, 10))   → 7\nprint(heaviest_order(shipments))    → WH-1003",
+  starter:"",
+  hints:["order_weights: result = {} แล้ว for s in shipments: ตั้ง total = 0 วนลูปใน for b in s[\"boxes\"]: total += b แล้ว result[s[\"id\"]] = total", "count_heavy: count = 0 แล้วใช้ nested loop แบบเดียวกัน ถ้า b > limit ให้ count += 1 (ใช้ > ไม่ใช่ >=)", "heaviest_order: เรียก w = order_weights(shipments) แล้วหาค่ามากสุดแบบหน้า list of dict เช่น best = shipments[0][\"id\"] วน for s in shipments: ถ้า w[s[\"id\"]] > w[best] ให้ best = s[\"id\"] (ใช้ > จึงได้ออเดอร์ที่มาก่อนเมื่อเท่ากัน)"],
+  tests:[{"name": "ข้อมูลในโจทย์", "args": {"t": "a", "lim": null}}, {"name": "ข้อมูลในโจทย์ limit=10", "args": {"t": "a", "lim": 10}}, {"name": "6 ออเดอร์ ชุดอื่น", "args": {"t": "b", "lim": null}}, {"name": "น้ำหนักรวมเท่ากัน (ต้องตอบออเดอร์ที่มาก่อน) limit=20", "args": {"t": "c", "lim": 20}}, {"name": "ออเดอร์เดียว ไม่มีกล่อง", "args": {"t": "d", "lim": null}}],
+  check:"\ndef check(ns, out, t, code):\n    import copy\n    inp = t[\"args\"]\n    T = {\"a\": [(\"WH-1001\", [12, 30, 8]), (\"WH-1002\", [25, 25]), (\"WH-1003\", [40, 5, 18, 27]), (\"WH-1004\", [])],\n         \"b\": [(\"WH-2001\", [5, 5, 5]), (\"WH-2002\", [60]), (\"WH-2003\", [26, 26, 2]), (\"WH-2004\", [25, 24.5]), (\"WH-2005\", []), (\"WH-2006\", [30, 31, 1])],\n         \"c\": [(\"WH-3001\", [10, 30]), (\"WH-3002\", [20, 20]), (\"WH-3003\", [39])],\n         \"d\": [(\"WH-4001\", [])]}\n    data = [{\"id\": i, \"boxes\": list(b)} for i, b in T[inp[\"t\"]]]\n    keep = copy.deepcopy(data)\n    lim = inp[\"lim\"]; lv = 25 if lim is None else lim\n    ew = {i: sum(b) for i, b in T[inp[\"t\"]]}\n    eh = len([x for i, b in T[inp[\"t\"]] for x in b if x > lv])\n    best = T[inp[\"t\"]][0][0]\n    for i, b in T[inp[\"t\"]]:\n        if ew[i] > ew[best]:\n            best = i\n    g1, e1 = call(ns, \"order_weights\", data)\n    if lim is None:\n        g2, e2 = call(ns, \"count_heavy\", data); lab = \"count_heavy(shipments)\"\n    else:\n        g2, e2 = call(ns, \"count_heavy\", data, lim); lab = \"count_heavy(shipments, \" + str(lim) + \")\"\n    g3, e3 = call(ns, \"heaviest_order\", data)\n    okw = e1 is None and isinstance(g1, dict) and set(g1) == set(ew) and all(close(g1[k], ew[k]) for k in ew)\n    return [\n        (\"order_weights(shipments) คืนค่า \" + show(ew), okw, e1 or (\"ได้ \" + show(g1) + \" ตรวจว่า total = 0 อยู่ในลูปนอก และทุกออเดอร์มี key (ไม่มีกล่องได้ 0)\")),\n        (lab + \" คืนค่า \" + show(eh), e2 is None and close(g2, eh), e2 or (\"ได้ \" + show(g2) + \" นับกล่องที่ b > limit ทุกออเดอร์ และค่าเริ่มต้น limit=25\")),\n        (\"heaviest_order(shipments) คืนค่า \" + show(best), e3 is None and g3 == best, e3 or (\"ได้ \" + show(g3) + \" ต้อง return รหัสออเดอร์ (ถ้าเท่ากันเอาออเดอร์ที่มาก่อน)\")),\n        (\"ข้อมูลที่ส่งเข้าไปไม่ถูกแก้\", data == keep, \"อย่าแก้ลิสต์ boxes หรือ dict ของออเดอร์\"),\n    ]\n"
+},
+{
+  id:"ws1",
+  title:"ดึงคอลัมน์และค่าเฉลี่ย",
+  time:"10 นาที",
+  topic:"def · return · list of dict",
+  desc:"เขียนฟังก์ชัน 2 ตัว<ul class=\"tight\"><li><code>column(data, key)</code> คืนค่า<b>ลิสต์</b>ของค่า <code>key</code> จากทุกออเดอร์ใน <code>data</code> ตามลำดับ เช่น <code>column(orders, \"weight\")</code> → <code>[120, 45, 300, …]</code></li><li><code>mean(nums)</code> คืนค่าเฉลี่ยของลิสต์ตัวเลข</li></ul>แล้วเรียกใช้กับ <code>orders</code> แสดงจำนวนออเดอร์ น้ำหนักรวม (ใช้ <code>sum(column(...))</code>) และค่าขนส่งเฉลี่ย ทศนิยม 2 ตำแหน่ง",
+  expect:"ออเดอร์วันนี้ 10 รายการ\nน้ำหนักรวม 1,335 กก.\nค่าขนส่งเฉลี่ย 955.00 บาท",
+  starter:"",
+  hints:["def column(data, key): สร้าง result = [] แล้ว for o in data: result.append(o[key]) และ return result หลังจบลูป", "def mean(nums): return sum(nums) / len(nums)", "print(f\"ค่าขนส่งเฉลี่ย {mean(column(orders, 'cost')):,.2f} บาท\")"],
+  tests:[{"name": "ข้อมูล 2 วันในหน้าเรียน", "inputs": [], "preset": {"orders": [{"id": "WH-1001", "region": "ตะวันออก", "weight": 120, "distance": 35, "cost": 450, "hours": 20}, {"id": "WH-1002", "region": "กลาง", "weight": 45, "distance": 120, "cost": 280, "hours": 30}, {"id": "WH-1003", "region": "เหนือ", "weight": 300, "distance": 650, "cost": 2150, "hours": 52}, {"id": "WH-1004", "region": "ตะวันออก", "weight": 80, "distance": 18, "cost": 290, "hours": 12}, {"id": "WH-1005", "region": "อีสาน", "weight": 210, "distance": 480, "cost": 1620, "hours": 40}, {"id": "WH-1006", "region": "กลาง", "weight": 15, "distance": 95, "cost": 180, "hours": 26}, {"id": "WH-1007", "region": "ใต้", "weight": 160, "distance": 820, "cost": 2400, "hours": 60}, {"id": "WH-1008", "region": "ตะวันออก", "weight": 60, "distance": 42, "cost": 300, "hours": 34}, {"id": "WH-1009", "region": "อีสาน", "weight": 95, "distance": 390, "cost": 980, "hours": 38}, {"id": "WH-1010", "region": "กลาง", "weight": 250, "distance": 110, "cost": 900, "hours": 22}], "orders_b": [{"id": "WH-2001", "region": "ใต้", "weight": 40, "distance": 700, "cost": 1500, "hours": 48}, {"id": "WH-2002", "region": "กลาง", "weight": 90, "distance": 60, "cost": 350, "hours": 18}, {"id": "WH-2003", "region": "ใต้", "weight": 200, "distance": 910, "cost": 2900, "hours": 70}, {"id": "WH-2004", "region": "ตะวันตก", "weight": 30, "distance": 150, "cost": 420, "hours": 28}, {"id": "WH-2005", "region": "กลาง", "weight": 75, "distance": 85, "cost": 330, "hours": 16}, {"id": "WH-2006", "region": "กลาง", "weight": 12, "distance": 40, "cost": 150, "hours": 10}]}}, {"name": "สลับข้อมูล 2 วัน", "inputs": [], "preset": {"orders": [{"id": "WH-2001", "region": "ใต้", "weight": 40, "distance": 700, "cost": 1500, "hours": 48}, {"id": "WH-2002", "region": "กลาง", "weight": 90, "distance": 60, "cost": 350, "hours": 18}, {"id": "WH-2003", "region": "ใต้", "weight": 200, "distance": 910, "cost": 2900, "hours": 70}, {"id": "WH-2004", "region": "ตะวันตก", "weight": 30, "distance": 150, "cost": 420, "hours": 28}, {"id": "WH-2005", "region": "กลาง", "weight": 75, "distance": 85, "cost": 330, "hours": 16}, {"id": "WH-2006", "region": "กลาง", "weight": 12, "distance": 40, "cost": 150, "hours": 10}], "orders_b": [{"id": "WH-1001", "region": "ตะวันออก", "weight": 120, "distance": 35, "cost": 450, "hours": 20}, {"id": "WH-1002", "region": "กลาง", "weight": 45, "distance": 120, "cost": 280, "hours": 30}, {"id": "WH-1003", "region": "เหนือ", "weight": 300, "distance": 650, "cost": 2150, "hours": 52}, {"id": "WH-1004", "region": "ตะวันออก", "weight": 80, "distance": 18, "cost": 290, "hours": 12}, {"id": "WH-1005", "region": "อีสาน", "weight": 210, "distance": 480, "cost": 1620, "hours": 40}, {"id": "WH-1006", "region": "กลาง", "weight": 15, "distance": 95, "cost": 180, "hours": 26}, {"id": "WH-1007", "region": "ใต้", "weight": 160, "distance": 820, "cost": 2400, "hours": 60}, {"id": "WH-1008", "region": "ตะวันออก", "weight": 60, "distance": 42, "cost": 300, "hours": 34}, {"id": "WH-1009", "region": "อีสาน", "weight": 95, "distance": 390, "cost": 980, "hours": 38}, {"id": "WH-1010", "region": "กลาง", "weight": 250, "distance": 110, "cost": 900, "hours": 22}]}}],
+  check:"\ndef check(ns, out, t, code):\n    O = t[\"preset\"][\"orders\"]; B = t[\"preset\"][\"orders_b\"]\n    c1, e1 = call(ns, \"column\", O, \"weight\")\n    c2, e2 = call(ns, \"column\", B, \"id\")\n    m, e3 = call(ns, \"mean\", [2, 4, 9])\n    tw = sum(o[\"weight\"] for o in O); mc = sum(o[\"cost\"] for o in O) / len(O)\n    return [\n        (\"column(data, \\\"weight\\\")\", e1 is None and c1 == [o[\"weight\"] for o in O], e1 or (\"ได้ \" + show(c1))),\n        (\"column(ข้อมูลอีกวัน, \\\"id\\\")\", e2 is None and c2 == [o[\"id\"] for o in B], e2 or (\"ได้ \" + show(c2) + \" ใช้พารามิเตอร์ data ไม่ใช่ orders\")),\n        (\"mean([2, 4, 9]) = 5.0\", e3 is None and close(m, 5), e3 or (\"ได้ \" + show(m))),\n        (\"แสดงจำนวน น้ำหนักรวม และค่าขนส่งเฉลี่ย\", has_num(out, len(O)) and has_num(out, tw) and fmt2(mc) in out, \"print ทั้ง 3 ค่า (เฉลี่ยใช้ :,.2f)\"),\n    ]\n",
+  ws:true,
+  preset:true
+},
+{
+  id:"ws2",
+  title:"ออเดอร์ที่ส่งล่าช้า",
+  time:"10 นาที",
+  topic:"default parameter · กรอง",
+  desc:"ต่อจากขั้นที่ 1 เขียนฟังก์ชัน <code>late_ids(data, limit=36)</code> คืนค่า<b>ลิสต์รหัสออเดอร์</b>ที่ใช้เวลาส่ง (<code>hours</code>) <b>มากกว่า</b> <code>limit</code> ตามลำดับในข้อมูล<ul class=\"tight\"><li>เรียกแบบไม่ส่ง limit แล้วแสดง <code>ส่งล่าช้า … ออเดอร์ (…%)</code> ทศนิยม 1 ตำแหน่ง และรายการรหัส</li><li>เรียกอีกครั้งด้วย <code>limit=48</code> แล้วแสดงว่าถ้าใช้เกณฑ์ 48 ชั่วโมง จะล่าช้ากี่ออเดอร์</li></ul>",
+  expect:"...\nส่งล่าช้า 4 ออเดอร์ (40.0%)\n['WH-1003', 'WH-1005', 'WH-1007', 'WH-1009']\nถ้าใช้เกณฑ์ 48 ชั่วโมง ล่าช้า 2 ออเดอร์",
+  starter:"",
+  hints:["ในฟังก์ชัน: result = [] แล้ว for o in data: if o[\"hours\"] > limit: result.append(o[\"id\"])", "late = late_ids(orders) แล้วร้อยละ = len(late) / len(orders) * 100", "เกณฑ์ใหม่: len(late_ids(orders, limit=48))"],
+  tests:[{"name": "ข้อมูล 2 วันในหน้าเรียน", "inputs": [], "preset": {"orders": [{"id": "WH-1001", "region": "ตะวันออก", "weight": 120, "distance": 35, "cost": 450, "hours": 20}, {"id": "WH-1002", "region": "กลาง", "weight": 45, "distance": 120, "cost": 280, "hours": 30}, {"id": "WH-1003", "region": "เหนือ", "weight": 300, "distance": 650, "cost": 2150, "hours": 52}, {"id": "WH-1004", "region": "ตะวันออก", "weight": 80, "distance": 18, "cost": 290, "hours": 12}, {"id": "WH-1005", "region": "อีสาน", "weight": 210, "distance": 480, "cost": 1620, "hours": 40}, {"id": "WH-1006", "region": "กลาง", "weight": 15, "distance": 95, "cost": 180, "hours": 26}, {"id": "WH-1007", "region": "ใต้", "weight": 160, "distance": 820, "cost": 2400, "hours": 60}, {"id": "WH-1008", "region": "ตะวันออก", "weight": 60, "distance": 42, "cost": 300, "hours": 34}, {"id": "WH-1009", "region": "อีสาน", "weight": 95, "distance": 390, "cost": 980, "hours": 38}, {"id": "WH-1010", "region": "กลาง", "weight": 250, "distance": 110, "cost": 900, "hours": 22}], "orders_b": [{"id": "WH-2001", "region": "ใต้", "weight": 40, "distance": 700, "cost": 1500, "hours": 48}, {"id": "WH-2002", "region": "กลาง", "weight": 90, "distance": 60, "cost": 350, "hours": 18}, {"id": "WH-2003", "region": "ใต้", "weight": 200, "distance": 910, "cost": 2900, "hours": 70}, {"id": "WH-2004", "region": "ตะวันตก", "weight": 30, "distance": 150, "cost": 420, "hours": 28}, {"id": "WH-2005", "region": "กลาง", "weight": 75, "distance": 85, "cost": 330, "hours": 16}, {"id": "WH-2006", "region": "กลาง", "weight": 12, "distance": 40, "cost": 150, "hours": 10}]}}, {"name": "สลับข้อมูล 2 วัน", "inputs": [], "preset": {"orders": [{"id": "WH-2001", "region": "ใต้", "weight": 40, "distance": 700, "cost": 1500, "hours": 48}, {"id": "WH-2002", "region": "กลาง", "weight": 90, "distance": 60, "cost": 350, "hours": 18}, {"id": "WH-2003", "region": "ใต้", "weight": 200, "distance": 910, "cost": 2900, "hours": 70}, {"id": "WH-2004", "region": "ตะวันตก", "weight": 30, "distance": 150, "cost": 420, "hours": 28}, {"id": "WH-2005", "region": "กลาง", "weight": 75, "distance": 85, "cost": 330, "hours": 16}, {"id": "WH-2006", "region": "กลาง", "weight": 12, "distance": 40, "cost": 150, "hours": 10}], "orders_b": [{"id": "WH-1001", "region": "ตะวันออก", "weight": 120, "distance": 35, "cost": 450, "hours": 20}, {"id": "WH-1002", "region": "กลาง", "weight": 45, "distance": 120, "cost": 280, "hours": 30}, {"id": "WH-1003", "region": "เหนือ", "weight": 300, "distance": 650, "cost": 2150, "hours": 52}, {"id": "WH-1004", "region": "ตะวันออก", "weight": 80, "distance": 18, "cost": 290, "hours": 12}, {"id": "WH-1005", "region": "อีสาน", "weight": 210, "distance": 480, "cost": 1620, "hours": 40}, {"id": "WH-1006", "region": "กลาง", "weight": 15, "distance": 95, "cost": 180, "hours": 26}, {"id": "WH-1007", "region": "ใต้", "weight": 160, "distance": 820, "cost": 2400, "hours": 60}, {"id": "WH-1008", "region": "ตะวันออก", "weight": 60, "distance": 42, "cost": 300, "hours": 34}, {"id": "WH-1009", "region": "อีสาน", "weight": 95, "distance": 390, "cost": 980, "hours": 38}, {"id": "WH-1010", "region": "กลาง", "weight": 250, "distance": 110, "cost": 900, "hours": 22}]}}],
+  check:"\ndef check(ns, out, t, code):\n    O = t[\"preset\"][\"orders\"]; B = t[\"preset\"][\"orders_b\"]\n    a, e1 = call(ns, \"late_ids\", B)\n    b, e2 = call(ns, \"late_ids\", B, 24)\n    li = [o[\"id\"] for o in O if o[\"hours\"] > 36]\n    return [\n        (\"late_ids(ข้อมูลอีกวัน)\", e1 is None and a == [o[\"id\"] for o in B if o[\"hours\"] > 36], e1 or (\"ได้ \" + show(a))),\n        (\"late_ids(ข้อมูลอีกวัน, 24)\", e2 is None and b == [o[\"id\"] for o in B if o[\"hours\"] > 24], e2 or (\"ได้ \" + show(b) + \" ใช้ > limit\")),\n        (\"แสดงร้อยละ \" + format(len(li) / len(O) * 100, \".1f\") + \"%\", format(len(li) / len(O) * 100, \".1f\") in out, \"f\\\"{rate:.1f}%\\\"\"),\n        (\"แสดงจำนวนตามเกณฑ์ 48 ชั่วโมง\", \"48\" in out and has_num(out, len([o for o in O if o[\"hours\"] > 48])), \"len(late_ids(orders, limit=48))\"),\n    ]\n",
+  ws:true,
+  preset:true,
+  prev:"ws1"
+},
+{
+  id:"ws3",
+  title:"สรุปรายภูมิภาค (ฟังก์ชันเดียวใช้ได้หลายคอลัมน์)",
+  time:"12 นาที",
+  topic:"dict สะสม · พารามิเตอร์ key",
+  desc:"ต่อจากขั้นที่ 2 เขียนฟังก์ชัน <code>sum_by_region(data, key)</code> คืนค่า <b>dict</b> ที่ key คือภูมิภาค value คือผลรวมของคอลัมน์ <code>key</code> ในภูมิภาคนั้น<ul class=\"tight\"><li>เรียกครั้งที่ 1 ด้วย <code>\"cost\"</code> ได้ค่าขนส่งรวมรายภูมิภาค</li><li>เรียกครั้งที่ 2 ด้วย <code>\"weight\"</code> ได้น้ำหนักรวมรายภูมิภาค (ฟังก์ชันเดิม ไม่ต้องเขียนใหม่)</li></ul>แล้ววนลูปแสดงบรรทัดละภูมิภาค",
+  expect:"...\nตะวันออก: ค่าขนส่ง 1,040 บาท น้ำหนัก 260 กก.\nกลาง: ค่าขนส่ง 1,360 บาท น้ำหนัก 310 กก.\nเหนือ: ค่าขนส่ง 2,150 บาท น้ำหนัก 300 กก.\nอีสาน: ค่าขนส่ง 2,600 บาท น้ำหนัก 305 กก.\nใต้: ค่าขนส่ง 2,400 บาท น้ำหนัก 160 กก.",
+  starter:"",
+  hints:["ในฟังก์ชัน: result = {} แล้ว for o in data: r = o[\"region\"] และ result[r] = result.get(r, 0) + o[key]", "cost_r = sum_by_region(orders, \"cost\") และ weight_r = sum_by_region(orders, \"weight\")", "for r, c in cost_r.items(): print(f\"{r}: ค่าขนส่ง {c:,} บาท น้ำหนัก {weight_r[r]} กก.\")"],
+  tests:[{"name": "ข้อมูล 2 วันในหน้าเรียน", "inputs": [], "preset": {"orders": [{"id": "WH-1001", "region": "ตะวันออก", "weight": 120, "distance": 35, "cost": 450, "hours": 20}, {"id": "WH-1002", "region": "กลาง", "weight": 45, "distance": 120, "cost": 280, "hours": 30}, {"id": "WH-1003", "region": "เหนือ", "weight": 300, "distance": 650, "cost": 2150, "hours": 52}, {"id": "WH-1004", "region": "ตะวันออก", "weight": 80, "distance": 18, "cost": 290, "hours": 12}, {"id": "WH-1005", "region": "อีสาน", "weight": 210, "distance": 480, "cost": 1620, "hours": 40}, {"id": "WH-1006", "region": "กลาง", "weight": 15, "distance": 95, "cost": 180, "hours": 26}, {"id": "WH-1007", "region": "ใต้", "weight": 160, "distance": 820, "cost": 2400, "hours": 60}, {"id": "WH-1008", "region": "ตะวันออก", "weight": 60, "distance": 42, "cost": 300, "hours": 34}, {"id": "WH-1009", "region": "อีสาน", "weight": 95, "distance": 390, "cost": 980, "hours": 38}, {"id": "WH-1010", "region": "กลาง", "weight": 250, "distance": 110, "cost": 900, "hours": 22}], "orders_b": [{"id": "WH-2001", "region": "ใต้", "weight": 40, "distance": 700, "cost": 1500, "hours": 48}, {"id": "WH-2002", "region": "กลาง", "weight": 90, "distance": 60, "cost": 350, "hours": 18}, {"id": "WH-2003", "region": "ใต้", "weight": 200, "distance": 910, "cost": 2900, "hours": 70}, {"id": "WH-2004", "region": "ตะวันตก", "weight": 30, "distance": 150, "cost": 420, "hours": 28}, {"id": "WH-2005", "region": "กลาง", "weight": 75, "distance": 85, "cost": 330, "hours": 16}, {"id": "WH-2006", "region": "กลาง", "weight": 12, "distance": 40, "cost": 150, "hours": 10}]}}, {"name": "สลับข้อมูล 2 วัน", "inputs": [], "preset": {"orders": [{"id": "WH-2001", "region": "ใต้", "weight": 40, "distance": 700, "cost": 1500, "hours": 48}, {"id": "WH-2002", "region": "กลาง", "weight": 90, "distance": 60, "cost": 350, "hours": 18}, {"id": "WH-2003", "region": "ใต้", "weight": 200, "distance": 910, "cost": 2900, "hours": 70}, {"id": "WH-2004", "region": "ตะวันตก", "weight": 30, "distance": 150, "cost": 420, "hours": 28}, {"id": "WH-2005", "region": "กลาง", "weight": 75, "distance": 85, "cost": 330, "hours": 16}, {"id": "WH-2006", "region": "กลาง", "weight": 12, "distance": 40, "cost": 150, "hours": 10}], "orders_b": [{"id": "WH-1001", "region": "ตะวันออก", "weight": 120, "distance": 35, "cost": 450, "hours": 20}, {"id": "WH-1002", "region": "กลาง", "weight": 45, "distance": 120, "cost": 280, "hours": 30}, {"id": "WH-1003", "region": "เหนือ", "weight": 300, "distance": 650, "cost": 2150, "hours": 52}, {"id": "WH-1004", "region": "ตะวันออก", "weight": 80, "distance": 18, "cost": 290, "hours": 12}, {"id": "WH-1005", "region": "อีสาน", "weight": 210, "distance": 480, "cost": 1620, "hours": 40}, {"id": "WH-1006", "region": "กลาง", "weight": 15, "distance": 95, "cost": 180, "hours": 26}, {"id": "WH-1007", "region": "ใต้", "weight": 160, "distance": 820, "cost": 2400, "hours": 60}, {"id": "WH-1008", "region": "ตะวันออก", "weight": 60, "distance": 42, "cost": 300, "hours": 34}, {"id": "WH-1009", "region": "อีสาน", "weight": 95, "distance": 390, "cost": 980, "hours": 38}, {"id": "WH-1010", "region": "กลาง", "weight": 250, "distance": 110, "cost": 900, "hours": 22}]}}],
+  check:"\ndef check(ns, out, t, code):\n    O = t[\"preset\"][\"orders\"]; B = t[\"preset\"][\"orders_b\"]\n    def ref(D, k):\n        r = {}\n        for o in D:\n            r[o[\"region\"]] = r.get(o[\"region\"], 0) + o[k]\n        return r\n    a, e1 = call(ns, \"sum_by_region\", B, \"cost\")\n    b, e2 = call(ns, \"sum_by_region\", B, \"hours\")\n    rc = ref(O, \"cost\")\n    return [\n        (\"sum_by_region(ข้อมูลอีกวัน, \\\"cost\\\")\", e1 is None and a == ref(B, \"cost\"), e1 or (\"ได้ \" + show(a))),\n        (\"sum_by_region(ข้อมูลอีกวัน, \\\"hours\\\")\", e2 is None and b == ref(B, \"hours\"), e2 or (\"ได้ \" + show(b) + \" ใช้ o[key] ไม่ใช่ o[\\\"cost\\\"]\")),\n        (\"แสดงครบทุกภูมิภาค\", all(r in out for r in rc) and all(has_num(out, v) for v in rc.values()), \"วนลูป dict แล้ว print\"),\n    ]\n",
+  ws:true,
+  preset:true,
+  prev:"ws2"
+},
+{
+  id:"ws4",
+  title:"รายงานประจำวันในฟังก์ชันเดียว",
+  time:"15 นาที",
+  topic:"ฟังก์ชันเรียกฟังก์ชัน · หาค่ามากสุดใน dict",
+  desc:"ต่อจากขั้นที่ 3 เขียนฟังก์ชัน <code>daily_report(data)</code> ที่<b>แสดง</b>รายงานของข้อมูล 1 วัน โดย<b>เรียกใช้ฟังก์ชันจากขั้นที่ 1–3</b><ul class=\"tight\"><li>จำนวนออเดอร์ และน้ำหนักรวม</li><li>ค่าขนส่งเฉลี่ย ทศนิยม 2 ตำแหน่ง</li><li>จำนวนและร้อยละของออเดอร์ที่ล่าช้า (เกณฑ์ 36 ชั่วโมง)</li><li>ภูมิภาคที่ค่าขนส่งรวมสูงที่สุด (หาค่ามากสุดจาก dict ที่ได้จาก <code>sum_by_region</code>)</li></ul>แล้วเรียก <code>daily_report(orders)</code> และ <code>daily_report(orders_b)</code>",
+  expect:"===== รายงานประจำวัน =====\nออเดอร์ 10 รายการ น้ำหนักรวม 1,335 กก.\nค่าขนส่งเฉลี่ย 955.00 บาท\nส่งล่าช้า 4 ออเดอร์ (40.0%)\nค่าขนส่งสูงสุด: อีสาน 2,600 บาท\n===== รายงานประจำวัน =====\nออเดอร์ 6 รายการ น้ำหนักรวม 447 กก.\nค่าขนส่งเฉลี่ย 941.67 บาท\nส่งล่าช้า 2 ออเดอร์ (33.3%)\nค่าขนส่งสูงสุด: ใต้ 4,400 บาท",
+  starter:"",
+  hints:["def daily_report(data): ในฟังก์ชันใช้ data ทุกที่ เช่น len(data), column(data, \"weight\"), late_ids(data)", "หาภูมิภาคสูงสุด: cost_r = sum_by_region(data, \"cost\") แล้ว top = None วน for r, c in cost_r.items(): ถ้า top is None หรือ c > cost_r[top] ให้ top = r", "ฟังก์ชันนี้ใช้ print ได้ (ไม่ต้อง return) เพราะหน้าที่ของมันคือแสดงรายงาน แล้วเรียก daily_report(orders) และ daily_report(orders_b) นอกฟังก์ชัน"],
+  tests:[{"name": "ข้อมูล 2 วันในหน้าเรียน", "inputs": [], "preset": {"orders": [{"id": "WH-1001", "region": "ตะวันออก", "weight": 120, "distance": 35, "cost": 450, "hours": 20}, {"id": "WH-1002", "region": "กลาง", "weight": 45, "distance": 120, "cost": 280, "hours": 30}, {"id": "WH-1003", "region": "เหนือ", "weight": 300, "distance": 650, "cost": 2150, "hours": 52}, {"id": "WH-1004", "region": "ตะวันออก", "weight": 80, "distance": 18, "cost": 290, "hours": 12}, {"id": "WH-1005", "region": "อีสาน", "weight": 210, "distance": 480, "cost": 1620, "hours": 40}, {"id": "WH-1006", "region": "กลาง", "weight": 15, "distance": 95, "cost": 180, "hours": 26}, {"id": "WH-1007", "region": "ใต้", "weight": 160, "distance": 820, "cost": 2400, "hours": 60}, {"id": "WH-1008", "region": "ตะวันออก", "weight": 60, "distance": 42, "cost": 300, "hours": 34}, {"id": "WH-1009", "region": "อีสาน", "weight": 95, "distance": 390, "cost": 980, "hours": 38}, {"id": "WH-1010", "region": "กลาง", "weight": 250, "distance": 110, "cost": 900, "hours": 22}], "orders_b": [{"id": "WH-2001", "region": "ใต้", "weight": 40, "distance": 700, "cost": 1500, "hours": 48}, {"id": "WH-2002", "region": "กลาง", "weight": 90, "distance": 60, "cost": 350, "hours": 18}, {"id": "WH-2003", "region": "ใต้", "weight": 200, "distance": 910, "cost": 2900, "hours": 70}, {"id": "WH-2004", "region": "ตะวันตก", "weight": 30, "distance": 150, "cost": 420, "hours": 28}, {"id": "WH-2005", "region": "กลาง", "weight": 75, "distance": 85, "cost": 330, "hours": 16}, {"id": "WH-2006", "region": "กลาง", "weight": 12, "distance": 40, "cost": 150, "hours": 10}]}}, {"name": "สลับข้อมูล 2 วัน", "inputs": [], "preset": {"orders": [{"id": "WH-2001", "region": "ใต้", "weight": 40, "distance": 700, "cost": 1500, "hours": 48}, {"id": "WH-2002", "region": "กลาง", "weight": 90, "distance": 60, "cost": 350, "hours": 18}, {"id": "WH-2003", "region": "ใต้", "weight": 200, "distance": 910, "cost": 2900, "hours": 70}, {"id": "WH-2004", "region": "ตะวันตก", "weight": 30, "distance": 150, "cost": 420, "hours": 28}, {"id": "WH-2005", "region": "กลาง", "weight": 75, "distance": 85, "cost": 330, "hours": 16}, {"id": "WH-2006", "region": "กลาง", "weight": 12, "distance": 40, "cost": 150, "hours": 10}], "orders_b": [{"id": "WH-1001", "region": "ตะวันออก", "weight": 120, "distance": 35, "cost": 450, "hours": 20}, {"id": "WH-1002", "region": "กลาง", "weight": 45, "distance": 120, "cost": 280, "hours": 30}, {"id": "WH-1003", "region": "เหนือ", "weight": 300, "distance": 650, "cost": 2150, "hours": 52}, {"id": "WH-1004", "region": "ตะวันออก", "weight": 80, "distance": 18, "cost": 290, "hours": 12}, {"id": "WH-1005", "region": "อีสาน", "weight": 210, "distance": 480, "cost": 1620, "hours": 40}, {"id": "WH-1006", "region": "กลาง", "weight": 15, "distance": 95, "cost": 180, "hours": 26}, {"id": "WH-1007", "region": "ใต้", "weight": 160, "distance": 820, "cost": 2400, "hours": 60}, {"id": "WH-1008", "region": "ตะวันออก", "weight": 60, "distance": 42, "cost": 300, "hours": 34}, {"id": "WH-1009", "region": "อีสาน", "weight": 95, "distance": 390, "cost": 980, "hours": 38}, {"id": "WH-1010", "region": "กลาง", "weight": 250, "distance": 110, "cost": 900, "hours": 22}]}}],
+  check:"\ndef check(ns, out, t, code):\n    res = [(\"มีฟังก์ชัน daily_report()\", fn_ok(ns, \"daily_report\"), \"def daily_report(data):\")]\n    for D in (t[\"preset\"][\"orders\"], t[\"preset\"][\"orders_b\"]):\n        rc = {}\n        for o in D:\n            rc[o[\"region\"]] = rc.get(o[\"region\"], 0) + o[\"cost\"]\n        top = max(rc, key=rc.get)\n        late = len([o for o in D if o[\"hours\"] > 36])\n        mc = sum(o[\"cost\"] for o in D) / len(D)\n        res.append((\"รายงานข้อมูล \" + str(len(D)) + \" ออเดอร์\", has_num(out, sum(o[\"weight\"] for o in D)) and fmt2(mc) in out\n                    and format(late / len(D) * 100, \".1f\") in out and top in out, \"เรียก daily_report กับข้อมูลทั้ง 2 วัน\"))\n    return res\n",
+  ws:true,
+  preset:true,
+  prev:"ws3"
+}
+];
+EXERCISES.forEach(e=>{ if (e.preset && !e.ws) e.starter = ORDERS_PY + '\n'; });
+const WS_STEPS = EXERCISES.filter(e=>e.ws);
+for (let k=EXERCISES.length-1; k>=0; k--) if (EXERCISES[k].ws) EXERCISES.splice(k,1);
+
+
+
+/* ======================================================
+   Pyodide loading
+   ====================================================== */
+let py = null, pyPromise = null;
+const statusEl = document.getElementById('pyStatus');
+function setStatus(kind, text){
+  statusEl.className = 'chip' + (kind==='ok' ? ' ok' : kind==='err' ? ' err' : '');
+  statusEl.textContent = text;
+}
+function loadScript(src){
+  return new Promise((res, rej)=>{ const s=document.createElement('script'); s.src=src; s.onload=res; s.onerror=rej; document.head.appendChild(s); });
+}
+function loadPy(){
+  if (pyPromise) return pyPromise;
+  pyPromise = (async ()=>{
+    setStatus('', '⏳ กำลังโหลด Python…');
+    if (typeof loadPyodide === 'undefined') await loadScript(PYODIDE_INDEX + 'pyodide.js');
+    const p = await loadPyodide({ indexURL: PYODIDE_INDEX });
+    p.runPython(document.getElementById('py-core').textContent);
+    py = p;
+    setStatus('ok', '🟢 Python พร้อมใช้งาน');
+    return p;
+  })().catch(e=>{
+    console.error(e);
+    pyPromise = null;
+    setStatus('err', '⚠️ โหลด Python ไม่สำเร็จ · กดเพื่อลองใหม่');
+    throw e;
+  });
+  return pyPromise;
+}
+statusEl.addEventListener('click', ()=>{ if (!py) loadPy().catch(()=>{}); });
+
+/* ======================================================
+   Editors
+   ====================================================== */
+function makeEditor(textarea, onRun){
+  if (window.CodeMirror){
+    const cm = CodeMirror.fromTextArea(textarea, {
+      mode:'python', lineNumbers:true, indentUnit:4, tabSize:4, viewportMargin:Infinity, lineWrapping:true,
+      extraKeys:{
+        'Ctrl-Enter':()=>onRun(), 'Cmd-Enter':()=>onRun(), 'Shift-Enter':()=>onRun(),
+        'Tab':(c)=>{ if (c.somethingSelected()) c.indentSelection('add'); else c.replaceSelection('    ','end'); }
+      }
+    });
+    return {
+      get:()=>cm.getValue(), set:(v)=>cm.setValue(v), refresh:()=>cm.refresh(),
+      mark:(n)=>{ cm.addLineClass(n-1,'background','cm-errline'); },
+      clearMarks:()=>{ for(let i=0;i<cm.lineCount();i++) cm.removeLineClass(i,'background','cm-errline'); }
+    };
+  }
+  textarea.classList.add('plain');
+  textarea.spellcheck = false;
+  textarea.addEventListener('keydown', e=>{
+    if ((e.ctrlKey||e.metaKey||e.shiftKey) && e.key==='Enter'){ e.preventDefault(); onRun(); }
+    else if (e.key==='Tab'){ e.preventDefault(); const s=textarea.selectionStart; textarea.setRangeText('    ', s, textarea.selectionEnd, 'end'); }
+  });
+  return { get:()=>textarea.value, set:(v)=>{textarea.value=v;}, refresh:()=>{}, mark:()=>{}, clearMarks:()=>{} };
+}
+const editorsByPage = {};
+function registerEditor(el, ed){
+  const page = el.closest('section.page');
+  if (!page) return;
+  (editorsByPage[page.id] = editorsByPage[page.id] || []).push(ed);
+}
+
+function esc(s){ return String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function renderOut(pre, text){
+  // \x00 value \x01 marks text that came from input()
+  pre.innerHTML = esc(text).replace(/\x00([\s\S]*?)\x01/g, '<span class="echo">$1</span>');
+}
+function renderErr(box, err, ed){
+  if (!err){ box.innerHTML=''; return; }
+  const where = err.line ? ` (บรรทัดที่ ${err.line})` : '';
+  box.innerHTML = `❌ <b>${esc(err.type)}</b>${where}: ${esc(err.msg)}` + (err.hint ? `<div class="hint">💡 ${esc(err.hint)}</div>` : '');
+  if (err.line && ed) ed.mark(err.line);
+}
+function stdinLines(ta){
+  if (!ta) return [];
+  const v = ta.value.replace(/\r/g,'');
+  if (v.trim()==='') return [];
+  return v.split('\n');
+}
+async function runCode(ed, stdinTa, outPre, errBox, btn, preset){
+  ed.clearMarks();
+  outPre.textContent = ''; errBox.innerHTML = '';
+  if (ed.get().trim() === ''){ outPre.textContent = '✏️ ยังไม่มีโค้ด พิมพ์โค้ดในกล่องก่อน แล้วกด ▶ รัน'; return; }
+  if (!py){
+    outPre.textContent = '⏳ กำลังโหลด Python ครั้งแรก รอสักครู่…';
+    try{ await loadPy(); }catch(e){ outPre.textContent=''; errBox.innerHTML='⚠️ โหลด Python ไม่สำเร็จ ตรวจการเชื่อมต่ออินเทอร์เน็ต แล้วกดปุ่มสถานะมุมขวาบนเพื่อลองใหม่'; return; }
+  }
+  if (btn){ btn.disabled = true; btn.textContent = '⏳ กำลังรัน'; }
+  outPre.textContent = '';
+  await new Promise(r=>setTimeout(r, 15));
+  try{
+    const fn = py.globals.get('run_cell');
+    const res = JSON.parse(fn(ed.get(), JSON.stringify(stdinLines(stdinTa)), JSON.stringify(preset || null)));
+    fn.destroy();
+    renderOut(outPre, res.out || (res.err ? '' : '(รันสำเร็จ ไม่มีผลลัพธ์ให้แสดง ลองใช้ print())'));
+    renderErr(errBox, res.err, ed);
+  }catch(e){
+    errBox.textContent = '⚠️ ' + e;
+  }finally{
+    if (btn){ btn.disabled = false; btn.textContent = '▶ รัน'; }
+  }
+}
+function usesInput(code){ return /\binput\s*\(/.test(code); }
+
+/* ---------- plain demo cells ---------- */
+const CELL_KEYS = Array.from({length: 400}, (_, i)=>i); // new STORE for this version, so plain order
+document.querySelectorAll('div.cell[data-label]').forEach((cell, i)=>{
+  const ta = cell.querySelector('textarea');
+  const original = ta.value;
+  const label = cell.dataset.label;
+  const stdin = cell.dataset.stdin;
+  const preset = cell.dataset.preset === 'orders' ? {orders: ORDERS} : null;
+  const bar = document.createElement('div');
+  bar.className = 'cell-bar';
+  bar.innerHTML = `<span class="lbl">${esc(label)}</span><button class="btn sm gray rst" title="เริ่มใหม่">↺ เริ่มใหม่</button><button class="btn sm run-btn run">▶ รัน</button>`;
+  cell.insertBefore(bar, ta);
+  // Only the "common errors" boxes (data-prefill) show code; every other box starts empty
+  // so students type along with the instructor's live coding.
+  const prefill = cell.hasAttribute('data-prefill');
+  // data-start-lines="N": show only the first N lines (sample data) so students type the rest
+  const startN = +(cell.dataset.startLines || 0);
+  const start = prefill ? original : cell.dataset.preset === 'orders' ? ORDERS_PY + '\n' : (startN ? original.split('\n').slice(0, startN).join('\n') + '\n\n' : '');
+  // Everything typed is kept in this browser (localStorage) and restored on reload.
+  const key = 'cell_' + CELL_KEYS[i]; // add new cells at the end of a page carefully: keys follow box order
+  const savedCode = sget(key + '_code');
+  ta.value = savedCode !== null ? savedCode : start;
+  let stdinTa = null;
+  const out = document.createElement('pre'); out.className='out';
+  const err = document.createElement('div'); err.className='errbox';
+  let ed;
+  const run = ()=>runCode(ed, stdinTa, out, err, bar.querySelector('.run'), preset);
+  ed = makeEditor(ta, run);
+  let saveT = null;
+  const persist = ()=>{ clearTimeout(saveT); saveT = setTimeout(()=>sset(key + '_code', ed.get()), 300); };
+  if (window.CodeMirror){ cell.querySelector('.CodeMirror').CodeMirror.on('change', persist); } else { ta.addEventListener('input', persist); }
+  cell.appendChild(out); cell.appendChild(err);
+  bar.querySelector('.run').onclick = run;
+  bar.querySelector('.rst').onclick = ()=>{ ed.set(start); ed.clearMarks(); out.textContent=''; err.innerHTML=''; if (stdinTa){ stdinTa.value = stdin || ''; sset(key + '_stdin', stdinTa.value); } sset(key + '_code', start); };
+  registerEditor(cell, ed);
+  PROG.reg(key + '_code', ()=>ed.get(), v=>{ ed.set(v); ed.clearMarks(); out.textContent=''; err.innerHTML=''; });
+  if (stdinTa) PROG.reg(key + '_stdin', ()=>stdinTa.value, v=>{ stdinTa.value = v; });
+});
+
+/* ======================================================
+   Exercise widgets
+   ====================================================== */
+const passed = {};
+const EDS = {};
+function gotoCard(id){
+  const c = document.getElementById('card_' + id); if (!c) return;
+  const pg = c.closest('section.page'); if (pg && !pg.classList.contains('active')) go(+pg.id.slice(1));
+  setTimeout(()=>c.scrollIntoView({behavior:'smooth', block:'start'}), 350);
+}
+function updateScore(){
+  const n = EXERCISES.filter(e=>passed[e.id]).length;
+  document.getElementById('exScore').textContent = `✍️ ${n}/${EXERCISES.length}`;
+  document.getElementById('exScore').className = 'chip' + (n===EXERCISES.length ? ' ok' : '');
+  document.getElementById('scoreboard').innerHTML = EXERCISES.map((e,i)=>
+    `<span class="${passed[e.id]?'pass':''}" onclick="gotoCard('${e.id}')">${passed[e.id]?'✅':'⬜'} ${e.ws ? '🛠️ ขั้น ' + (i - EXERCISES.filter(x=>!x.ws).length + 1) : 'ข้อ ' + (i+1)}</span>`).join('');
+}
+function buildExercise(ex, idx, host){
+  const card = document.createElement('div');
+  card.className = 'card ex'; card.id = 'card_' + ex.id;
+  if (ex.assignment){ card.className = ''; }
+  const needsInput = ex.tests.some(t=>t.inputs && t.inputs.length);
+  card.innerHTML = (ex.assignment ? '' : `
+    <div class="exhead"><span class="kicker">${ex.ws ? 'ขั้นที่' : 'ข้อ'} ${idx+1} · ${esc(ex.topic)}</span><span class="ex-time">⏱ ${esc(ex.time)}</span><span class="badge" data-badge>ยังไม่ผ่าน</span></div>
+    <h2>${esc(ex.title)}</h2>
+    <div>${ex.desc}</div>
+    <p style="margin:.6em 0 .2em"><b>ตัวอย่างผลลัพธ์</b> ${needsInput ? '<span class="muted">(ตัวสีส้มคือค่าที่ผู้ใช้พิมพ์)</span>' : ''}</p>
+    <div class="expect">${esc(ex.expect)}</div>`) + `
+    <div class="cell">
+      <div class="cell-bar"><span class="lbl">${ex.assignment ? esc(ex.title) : 'โค้ดของคุณ'}</span>${ex.preset ? '<span class="preset">📦 มีข้อมูล orders</span>' : ''}${ex.prev ? '<button class="btn sm gray cpy">📋 ใช้โค้ดจากขั้นก่อน</button>' : ''}<button class="btn sm gray rst">↺ เริ่มใหม่</button><button class="btn sm run-btn run">▶ รัน</button></div>
+      <textarea></textarea>
+      <pre class="out"></pre><div class="errbox"></div>
+    </div>
+    <div class="ex-tools">
+      <button class="btn blue chk">✅ ตรวจคำตอบ</button>
+      ${ex.assignment ? '' : '<button class="btn amber sm hint">💡 คำใบ้</button>'}
+    </div>
+    <div class="hints"></div>
+    <div class="results"></div>
+`;
+  host.appendChild(card);
+  const ta = card.querySelector('.cell > textarea');
+  const saved = sget('code_' + ex.id);
+  ta.value = saved !== null ? saved : ex.starter;
+  const stdinTa = null; // input() asks in a pop-up window, one value at a time
+  if (stdinTa){
+    const savedIn = sget('stdin_' + ex.id);
+    stdinTa.value = savedIn !== null ? savedIn : (ex.tests[0].inputs || []).join('\n');
+    stdinTa.addEventListener('input', ()=>sset('stdin_' + ex.id, stdinTa.value));
+  }
+  const out = card.querySelector('pre.out'), err = card.querySelector('.errbox');
+  const runBtn = card.querySelector('.run');
+  let ed;
+  const run = ()=>runCode(ed, stdinTa, out, err, runBtn, ex.tests[0].preset);
+  ed = makeEditor(ta, run);
+  registerEditor(card, ed);
+  let saveT = null;
+  const persist = ()=>{ clearTimeout(saveT); saveT = setTimeout(()=>sset('code_'+ex.id, ed.get()), 400); };
+  if (window.CodeMirror){ card.querySelector('.CodeMirror').CodeMirror.on('change', persist); } else { ta.addEventListener('input', persist); }
+  runBtn.onclick = run;
+  EDS[ex.id] = ed;
+  if (ex.prev){ card.querySelector('.cpy').onclick = ()=>{ const src = EDS[ex.prev]; if (!src) return; const v = src.get(); if (ed.get().trim() && !confirm('แทนที่โค้ดในกล่องนี้ด้วยโค้ดจากขั้นก่อน?')) return; ed.set(v); sset('code_'+ex.id, v); }; }
+  card.querySelector('.rst').onclick = ()=>{ ed.set(ex.starter); ed.clearMarks(); out.textContent=''; err.innerHTML=''; card.querySelector('.results').innerHTML=''; sset('code_'+ex.id, ex.starter); };
+  const badge = card.querySelector('[data-badge]');
+  const setPassed = (ok)=>{
+    if (ex.assignment) return;
+    if (ok){ passed[ex.id] = true; sset('pass_'+ex.id,'1'); }
+    if (badge && passed[ex.id]){ badge.className='badge pass'; badge.textContent='✅ ผ่านแล้ว'; }
+    updateScore();
+  };
+  if (sget('pass_'+ex.id)==='1') setPassed(true);
+  PROG.reg('code_'+ex.id, ()=>ed.get(), v=>{ ed.set(v); ed.clearMarks(); out.textContent=''; err.innerHTML=''; card.querySelector('.results').innerHTML=''; });
+  if (stdinTa) PROG.reg('stdin_'+ex.id, ()=>stdinTa.value, v=>{ stdinTa.value = v; });
+  if (!ex.assignment) PROG.reg('pass_'+ex.id, ()=>passed[ex.id] ? '1' : null, v=>{ if (v==='1') setPassed(true); });
+
+  card.querySelector('.chk').onclick = async (ev)=>{
+    const btn = ev.currentTarget, res = card.querySelector('.results');
+    ed.clearMarks(); err.innerHTML='';
+    if (!py){ res.innerHTML = '<div class="verdict no" style="background:var(--amber-soft);color:var(--amber)">⏳ กำลังโหลด Python…</div>'; try{ await loadPy(); }catch(e){ res.innerHTML='<div class="verdict no">โหลด Python ไม่สำเร็จ ตรวจอินเทอร์เน็ต</div>'; return; } }
+    btn.disabled = true; btn.textContent = '⏳ กำลังตรวจ…';
+    await new Promise(r=>setTimeout(r, 15));
+    try{
+      const fn = py.globals.get('check_ex');
+      const results = JSON.parse(fn(ed.get(), JSON.stringify(ex.tests), ex.check));
+      fn.destroy();
+      let allOk = true, html = '';
+      results.forEach((r)=>{
+        const ok = !r.err && r.items.length && r.items.every(i=>i.ok);
+        if (!ok) allOk = false;
+        const inp = r.inputs.length ? ` <span class="muted">· ป้อนค่า ${esc(r.inputs.join(', '))}</span>` : '';
+        html += `<div class="tcase"><div class="th">${ok?'✅':'❌'} ชุดทดสอบ: ${esc(r.name)}${inp}</div>`;
+        if (r.err){
+          const where = r.err.line ? ` บรรทัดที่ ${r.err.line}` : '';
+          html += `<div style="color:var(--red)">โค้ดหยุดทำงาน: <b>${esc(r.err.type)}</b>${where} — ${esc(r.err.msg)}</div>${r.err.hint?`<div class="why">💡 ${esc(r.err.hint)}</div>`:''}`;
+          if (r.err.line) ed.mark(r.err.line);
+        }
+        html += '<ul>' + r.items.map(i=>`<li>${i.ok?'✅':'❌'} ${esc(i.label)}${(!i.ok && i.why)?` <span class="why">— ${esc(i.why)}</span>`:''}</li>`).join('') + '</ul>';
+        if (!ok && r.out) html += `<details><summary class="why">ดูผลลัพธ์จากโค้ดของคุณ</summary><pre>${esc(r.out).replace(/\x00([\s\S]*?)\x01/g,'<span class="echo">$1</span>')}</pre></details>`;
+        html += '</div>';
+      });
+      html = `<div class="verdict ${allOk?'ok':'no'}">${allOk ? (ex.assignment ? '🎉 ผ่านทุกชุดทดสอบ พร้อมย้ายไป Colab และส่งงานได้' : '🎉 ถูกต้องทุกชุดทดสอบ เก่งมาก!') : '🔧 ยังไม่ผ่านบางข้อ ดูรายละเอียดด้านล่างแล้วแก้ไข'}</div>` + html;
+      res.innerHTML = html;
+      setPassed(allOk);
+    }catch(e){
+      res.innerHTML = `<div class="verdict no">⚠️ ตรวจไม่สำเร็จ: ${esc(e)}</div>`;
+    }finally{
+      btn.disabled = false; btn.textContent = '✅ ตรวจคำตอบ';
+    }
+  };
+  if (!ex.assignment){
+    let hintN = 0;
+    const hintBtn = card.querySelector('.hint');
+    hintBtn.onclick = ()=>{
+      if (hintN < ex.hints.length){
+        const d = document.createElement('div'); d.textContent = `💡 คำใบ้ ${hintN+1}: ${ex.hints[hintN]}`;
+        card.querySelector('.hints').appendChild(d); hintN++;
+      }
+      if (hintN >= ex.hints.length){ hintBtn.disabled = true; hintBtn.textContent = '💡 คำใบ้ครบแล้ว'; }
+    };
+  }
+}
+const exHost = document.getElementById('exList');
+const wsHost = document.getElementById('wsList');
+EXERCISES.filter(e=>!e.ws).forEach((ex,i)=>buildExercise(ex, i, document.querySelector(`[data-ex-host="${ex.id}"]`) || exHost));
+/* Workshop: โจทย์อย่างเดียว ให้นักศึกษาไปเขียนใน Google Colab (ไม่มีช่องโค้ด/ตัวตรวจ ไม่นับคะแนน) */
+WS_STEPS.forEach((ex,i)=>{
+  const card = document.createElement('div');
+  card.className = 'card ex'; card.id = 'card_' + ex.id;
+  card.innerHTML = `
+    <div class="exhead"><span class="kicker">ขั้นที่ ${i+1} · ${esc(ex.topic)}</span></div>
+    <h2>${esc(ex.title)}</h2>
+    <div>${ex.desc}</div>
+    <p style="margin:.6em 0 .2em"><b>ตัวอย่างผลลัพธ์</b> </p>
+    <div class="expect">${esc(ex.expect)}</div>
+    <details style="margin-top:.7em"><summary class="why">💡 ดูคำใบ้</summary><ol class="tight">${ex.hints.filter(h=>!h.includes('ใช้โค้ดจากขั้นก่อน')).map(h=>`<li>${esc(h)}</li>`).join('')}</ol></details>`;
+  wsHost.appendChild(card);
+});
+updateScore();
+
+/* ======================================================
+   Mini quizzes (select / text with data-ans)
+   ====================================================== */
+function norm(s){ return String(s).trim().replace(/^['"]|['"]$/g,'').replace(/\s+/g,'').toLowerCase(); }
+document.querySelectorAll('.quiz').forEach(q=>{
+  const fields = q.querySelectorAll('[data-ans]');
+  q.querySelector('.qcheck').onclick = ()=>{
+    let ok = 0, answered = 0;
+    fields.forEach(f=>{
+      const row = f.closest('.qrow');
+      row.classList.remove('right','wrong');
+      if (f.value.trim()==='') return;
+      answered++;
+      const good = f.dataset.ans.split('|').some(a=>norm(a)===norm(f.value));
+      row.classList.add(good?'right':'wrong', 'done');
+      if (good) ok++;
+    });
+    q.querySelector('.qmsg').textContent = answered < fields.length
+      ? `ตอบแล้ว ${answered}/${fields.length} ข้อ · ถูก ${ok} ข้อ ตอบให้ครบแล้วตรวจอีกครั้ง`
+      : (ok===fields.length ? `🎉 ถูกทั้งหมด ${ok}/${fields.length}` : `ถูก ${ok}/${fields.length} ข้อ อ่านคำอธิบายใต้ข้อที่ผิดแล้วลองใหม่`);
+  };
+  q.querySelector('.qreset').onclick = ()=>{
+    fields.forEach(f=>{ f.value=''; f.closest('.qrow').classList.remove('right','wrong','done'); });
+    q.querySelector('.qmsg').textContent='';
+  };
+});
+
+/* ======================================================
+   Orders table + copy-to-Colab
+   ====================================================== */
+(function(){
+  const t = document.getElementById('ordersTable');
+  const cols = ['id','region','weight','distance','cost','hours'];
+  t.innerHTML = '<thead><tr><th>index</th>' + cols.map(c=>`<th>${c}</th>`).join('') + '</tr></thead><tbody>' +
+    ORDERS.map((o,i)=>`<tr><td class="muted">${i}</td>` + cols.map(c=>`<td${c==='hours' && o.hours>36 ? ' class="late"' : ''}>${esc(o[c])}</td>`).join('') + '</tr>').join('') + '</tbody>';
+  const pyLit = 'orders = [\n' + ORDERS.map(o=>'    {' + cols.map(c=>`"${c}": ${typeof o[c]==='string' ? '"'+o[c]+'"' : o[c]}`).join(', ') + '},').join('\n') + '\n]\n';
+  [['copyOrders','copyMsg','copyFallback', ()=>pyLit],['copyOrders2','copyMsg2','copyFallback2', ()=>ORDERS_PY + '\n' + ORDERS_B_PY]].forEach(([b,m,f,txt])=>{
+    const msg = document.getElementById(m), fb = document.getElementById(f);
+    document.getElementById(b).onclick = async ()=>{
+      const pyText = txt(); try { await navigator.clipboard.writeText(pyText); msg.textContent = '✅ คัดลอกแล้ว ไปวางใน cell แรกของ Colab ได้เลย'; }
+      catch(e){ fb.value = pyText; fb.hidden = false; fb.focus(); fb.select(); msg.textContent = 'คัดลอกอัตโนมัติไม่ได้ ให้กด Ctrl + C ที่กล่องด้านล่าง'; }
+    };
+  });
+})();
+
+const ORDERS_B_PY = 'orders_b = [\n' + ORDERS_B.map(o=>'    {' + ['id','region','weight','distance','cost','hours'].map(c=>`"${c}": ${typeof o[c]==='string' ? '"'+o[c]+'"' : o[c]}`).join(', ') + '},').join('\n') + '\n]\n';
+document.getElementById('wsOrders').textContent = ORDERS_PY + '\n' + ORDERS_B_PY;
+
+/* Workshop: ลิงก์ Google Form สำหรับส่งงาน (ปุ่มสีม่วงซ่อนไว้จนกว่าจะใส่ลิงก์) */
+const WS_FORM_URL = "";   // ใส่ลิงก์ Google Form ของครั้งที่ 4 แล้วปุ่มส่งงานสีม่วงจะแสดงเอง
+if (WS_FORM_URL){
+  document.querySelectorAll('[data-wsform]').forEach(el=>{ el.hidden = false; el.querySelectorAll('a.formbtn').forEach(a=>a.href = WS_FORM_URL); });
+  document.getElementById('wsFormStep').hidden = false;
+}
+
+/* ======================================================
+   2D grid explorer (page 5)
+   ====================================================== */
+(function(){
+  const rows = [
+    [120, 35, 30],
+    [85, 12, 20],
+    [300, 60, 48],
+    [42, 8, 40],
+    [150, 25, 36],
+  ];
+  const heads = ["น้ำหนัก (กก.)", "ระยะทาง (กม.)", "ชั่วโมงที่ใช้ส่ง"];
+  const tbl = document.getElementById('grid2d'), out = document.getElementById('gridOut');
+  if (!tbl) return;
+  let h = '<thead><tr><th></th>' + heads.map((x,c)=>`<th class="ix" data-c="${c}">c = ${c}</th>`).join('') + '</tr>';
+  h += '<tr><th></th>' + heads.map((x,c)=>`<th data-c="${c}">${esc(x)}</th>`).join('') + '</tr></thead><tbody>';
+  rows.forEach((r,ri)=>{ h += `<tr><th class="ix" data-r="${ri}">r = ${ri}</th>` + r.map((v,c)=>`<td data-r="${ri}" data-c="${c}">${esc(v)}</td>`).join('') + '</tr>'; });
+  tbl.innerHTML = h + '</tbody>';
+  tbl.addEventListener('click', e=>{
+    const td = e.target.closest('td'); if (!td) return;
+    const r = +td.dataset.r, c = +td.dataset.c, v = rows[r][c];
+    tbl.querySelectorAll('.on,.rowhl,.colhl').forEach(x=>x.classList.remove('on','rowhl','colhl'));
+    tbl.querySelectorAll(`[data-r="${r}"]`).forEach(x=>x.classList.add('rowhl'));
+    tbl.querySelectorAll(`[data-c="${c}"]`).forEach(x=>x.classList.add('colhl'));
+    td.classList.remove('rowhl','colhl'); td.classList.add('on');
+    const shown = typeof v === 'string' ? `"${v}"` : v;
+    out.innerHTML = `<b>orders[${r}][${c}]</b> → ${esc(shown)}<br><span class="muted">แถว ${r} คือออเดอร์ WH-100${r+1} · คอลัมน์ ${c} คือ ${esc(heads[c])} · ทั้งแถว orders[${r}] = ${esc(JSON.stringify(rows[r]).replace(/,/g, ', '))}</span>`;
+  });
+})();
+
+/* ======================================================
+   Nested loop tracer (page 6)
+   ====================================================== */
+(function(){
+  const code = ['for i in range(1, 4):', '    for j in range(i):', '        print("*", end="")', '    print()'];
+  const codeEl = document.getElementById('trCode');
+  if (!codeEl) return;
+  codeEl.innerHTML = code.map((l,k)=>`<span class="ln4" data-k="${k}">${esc(l)}</span>`).join('');
+  const steps = []; let outS = '';
+  for (let i=1;i<=3;i++){
+    steps.push({k:0, i, j:null, out:outS, note:`ลูปนอกรอบใหม่ i = ${i}`});
+    for (let j=0;j<i;j++){
+      steps.push({k:1, i, j, out:outS, note:`ลูปใน j = ${j} (ลูปในรอบนี้ทำ ${i} รอบ: j = 0 ถึง ${i-1})`});
+      outS += '*';
+      steps.push({k:2, i, j, out:outS, note:'พิมพ์ * โดยไม่ขึ้นบรรทัดใหม่ (end="")'});
+    }
+    outS += '\n';
+    steps.push({k:3, i, j:i-1, out:outS, note:'ลูปในจบแล้ว print() ขึ้นบรรทัดใหม่'});
+  }
+  let n = -1, timer = null;
+  const vars = document.getElementById('trVars'), outEl = document.getElementById('trOut'), stepEl = document.getElementById('trStep');
+  const nextBtn = document.getElementById('trNext'), autoBtn = document.getElementById('trAuto');
+  function render(){
+    codeEl.querySelectorAll('.ln4').forEach(x=>x.classList.toggle('cur', n>=0 && +x.dataset.k===steps[n].k));
+    if (n < 0){ vars.innerHTML = '<span>ยังไม่เริ่ม</span>'; outEl.textContent = ''; stepEl.textContent = `กด “ทีละขั้น” เพื่อเริ่ม (ทั้งหมด ${steps.length} ขั้น)`; return; }
+    const st = steps[n];
+    vars.innerHTML = `<span>i = ${st.i}</span>` + (st.j === null ? '' : `<span>j = ${st.j}</span>`);
+    outEl.textContent = st.out;
+    stepEl.textContent = `ขั้นที่ ${n+1}/${steps.length} · ${st.note}` + (n === steps.length-1 ? ' · จบโปรแกรม ดาวทั้งหมด 6 ดวง' : '');
+    nextBtn.disabled = n >= steps.length-1;
+  }
+  function stop(){ if (timer){ clearInterval(timer); timer = null; autoBtn.textContent = 'เล่นอัตโนมัติ'; } }
+  nextBtn.onclick = ()=>{ stop(); if (n < steps.length-1){ n++; render(); } };
+  document.getElementById('trReset').onclick = ()=>{ stop(); n = -1; nextBtn.disabled = false; render(); };
+  autoBtn.onclick = ()=>{
+    if (timer){ stop(); return; }
+    if (n >= steps.length-1) n = -1;
+    autoBtn.textContent = '⏸ หยุด';
+    timer = setInterval(()=>{ if (n < steps.length-1){ n++; render(); } else stop(); }, 700);
+  };
+  render();
+})();
+
+/* ======================================================
+   dict counting stepper (page 3)
+   ====================================================== */
+(function(){
+  const code = ['count = {}', 'for r in regions:', '    if r in count:', '        count[r] += 1', '    else:', '        count[r] = 1', 'print(count)'];
+  const regions = ["กลาง", "ตะวันออก", "กลาง", "เหนือ", "กลาง"];
+  const codeEl = document.getElementById('dcCode');
+  if (!codeEl) return;
+  codeEl.innerHTML = '<span class="ln4" style="color:#94a3b8">regions = ["กลาง", "ตะวันออก", "กลาง", "เหนือ", "กลาง"]</span>' + code.map((l,k)=>`<span class="ln4" data-k="${k}">${esc(l)}</span>`).join('');
+  const steps = []; const d = {};
+  const snap = (k, r, note, mark)=>steps.push({k, r, d:Object.assign({}, d), note, mark});
+  snap(0, null, 'สร้าง dict ว่าง ยังไม่มี key เลย', null);
+  regions.forEach((r, i)=>{
+    snap(1, r, `รอบที่ ${i+1}: r = "${r}"`, null);
+    const has = r in d;
+    snap(2, r, `ถามว่า "${r}" in count → ${has ? 'True (เคยเจอแล้ว)' : 'False (ยังไม่เคยเจอ)'}`, null);
+    if (has){ d[r] += 1; snap(3, r, `บวกค่าเดิมเพิ่ม 1 → count["${r}"] = ${d[r]}`, 'upd'); }
+    else { snap(4, r, 'ไปทาง else', null); d[r] = 1; snap(5, r, `สร้าง key ใหม่ "${r}" ค่าเริ่มต้น 1`, 'new'); }
+  });
+  snap(6, null, 'จบลูป แสดง ' + JSON.stringify(d).replace(/"/g, "'").replace(/,/g, ', ').replace(/:/g, ': '), null);
+  let n = -1, timer = null;
+  const vars = document.getElementById('dcVars'), st = document.getElementById('dcState'), stepEl = document.getElementById('dcStep');
+  const nextBtn = document.getElementById('dcNext'), autoBtn = document.getElementById('dcAuto');
+  function render(){
+    codeEl.querySelectorAll('.ln4[data-k]').forEach(x=>x.classList.toggle('cur', n>=0 && +x.dataset.k===steps[n].k));
+    if (n < 0){ vars.innerHTML = '<span>ยังไม่เริ่ม</span>'; st.innerHTML = ''; stepEl.textContent = `กด “ทีละขั้น” เพื่อเริ่ม (ทั้งหมด ${steps.length} ขั้น)`; nextBtn.disabled = false; return; }
+    const s = steps[n];
+    vars.innerHTML = s.r === null ? '' : `<span>r = "${esc(s.r)}"</span>`;
+    const keys = Object.keys(s.d);
+    st.innerHTML = keys.length ? '<div class="dc-dict">' + keys.map(k=>`<div class="dc-box${s.mark && k===s.r ? ' ' + s.mark : ''}"><b>"${esc(k)}"</b><span>${s.d[k]}</span></div>`).join('') + '</div>' : '<span class="empty">{ }  (dict ว่าง)</span>';
+    stepEl.textContent = `ขั้นที่ ${n+1}/${steps.length} · ${s.note}`;
+    nextBtn.disabled = n >= steps.length-1;
+  }
+  function stop(){ if (timer){ clearInterval(timer); timer = null; autoBtn.textContent = 'เล่นอัตโนมัติ'; } }
+  nextBtn.onclick = ()=>{ stop(); if (n < steps.length-1){ n++; render(); } };
+  document.getElementById('dcReset').onclick = ()=>{ stop(); n = -1; render(); };
+  autoBtn.onclick = ()=>{
+    if (timer){ stop(); return; }
+    if (n >= steps.length-1) n = -1;
+    autoBtn.textContent = '⏸ หยุด';
+    timer = setInterval(()=>{ if (n < steps.length-1){ n++; render(); } else stop(); }, 900);
+  };
+  render();
+})();
+
+/* ======================================================
+   Navigation, theme, misc
+   ====================================================== */
+const pages = document.querySelectorAll('section.page');
+const tabs = document.querySelectorAll('#tabs button');
+function go(i){
+  pages.forEach((p,j)=>p.classList.toggle('active', i===j));
+  tabs.forEach((t,j)=>t.classList.toggle('active', i===j));
+  document.getElementById('pbar').style.width = (i/(pages.length-1)*100) + '%';
+  (editorsByPage['p'+i] || []).forEach(ed=>ed.refresh());
+  tabs[i].scrollIntoView({block:'nearest', inline:'center'});
+  window.scrollTo({top:0, behavior:'smooth'});
+  sset('page', String(i));
+  try { if (location.hash !== '#p'+i) history.replaceState(null, '', '#p'+i); } catch(e) { /* sandboxed iframe (about:srcdoc): keep page state in localStorage only */ }
+}
+tabs.forEach(t=>t.onclick=()=>go(+t.dataset.p));
+const startPage = (()=>{ const m = location.hash.match(/^#p(\d+)$/); if (m) return +m[1]; const s = sget('page'); return s ? +s : 0; })();
+go(Math.min(Math.max(startPage,0), pages.length-1));
+PROG.reg('page', ()=>String([...pages].findIndex(p=>p.classList.contains('active'))), v=>{ const i = +v; if (i>=0 && i<pages.length) go(i); });
+/* ปุ่มลูกศรซ้าย/ขวาบนคีย์บอร์ด = เปลี่ยนหน้าก่อนหน้า/ถัดไป (ไม่ทำงานขณะพิมพ์โค้ดหรือข้อความ) */
+document.addEventListener('keydown', e=>{
+  if (e.key!=='ArrowLeft' && e.key!=='ArrowRight') return;
+  if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.isComposing) return;
+  const el = e.target;
+  if (el && el.closest && (el.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"], .CodeMirror, #progPop'))) return;
+  const cur = [...pages].findIndex(p=>p.classList.contains('active'));
+  const nxt = cur + (e.key==='ArrowRight' ? 1 : -1);
+  if (nxt<0 || nxt>=pages.length) return;
+  e.preventDefault();
+  go(nxt);
+});
+
+
+const themeBtn = document.getElementById('themeBtn');
+const savedTheme = sget('theme'); if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+themeBtn.onclick = ()=>{
+  const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme==='dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  document.documentElement.dataset.theme = dark ? 'light' : 'dark';
+  sset('theme', document.documentElement.dataset.theme);
+};
+PROG.reg('theme', ()=>document.documentElement.dataset.theme || null, v=>{ if (v==='dark'||v==='light') document.documentElement.dataset.theme = v; });
+
+/* ======================================================
+   Progress backup: export to / import from a JSON file
+   (works without localStorage and inside a sandboxed iframe)
+   ====================================================== */
+(function(){
+  const SESSION_NO = 4;
+  const APP_ID = 'pfds69-interactive';
+  const btn = document.getElementById('progBtn'), pop = document.getElementById('progPop');
+  const sidIn = document.getElementById('progSid'), msg = document.getElementById('progMsg');
+  const fileIn = document.getElementById('progFile');
+  let storageOk = false;
+  try { localStorage.setItem(STORE+'__t','1'); storageOk = localStorage.getItem(STORE+'__t')==='1'; localStorage.removeItem(STORE+'__t'); } catch(e){}
+  if (!storageOk){ document.getElementById('progStoreWarn').hidden = false; btn.classList.add('err'); btn.textContent = '⚠️ ความคืบหน้า'; }
+  let sidMem = sget('sid') || '';
+  sidIn.value = sidMem;
+  sidIn.addEventListener('input', ()=>{ sidMem = sidIn.value.trim(); sset('sid', sidMem); });
+
+  const toggle = (open)=>{ pop.hidden = !open; btn.setAttribute('aria-expanded', String(open)); };
+  btn.onclick = (e)=>{ e.stopPropagation(); toggle(pop.hidden); };
+  pop.addEventListener('click', e=>e.stopPropagation());
+  document.addEventListener('click', ()=>toggle(false));
+  document.addEventListener('keydown', e=>{ if (e.key==='Escape') toggle(false); });
+
+  const say = (cls, html)=>{ msg.className = 'prog-msg ' + cls; msg.innerHTML = html; };
+  const two = n=>String(n).padStart(2,'0');
+  const stamp = d=>`${d.getFullYear()}${two(d.getMonth()+1)}${two(d.getDate())}-${two(d.getHours())}${two(d.getMinutes())}`;
+  const thaiTime = iso=>{ try{ return new Date(iso).toLocaleString('th-TH', {dateStyle:'medium', timeStyle:'short'}); }catch(e){ return iso; } };
+
+  document.getElementById('progExport').onclick = ()=>{
+    const data = PROG.dump();
+    const sid = (sidIn.value || '').trim().replace(/[^\w฀-๿-]+/g,'') ;
+    const nPass = EXERCISES.filter(e=>passed[e.id]).length;
+    const payload = { app:APP_ID, format:1, session:SESSION_NO, store:STORE, studentId:sid,
+      exportedAt:new Date().toISOString(), passed:nPass, total:EXERCISES.length, data };
+    const blob = new Blob([JSON.stringify(payload, null, 1)], {type:'application/json'});
+    const name = `PfDS_S${SESSION_NO}_${sid.replace(/[^\w-]+/g,'') || 'noID'}_${stamp(new Date())}.json`; // ASCII only: some browsers reject Thai download names
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = name; a.style.display = 'none';
+    document.body.appendChild(a); a.click();
+    setTimeout(()=>{ URL.revokeObjectURL(url); a.remove(); }, 1500);
+    say('ok', `✅ บันทึกไฟล์ <b>${esc(name)}</b> แล้ว (ผ่าน ${nPass}/${EXERCISES.length} ข้อ) ไฟล์อยู่ในโฟลเดอร์ดาวน์โหลด เก็บไว้ใน Google Drive หรือส่งเข้าอีเมลตัวเองก็ได้`);
+  };
+
+  document.getElementById('progImport').onclick = ()=>{ fileIn.value = ''; fileIn.click(); };
+  fileIn.onchange = ()=>{
+    const f = fileIn.files && fileIn.files[0];
+    if (!f) return;
+    const rd = new FileReader();
+    rd.onerror = ()=>say('no', '❌ อ่านไฟล์ไม่สำเร็จ');
+    rd.onload = ()=>{
+      let p;
+      try { p = JSON.parse(rd.result); } catch(e){ say('no', '❌ ไฟล์นี้ไม่ใช่ไฟล์ความคืบหน้า (อ่าน JSON ไม่ได้)'); return; }
+      if (!p || p.app !== APP_ID || typeof p.data !== 'object' || !p.data){ say('no', '❌ ไฟล์นี้ไม่ใช่ไฟล์ความคืบหน้าของสื่อวิชานี้'); return; }
+      if (p.session !== SESSION_NO){ say('no', `❌ ไฟล์นี้เป็นของ<b>ครั้งที่ ${esc(p.session)}</b> แต่หน้านี้คือครั้งที่ ${SESSION_NO} กรุณาเปิดสื่อครั้งที่ ${esc(p.session)} แล้วโหลดที่นั่น`); return; }
+      const verNote = p.store !== STORE ? '<br>⚠️ ไฟล์นี้บันทึกจากสื่อเวอร์ชันอื่น บางช่องอาจไม่ตรงตำแหน่งเดิม' : '';
+      const nowPass = EXERCISES.filter(e=>passed[e.id]).length;
+      say('warn', `ไฟล์ของรหัส <b>${esc(p.studentId || 'ไม่ระบุ')}</b> · ครั้งที่ ${SESSION_NO} · บันทึกเมื่อ ${esc(thaiTime(p.exportedAt))} · ผ่าน ${esc(p.passed)}/${esc(p.total)} ข้อ${verNote}
+        <br><b>โค้ดในหน้านี้ตอนนี้ (ผ่าน ${nowPass} ข้อ) จะถูกแทนที่ด้วยข้อมูลในไฟล์</b>
+        <div class="row"><button class="btn sm" id="progYes">ยืนยัน โหลดทับ</button><button class="btn sm gray" id="progNo">ยกเลิก</button></div>`);
+      document.getElementById('progNo').onclick = ()=>say('', '');
+      document.getElementById('progYes').onclick = ()=>{
+        const n = PROG.load(p.data);
+        if (p.studentId){ sidIn.value = p.studentId; sidMem = p.studentId; sset('sid', sidMem); }
+        say('ok', `✅ โหลดความคืบหน้าแล้ว (${n} ช่อง) ผ่าน ${EXERCISES.filter(e=>passed[e.id]).length}/${EXERCISES.length} ข้อ`);
+      };
+    };
+    rd.readAsText(f);
+  };
+})();
+
+// start loading Python in the background right away
+loadPy().catch(()=>{});
+</script>
+</body>
+</html>
