@@ -194,6 +194,40 @@
     .card{padding:17px}
     .stdin{flex-direction:column} .stdin textarea{width:100%}
   }
+
+  /* ---------- progress backup (export / import) ---------- */
+  .prog-wrap{position:relative}
+  .prog-pop{position:absolute; right:0; top:calc(100% + 8px); width:min(360px, calc(100vw - 32px)); background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:16px; box-shadow:0 18px 40px rgba(2,6,23,.28); padding:16px; z-index:60; font-size:14.5px; line-height:1.6}
+  .prog-pop[hidden]{display:none}
+  .prog-pop h4{margin:0 0 4px; font-size:16px}
+  .prog-pop .muted{color:var(--muted); font-size:13px}
+  .prog-pop label{display:block; font-weight:700; margin:10px 0 4px; font-size:13.5px}
+  .prog-pop input[type=text]{width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:10px; background:var(--out-bg); color:var(--ink); font-family:inherit; font-size:15px}
+  .prog-pop .row{display:flex; gap:8px; margin-top:10px; flex-wrap:wrap}
+  .prog-pop .row .btn{flex:1 1 140px}
+  .prog-msg{margin-top:10px; border-radius:10px; padding:8px 11px; font-size:13.5px}
+  .prog-msg:empty{display:none}
+  .prog-msg.ok{background:var(--brand-soft); color:var(--brand-ink)}
+  .prog-msg.warn{background:var(--amber-soft); color:var(--amber)}
+  .prog-msg.no{background:var(--red-soft); color:var(--red)}
+  .prog-msg .row .btn{flex:1 1 120px}
+</style>
+<style>
+/* ปิด ligature ของฟอนต์โค้ด (Cascadia Code รวม != == <= -> เป็นสัญลักษณ์เดียว) */
+.CodeMirror,
+.CodeMirror *,
+.cell .CodeMirror,
+.cell textarea.plain,
+.errbox b,
+.expect,
+.out,
+.stdin textarea,
+[style*="monospace"],
+code,
+kbd,
+pre,
+samp,
+textarea{font-variant-ligatures:none !important; font-feature-settings:"liga" 0,"clig" 0,"calt" 0,"dlig" 0 !important}
 </style>
 </head>
 <body>
@@ -203,6 +237,22 @@
     <div class="status">
       <span class="chip" id="pyStatus" title="สถานะตัวรัน Python ในเบราว์เซอร์">⏳ กำลังเตรียม Python…</span>
       <span class="chip" id="exScore" title="แบบฝึกหัดที่ผ่านแล้ว">✍️ 0/6</span>
+      <div class="prog-wrap">
+        <button class="chip btn-ch" id="progBtn" title="บันทึก/โหลดความคืบหน้าเป็นไฟล์" aria-expanded="false" aria-controls="progPop">💾 ความคืบหน้า</button>
+        <div class="prog-pop" id="progPop" hidden>
+          <h4>💾 ความคืบหน้าของฉัน</h4>
+          <div class="muted">โค้ดที่พิมพ์และข้อที่ผ่านแล้วถูกเก็บไว้ในเบราว์เซอร์เครื่องนี้เท่านั้น ถ้าใช้เครื่องแล็บ โหมดไม่ระบุตัวตน หรือเปลี่ยนเครื่อง ให้<b>บันทึกเป็นไฟล์ก่อนปิดหน้า</b> แล้วโหลดไฟล์กลับเมื่อเปิดใหม่</div>
+          <div class="prog-msg warn" id="progStoreWarn" hidden>⚠️ เบราว์เซอร์นี้ไม่ได้เก็บข้อมูลอัตโนมัติ ข้อมูลจะหายเมื่อปิดหน้า อย่าลืมกดบันทึกเป็นไฟล์</div>
+          <label for="progSid">รหัสนักศึกษา (ใช้ตั้งชื่อไฟล์)</label>
+          <input type="text" id="progSid" inputmode="numeric" autocomplete="off" placeholder="เช่น 67xxxxxx">
+          <div class="row">
+            <button class="btn sm" id="progExport">⬇️ บันทึกเป็นไฟล์</button>
+            <button class="btn sm blue" id="progImport">⬆️ โหลดจากไฟล์</button>
+          </div>
+          <input type="file" id="progFile" accept=".json,application/json" hidden>
+          <div class="prog-msg" id="progMsg"></div>
+        </div>
+      </div>
       <button class="chip btn-ch" id="themeBtn" title="สลับโหมดสว่าง/มืด">🌓</button>
     </div>
   </div>
@@ -887,6 +937,14 @@ const STORE = "pfds69_s1v3_";
 function sget(k){ try{ return localStorage.getItem(STORE+k); }catch(e){ return null; } }
 function sset(k,v){ try{ localStorage.setItem(STORE+k,v); }catch(e){} }
 
+/* ---------- progress registry: every saved value has a getter and a setter ---------- */
+const PROG = {
+  items: {},
+  reg(k, get, set){ this.items[k] = {get, set}; },
+  dump(){ const d = {}; for (const k in this.items){ const v = this.items[k].get(); if (v !== null && v !== undefined) d[k] = v; } return d; },
+  load(d){ let n = 0; for (const k in d){ const it = this.items[k]; if (it && typeof d[k] === 'string'){ it.set(d[k]); sset(k, d[k]); n++; } } return n; }
+};
+
 /* ======================================================
    Exercises: starter, tests, Python checker
    check(ns, out, inp, code) -> list of (label, ok, why)
@@ -1178,6 +1236,8 @@ document.querySelectorAll('div.cell[data-label]').forEach((cell, i)=>{
   bar.querySelector('.run').onclick = run;
   bar.querySelector('.rst').onclick = ()=>{ ed.set(start); ed.clearMarks(); out.textContent=''; err.innerHTML=''; if (stdinTa){ stdinTa.value = stdin || ''; sset(key + '_stdin', stdinTa.value); } sset(key + '_code', start); };
   registerEditor(cell, ed);
+  PROG.reg(key + '_code', ()=>ed.get(), v=>{ ed.set(v); ed.clearMarks(); out.textContent=''; err.innerHTML=''; });
+  if (stdinTa) PROG.reg(key + '_stdin', ()=>stdinTa.value, v=>{ stdinTa.value = v; });
 });
 
 /* ======================================================
@@ -1244,6 +1304,9 @@ function buildExercise(ex, idx, host){
     updateScore();
   };
   if (sget('pass_'+ex.id)==='1') setPassed(true);
+  PROG.reg('code_'+ex.id, ()=>ed.get(), v=>{ ed.set(v); ed.clearMarks(); out.textContent=''; err.innerHTML=''; card.querySelector('.results').innerHTML=''; });
+  if (stdinTa) PROG.reg('stdin_'+ex.id, ()=>stdinTa.value, v=>{ stdinTa.value = v; });
+  if (!ex.assignment) PROG.reg('pass_'+ex.id, ()=>passed[ex.id] ? '1' : null, v=>{ if (v==='1') setPassed(true); });
 
   card.querySelector('.chk').onclick = async (ev)=>{
     const btn = ev.currentTarget, res = card.querySelector('.results');
@@ -1377,11 +1440,12 @@ function go(i){
   tabs[i].scrollIntoView({block:'nearest', inline:'center'});
   window.scrollTo({top:0, behavior:'smooth'});
   sset('page', String(i));
-  if (location.hash !== '#p'+i) history.replaceState(null, '', '#p'+i);
+  try { if (location.hash !== '#p'+i) history.replaceState(null, '', '#p'+i); } catch(e) { /* sandboxed iframe (about:srcdoc): keep page state in localStorage only */ }
 }
 tabs.forEach(t=>t.onclick=()=>go(+t.dataset.p));
 const startPage = (()=>{ const m = location.hash.match(/^#p(\d+)$/); if (m) return +m[1]; const s = sget('page'); return s ? +s : 0; })();
 go(Math.min(Math.max(startPage,0), pages.length-1));
+PROG.reg('page', ()=>String([...pages].findIndex(p=>p.classList.contains('active'))), v=>{ const i = +v; if (i>=0 && i<pages.length) go(i); });
 
 const themeBtn = document.getElementById('themeBtn');
 const savedTheme = sget('theme'); if (savedTheme) document.documentElement.dataset.theme = savedTheme;
@@ -1390,6 +1454,77 @@ themeBtn.onclick = ()=>{
   document.documentElement.dataset.theme = dark ? 'light' : 'dark';
   sset('theme', document.documentElement.dataset.theme);
 };
+PROG.reg('theme', ()=>document.documentElement.dataset.theme || null, v=>{ if (v==='dark'||v==='light') document.documentElement.dataset.theme = v; });
+
+/* ======================================================
+   Progress backup: export to / import from a JSON file
+   (works without localStorage and inside a sandboxed iframe)
+   ====================================================== */
+(function(){
+  const SESSION_NO = 1;
+  const APP_ID = 'pfds69-interactive';
+  const btn = document.getElementById('progBtn'), pop = document.getElementById('progPop');
+  const sidIn = document.getElementById('progSid'), msg = document.getElementById('progMsg');
+  const fileIn = document.getElementById('progFile');
+  let storageOk = false;
+  try { localStorage.setItem(STORE+'__t','1'); storageOk = localStorage.getItem(STORE+'__t')==='1'; localStorage.removeItem(STORE+'__t'); } catch(e){}
+  if (!storageOk){ document.getElementById('progStoreWarn').hidden = false; btn.classList.add('err'); btn.textContent = '⚠️ ความคืบหน้า'; }
+  let sidMem = sget('sid') || '';
+  sidIn.value = sidMem;
+  sidIn.addEventListener('input', ()=>{ sidMem = sidIn.value.trim(); sset('sid', sidMem); });
+
+  const toggle = (open)=>{ pop.hidden = !open; btn.setAttribute('aria-expanded', String(open)); };
+  btn.onclick = (e)=>{ e.stopPropagation(); toggle(pop.hidden); };
+  pop.addEventListener('click', e=>e.stopPropagation());
+  document.addEventListener('click', ()=>toggle(false));
+  document.addEventListener('keydown', e=>{ if (e.key==='Escape') toggle(false); });
+
+  const say = (cls, html)=>{ msg.className = 'prog-msg ' + cls; msg.innerHTML = html; };
+  const two = n=>String(n).padStart(2,'0');
+  const stamp = d=>`${d.getFullYear()}${two(d.getMonth()+1)}${two(d.getDate())}-${two(d.getHours())}${two(d.getMinutes())}`;
+  const thaiTime = iso=>{ try{ return new Date(iso).toLocaleString('th-TH', {dateStyle:'medium', timeStyle:'short'}); }catch(e){ return iso; } };
+
+  document.getElementById('progExport').onclick = ()=>{
+    const data = PROG.dump();
+    const sid = (sidIn.value || '').trim().replace(/[^\w฀-๿-]+/g,'') ;
+    const nPass = EXERCISES.filter(e=>passed[e.id]).length;
+    const payload = { app:APP_ID, format:1, session:SESSION_NO, store:STORE, studentId:sid,
+      exportedAt:new Date().toISOString(), passed:nPass, total:EXERCISES.length, data };
+    const blob = new Blob([JSON.stringify(payload, null, 1)], {type:'application/json'});
+    const name = `PfDS_S${SESSION_NO}_${sid.replace(/[^\w-]+/g,'') || 'noID'}_${stamp(new Date())}.json`; // ASCII only: some browsers reject Thai download names
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = name; a.style.display = 'none';
+    document.body.appendChild(a); a.click();
+    setTimeout(()=>{ URL.revokeObjectURL(url); a.remove(); }, 1500);
+    say('ok', `✅ บันทึกไฟล์ <b>${esc(name)}</b> แล้ว (ผ่าน ${nPass}/${EXERCISES.length} ข้อ) ไฟล์อยู่ในโฟลเดอร์ดาวน์โหลด เก็บไว้ใน Google Drive หรือส่งเข้าอีเมลตัวเองก็ได้`);
+  };
+
+  document.getElementById('progImport').onclick = ()=>{ fileIn.value = ''; fileIn.click(); };
+  fileIn.onchange = ()=>{
+    const f = fileIn.files && fileIn.files[0];
+    if (!f) return;
+    const rd = new FileReader();
+    rd.onerror = ()=>say('no', '❌ อ่านไฟล์ไม่สำเร็จ');
+    rd.onload = ()=>{
+      let p;
+      try { p = JSON.parse(rd.result); } catch(e){ say('no', '❌ ไฟล์นี้ไม่ใช่ไฟล์ความคืบหน้า (อ่าน JSON ไม่ได้)'); return; }
+      if (!p || p.app !== APP_ID || typeof p.data !== 'object' || !p.data){ say('no', '❌ ไฟล์นี้ไม่ใช่ไฟล์ความคืบหน้าของสื่อวิชานี้'); return; }
+      if (p.session !== SESSION_NO){ say('no', `❌ ไฟล์นี้เป็นของ<b>ครั้งที่ ${esc(p.session)}</b> แต่หน้านี้คือครั้งที่ ${SESSION_NO} กรุณาเปิดสื่อครั้งที่ ${esc(p.session)} แล้วโหลดที่นั่น`); return; }
+      const verNote = p.store !== STORE ? '<br>⚠️ ไฟล์นี้บันทึกจากสื่อเวอร์ชันอื่น บางช่องอาจไม่ตรงตำแหน่งเดิม' : '';
+      const nowPass = EXERCISES.filter(e=>passed[e.id]).length;
+      say('warn', `ไฟล์ของรหัส <b>${esc(p.studentId || 'ไม่ระบุ')}</b> · ครั้งที่ ${SESSION_NO} · บันทึกเมื่อ ${esc(thaiTime(p.exportedAt))} · ผ่าน ${esc(p.passed)}/${esc(p.total)} ข้อ${verNote}
+        <br><b>โค้ดในหน้านี้ตอนนี้ (ผ่าน ${nowPass} ข้อ) จะถูกแทนที่ด้วยข้อมูลในไฟล์</b>
+        <div class="row"><button class="btn sm" id="progYes">ยืนยัน โหลดทับ</button><button class="btn sm gray" id="progNo">ยกเลิก</button></div>`);
+      document.getElementById('progNo').onclick = ()=>say('', '');
+      document.getElementById('progYes').onclick = ()=>{
+        const n = PROG.load(p.data);
+        if (p.studentId){ sidIn.value = p.studentId; sidMem = p.studentId; sset('sid', sidMem); }
+        say('ok', `✅ โหลดความคืบหน้าแล้ว (${n} ช่อง) ผ่าน ${EXERCISES.filter(e=>passed[e.id]).length}/${EXERCISES.length} ข้อ`);
+      };
+    };
+    rd.readAsText(f);
+  };
+})();
 
 // start loading Python in the background right away
 loadPy().catch(()=>{});

@@ -273,6 +273,34 @@
   .dc-state{min-height:64px; margin-top:4px}
   .dc-state .empty{font-family:ui-monospace,Consolas,monospace; color:var(--muted); padding:10px 0; display:block}
 </style>
+<style>
+/* ปิด ligature ของฟอนต์โค้ด (Cascadia Code รวม != == เป็นสัญลักษณ์เดียว) */
+.CodeMirror,
+.CodeMirror *,
+.cell .CodeMirror,
+.cell textarea.plain,
+.dc-box b,
+.dc-box span,
+.dc-state .empty,
+.errbox b,
+.expect,
+.gridout,
+.out,
+.stdin textarea,
+.tr-code,
+.tr-out,
+.tr-vars span,
+[style*="monospace"],
+code,
+kbd,
+pre,
+pre.qcode,
+pre.syntax,
+samp,
+svg.fmachine text.mono,
+table.grid2d th.ix,
+textarea{font-variant-ligatures:none !important; font-feature-settings:"liga" 0,"clig" 0,"calt" 0,"dlig" 0 !important}
+</style>
 </head>
 <body>
 <header class="top">
